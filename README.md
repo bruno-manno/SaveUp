@@ -1,4 +1,15 @@
-# **server_saveup**
+# **server_saveup**  
+
+### 🔗 Fluxo geral (como tudo se conecta)  
+Usuário acessa o frontend (React).  
+Faz login ou cria conta (Registro).  
+Cadastra novas assinaturas pelo AssinaturaForm.  
+Assinaturas são enviadas ao backend via POST /assinaturas.  
+Backend salva no MySQL usando assinaturaModel.  
+Na tela Home, o frontend busca lista de assinaturas e o total gasto.  
+Chamadas GET para /assinaturas e /relatorios.  
+Dados são exibidos no Dashboard.  
+
 ## Descrição detalhada  
 ### 📂 Pasta raiz: gestor-assinaturas  
 Pasta principal que contém backend e frontend, separando as responsabilidades do projeto.  
