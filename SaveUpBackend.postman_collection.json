@@ -1,0 +1,89 @@
+{
+    "info": {
+        "_postman_id": "12345678-1234-1234-1234-1234567890ab",
+        "name": "SaveUp Backend",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Listar Usuários",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:3000/usuarios",
+                    "protocol": "http",
+                    "host": ["localhost"],
+                    "port": "3000",
+                    "path": ["usuarios"]
+                }
+            }
+        },
+        {
+            "name": "Criar Usuário",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"nome\": \"Novo Usuário\",\n    \"email\": \"novo@email.com\",\n    \"senha\": \"123456\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3000/usuarios",
+                    "protocol": "http",
+                    "host": ["localhost"],
+                    "port": "3000",
+                    "path": ["usuarios"]
+                }
+            }
+        },
+        {
+            "name": "Listar Assinaturas (User 1)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:3000/assinaturas?id_usuario=1",
+                    "protocol": "http",
+                    "host": ["localhost"],
+                    "port": "3000",
+                    "path": ["assinaturas"],
+                    "query": [
+                        {
+                            "key": "id_usuario",
+                            "value": "1"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Criar Assinatura",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"id_usuario\": 1,\n    \"nome\": \"Netflix\",\n    \"valor\": 55.90,\n    \"vencimento\": \"2025-03-10\",\n    \"metodo_pagamento\": \"CARTAO\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3000/assinaturas",
+                    "protocol": "http",
+                    "host": ["localhost"],
+                    "port": "3000",
+                    "path": ["assinaturas"]
+                }
+            }
+        }
+    ]
+}
