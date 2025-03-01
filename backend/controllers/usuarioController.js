@@ -13,3 +13,19 @@ exports.listarUsuarios = (req, res) => {
         else res.json(results);
     });
 };
+
+exports.atualizarUsuario = (req, res) => {
+    const { id } = req.params;
+    Usuario.atualizar(id, req.body, (err) => {
+        if (err) res.status(500).json(err);
+        else res.send('Usuário atualizado com sucesso');
+    });
+};
+
+exports.deletarUsuario = (req, res) => {
+    const { id } = req.params;
+    Usuario.deletar(id, (err) => {
+        if (err) res.status(500).json(err);
+        else res.send('Usuário removido com sucesso');
+    });
+};
