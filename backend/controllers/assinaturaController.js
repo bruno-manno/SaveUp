@@ -30,3 +30,16 @@ exports.deletarAssinatura = (req, res) => {
         else res.send('Assinatura removida com sucesso');
     });
 };
+
+const LogAssinatura = require('../models/logAssinaturaModel');
+
+exports.atualizarAssinatura = (req, res) => {
+    const { id } = req.params;
+    Assinatura.atualizar(id, req.body, (err) => {
+        if (err) res.status(500).json(err);
+        else {
+            LogAssinatura.registrar(id, 'Atualizado', JSON.stringify(req.body), () => {});
+            res.send('Assinatura atualizada com sucesso');
+        }
+    });
+};
