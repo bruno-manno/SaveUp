@@ -6,11 +6,11 @@ function Home() {
     const id_usuario = 1;  // Simulando usuário logado
 
     useEffect(() => {
-        fetch(`http://localhost:3000/assinaturas?id_usuario=${id_usuario}`)
+        fetch(`http://localhost:3310/assinaturas?id_usuario=${id_usuario}`)
             .then(res => res.json())
             .then(setAssinaturas);
 
-        fetch(`http://localhost:3000/relatorios?id_usuario=${id_usuario}`)
+        fetch(`http://localhost:3310/relatorios?id_usuario=${id_usuario}`)
             .then(res => res.json())
             .then(data => setTotal(data.total));
     }, []);

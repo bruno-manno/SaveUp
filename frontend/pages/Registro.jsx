@@ -6,7 +6,7 @@ function Registro() {
     const [senha, setSenha] = useState('');
 
     const registrar = () => {
-        fetch('http://localhost:3000/usuarios', {
+        fetch('http://localhost:3310/usuarios', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ nome, email, senha })

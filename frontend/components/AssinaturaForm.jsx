@@ -7,7 +7,7 @@ function AssinaturaForm() {
     const [metodo, setMetodo] = useState('CARTAO');
 
     const salvar = () => {
-        fetch('http://localhost:3000/assinaturas', {
+        fetch('http://localhost:3310/assinaturas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

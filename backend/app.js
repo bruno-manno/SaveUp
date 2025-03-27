@@ -15,7 +15,7 @@ app.use('/assinaturas', assinaturaRoutes);
 app.use('/logs-assinatura', logAssinaturaRoutes);
 app.use('/sugestoes-ia', sugestaoIaRoutes);
 
-const PORT = 3000;
+const PORT = 3310;
 app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`);
 });
