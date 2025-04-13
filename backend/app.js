@@ -1,24 +1,33 @@
 const express = require('express');
 const cors = require('cors');
+
+// Importação das rotas
 const usuarioRoutes = require('./routes/usuarioRoutes');
 const assinaturaRoutes = require('./routes/assinaturaRoutes');
+const notificacaoRoutes = require('./routes/notificacaoRoutes');
+const relatorioRoutes = require('./routes/relatorioRoutes');
+const configuracaoRoutes = require('./routes/configuracaoRoutes'); 
 const logAssinaturaRoutes = require('./routes/logAssinaturaRoutes');
 const sugestaoIaRoutes = require('./routes/sugestaoIaRoutes');
-const configuracaoRoutes = require('./routes/configuracaoRoutes');
-app.use('/configuracoes', configuracaoRoutes);
 
+// Inicializa o app
 const app = express();
+
+// Middlewares
 app.use(cors());
 app.use(express.json());
 
+// Rotas
 app.use('/usuarios', usuarioRoutes);
 app.use('/assinaturas', assinaturaRoutes);
-
+app.use('/notificacoes', notificacaoRoutes);
+app.use('/relatorios', relatorioRoutes);
+app.use('/configuracoes', configuracaoRoutes);
 app.use('/logs-assinatura', logAssinaturaRoutes);
 app.use('/sugestoes-ia', sugestaoIaRoutes);
 
-const PORT = 3310;
+// Inicia o servidor
+const PORT = 3000;
 app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
-
+    console.log(`✅ Servidor rodando na porta ${PORT}`);
 });
