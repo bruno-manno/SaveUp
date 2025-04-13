@@ -50,7 +50,7 @@ Sobe o servidor na porta 3310.
 Cria a conexão com o MySQL (host, user, senha e database).  
   
 Exporta essa conexão para ser usada nos models.  
-### 📄 config.js (opcional, se quiser separar configurações)  
+### 📄 config.js (futuro)  
 Pode armazenar informações como porta, URL do banco, etc.  
 Útil para separar configurações em dev, homologação e produção.  
   
