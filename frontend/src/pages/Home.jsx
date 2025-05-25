@@ -1,24 +1,30 @@
 import { useEffect, useState } from 'react';
+import AssinaturaForm from '../components/AssinaturaForm';
+import { listarAssinaturas, getRelatorioTotal } from '../api';
 
 function Home() {
     const [assinaturas, setAssinaturas] = useState([]);
     const [total, setTotal] = useState(0);
-    const id_usuario = 1;  // Simulando usuário logado
+
+    const carregarDados = async () => {
+        const lista = await listarAssinaturas();
+        setAssinaturas(lista);
+
+        const totalGasto = await getRelatorioTotal();
+        setTotal(totalGasto);
+    };
 
     useEffect(() => {
-        fetch(`http://localhost:3310/assinaturas?id_usuario=${id_usuario}`)
-            .then(res => res.json())
-            .then(setAssinaturas);
-
-        fetch(`http://localhost:3310/relatorios?id_usuario=${id_usuario}`)
-            .then(res => res.json())
-            .then(data => setTotal(data.total));
+        carregarDados();
     }, []);
 
     return (
         <div>
             <h1>Dashboard</h1>
             <h2>Total Assinaturas: R$ {total}</h2>
+
+            <AssinaturaForm onSuccess={carregarDados} />
+
             <ul>
                 {assinaturas.map(a => (
                     <li key={a.id_assinatura}>
