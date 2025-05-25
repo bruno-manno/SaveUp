@@ -1,9 +1,19 @@
 const Relatorio = require('../models/relatorioModel');
 
 exports.gerarRelatorio = (req, res) => {
-    const { id_usuario } = req.query;
-    Relatorio.gerarRelatorio(id_usuario, (err, results) => {
-        if (err) res.status(500).json(err);
-        else res.json({ total: results[0].total || 0 });
-    });
+  const id_usuario = req.user?.id;
+
+  if (!id_usuario) {
+    return res.status(401).send('Usuário não autenticado');
+  }
+
+  Relatorio.gerarRelatorio(id_usuario, (err, results) => {
+    if (err) {
+      console.error('Erro ao gerar relatório:', err);
+      return res.status(500).send('Erro ao gerar relatório');
+    }
+
+    const total = results?.[0]?.total || 0;
+    res.json({ total });
+  });
 };
