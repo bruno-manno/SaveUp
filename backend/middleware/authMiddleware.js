@@ -14,5 +14,3 @@ module.exports = (req, res, next) => {
     res.status(401).send('Token inválido');
   }
 };
-
-router.get('/', auth, controller.gerarRelatorio);
