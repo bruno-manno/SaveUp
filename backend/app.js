@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const config = require('./config');
 
 // Importação das rotas
 const usuarioRoutes = require('./routes/usuarioRoutes');
@@ -31,3 +32,9 @@ const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`✅ Servidor rodando na porta ${PORT}`);
 });
+
+// Middleware para lidar com erros genéricos
+app.use((err, req, res, next) => {
+    console.error(err.stack); // Loga no console
+    res.status(500).send('Erro interno no servidor');
+  });
