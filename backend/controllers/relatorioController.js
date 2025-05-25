@@ -1,3 +1,4 @@
+// No relatorioController.js
 const Relatorio = require('../models/relatorioModel');
 
 exports.gerarRelatorio = (req, res) => {
@@ -7,7 +8,7 @@ exports.gerarRelatorio = (req, res) => {
     return res.status(401).send('Usuário não autenticado');
   }
 
-  Relatorio.gerarRelatorio(id_usuario, (err, results) => {
+  Relatorio.gerarTotalPorUsuario(id_usuario, (err, results) => {
     if (err) {
       console.error('Erro ao gerar relatório:', err);
       return res.status(500).send('Erro ao gerar relatório');
