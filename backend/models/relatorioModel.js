@@ -1,10 +1,10 @@
 const db = require('../db');
 
 const Relatorio = {
-    gerarRelatorio: (id_usuario, callback) => {
-        db.query('SELECT SUM(valor) as total FROM assinatura WHERE id_usuario = ?',
-            [id_usuario], callback);
-    }
+  gerarTotalPorUsuario: (id_usuario, callback) => {
+    const sql = 'SELECT SUM(valor) AS total FROM assinatura WHERE id_usuario = ?';
+    db.query(sql, [id_usuario], callback);
+  }
 };
 
 module.exports = Relatorio;
