@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const assinaturaController = require('../controllers/assinaturaController');
+const controller = require('../controllers/assinaturaController');
+const auth = require('../middleware/authMiddleware');
 
-router.post('/', assinaturaController.criarAssinatura);
-router.get('/', assinaturaController.listarAssinaturas);
-router.put('/:id', assinaturaController.atualizarAssinatura);
-router.delete('/:id', assinaturaController.deletarAssinatura);
+router.use(auth);
+router.get('/', controller.getAll);
+router.post('/', controller.create);
+router.put('/:id', controller.update);
+router.delete('/:id', controller.remove);
 
 module.exports = router;
