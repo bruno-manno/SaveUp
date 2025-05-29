@@ -1,34 +1,77 @@
 import { useEffect, useState } from "react";
+import { getRelatorioTotal, getSugestoesIA } from "../api";
 
+/**
+ * Componente de Relatórios Financeiros
+ * Exibe o total gasto e sugestões de economia baseadas em IA
+ */
 function Relatorios() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  // Estados para gerenciar dados, erros e carregamento
   const [total, setTotal] = useState(0);
   const [sugestoes, setSugestoes] = useState([]);
+  const [erro, setErro] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  console.log("Página de Relatórios carregada");
-  return <h1>Relatórios</h1>;
+  /**
+   * Carrega o total gasto e sugestões de economia
+   * Atualiza os estados com os dados ou exibe erro em caso de falha
+   */
+  const carregarDados = async () => {
+    setErro('');
+    setIsLoading(true);
+    try {
+      const [totalGasto, sugestoesData] = await Promise.all([
+        getRelatorioTotal(),
+        getSugestoesIA()
+      ]);
+      setTotal(totalGasto);
+      setSugestoes(sugestoesData);
+    } catch (error) {
+      setErro('Erro ao carregar dados. Tente novamente.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  // Carrega os dados ao montar o componente
   useEffect(() => {
-    fetch(`http://localhost:3001/relatorios?id_usuario=${user.id_usuario}`)
-      .then((res) => res.json())
-      .then((data) => setTotal(data.total));
+    carregarDados();
+  }, []);
 
-    fetch(`http://localhost:3001/sugestoes-ia/${user.id_usuario}`)
-      .then((res) => res.json())
-      .then(setSugestoes);
-  }, [user.id_usuario]);
+  if (isLoading) {
+    return <div>Carregando relatórios...</div>;
+  }
 
   return (
     <div>
       <h1>Relatórios Financeiros</h1>
-      <p>Total gasto: R$ {total?.toFixed(2)}</p>
+      {erro && <p style={{ color: 'red' }}>{erro}</p>}
+      
+      {/* Seção de resumo com total gasto */}
+      <div>
+        <h2>Resumo</h2>
+        <p>Total gasto: R$ {total.toFixed(2)}</p>
+      </div>
 
-      <h2>Sugestões de IA</h2>
-      <ul>
-        {sugestoes.map((s) => (
-          <li key={s.id_sugestao}>{s.descricao}</li>
-        ))}
-      </ul>
+      {/* Seção de sugestões de economia */}
+      <div>
+        <h2>Sugestões de IA</h2>
+        {sugestoes.length === 0 ? (
+          <p>Nenhuma sugestão disponível no momento.</p>
+        ) : (
+          <ul>
+            {sugestoes.map((s) => (
+              <li key={s.id_sugestao}>
+                <strong>{s.titulo}</strong>
+                <p>{s.descricao}</p>
+                {s.valor_estimado && (
+                  <p>Economia estimada: R$ {s.valor_estimado.toFixed(2)}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
