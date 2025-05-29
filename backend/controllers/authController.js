@@ -1,6 +1,6 @@
-const db = require('../models/db');
-const bcrypt = require('bcrypt');
+const Usuario = require('../models/usuarioModel');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 
 const validarEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,40 +29,20 @@ exports.register = (req, res) => {
         });
     }
 
-    // Verifica se o email já está em uso
-    db.query('SELECT * FROM usuario WHERE email = ?', [email], (err, results) => {
+    // Usa o modelo para criar o usuário
+    Usuario.criar({ nome, email, senha }, (err) => {
         if (err) {
-            console.error('Erro ao verificar email:', err);
-            return res.status(500).json({ 
-                message: 'Erro ao verificar email.' 
-            });
-        }
-
-        if (results.length > 0) {
-            return res.status(400).json({ 
-                message: 'Este email já está em uso.' 
-            });
-        }
-
-        // Cria o hash da senha
-        const hash = bcrypt.hashSync(senha, 10);
-
-        // Insere o usuário
-        db.query(
-            'INSERT INTO usuario (nome, email, senha_hash) VALUES (?, ?, ?)',
-            [nome, email, hash],
-            (err) => {
-                if (err) {
-                    console.error('Erro ao registrar usuário:', err);
-                    return res.status(500).json({ 
-                        message: 'Erro ao registrar usuário.' 
-                    });
-                }
-                return res.status(201).json({ 
-                    message: 'Usuário registrado com sucesso.' 
-                });
+            if (err.message === 'Email já está em uso') {
+                return res.status(400).json({ message: err.message });
             }
-        );
+            console.error('Erro ao registrar usuário:', err);
+            return res.status(500).json({ 
+                message: 'Erro ao registrar usuário.' 
+            });
+        }
+        return res.status(201).json({ 
+            message: 'Usuário registrado com sucesso.' 
+        });
     });
 };
 
@@ -82,7 +62,8 @@ exports.login = (req, res) => {
         });
     }
 
-    db.query('SELECT * FROM usuario WHERE email = ?', [email], (err, results) => {
+    // Usa o modelo para buscar o usuário
+    Usuario.buscarPorEmail(email, (err, results) => {
         if (err) {
             console.error('Erro ao buscar usuário:', err);
             return res.status(500).json({ 
