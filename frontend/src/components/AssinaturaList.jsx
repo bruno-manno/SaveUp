@@ -11,6 +11,7 @@ export default function AssinaturaList() {
   const [editingId, setEditingId] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
 
+  // Carrega a lista de assinaturas
   const carregar = async () => {
     setErro('');
     setIsLoading(true);
@@ -24,13 +25,14 @@ export default function AssinaturaList() {
     }
   };
 
+  // Remove uma assinatura pelo ID
   const remover = async (id) => {
     setErro('');
     setIsDeleting(true);
     try {
       await deletarAssinatura(id);
       setShowDeleteConfirm(null);
-      await carregar();
+      await carregar(); // Recarrega a lista após remover
     } catch (error) {
       setErro('Erro ao remover assinatura. Tente novamente.');
     } finally {
@@ -38,15 +40,18 @@ export default function AssinaturaList() {
     }
   };
 
+  // Define qual assinatura está sendo editada
   const handleEdit = (id) => {
     setEditingId(id);
   };
 
+  // Lida com o sucesso na edição (fecha o formulário e recarrega a lista)
   const handleEditSuccess = () => {
     setEditingId(null);
     carregar();
   };
 
+  // Efeito para carregar as assinaturas ao montar o componente
   useEffect(() => {
     carregar();
   }, []);

@@ -9,11 +9,13 @@ import { FaPlus, FaTimes } from 'react-icons/fa';
  * Exibe o dashboard com total de gastos e lista de assinaturas
  */
 export default function Home() {
+    // Estados para gerenciar o total de gastos, visibilidade de formulários e mensagens
     const [totalGasto, setTotalGasto] = useState(0);
     const [showNewForm, setShowNewForm] = useState(false);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
+    // Carrega o total de gastos ao montar o componente
     const carregarTotal = async () => {
         try {
             const total = await getRelatorioTotal();
@@ -23,26 +25,31 @@ export default function Home() {
         }
     };
 
+    // Lida com o sucesso ao adicionar/atualizar uma nova assinatura
     const handleNewSuccess = () => {
         setShowNewForm(false);
         setShowSuccessMessage(true);
-        carregarTotal();
-        setTimeout(() => setShowSuccessMessage(false), 3000);
+        carregarTotal(); // Recarrega o total após salvar
+        setTimeout(() => setShowSuccessMessage(false), 3000); // Esconde a mensagem após 3 segundos
     };
 
+    // Lida com a tentativa de fechar o formulário de nova assinatura
     const handleCloseForm = () => {
-        setShowExitConfirm(true);
+        setShowExitConfirm(true); // Mostra o modal de confirmação de saída
     };
 
+    // Lida com a confirmação de saída sem salvar
     const handleConfirmClose = () => {
         setShowExitConfirm(false);
         setShowNewForm(false);
     };
 
+    // Lida com o cancelamento da saída
     const handleCancelClose = () => {
         setShowExitConfirm(false);
     };
 
+    // Efeito para carregar o total de gastos na montagem do componente
     useEffect(() => {
         carregarTotal();
     }, []);
@@ -61,7 +68,7 @@ export default function Home() {
                 <AssinaturaList onUpdate={carregarTotal} />
             </div>
 
-            {/* Floating Action Button */}
+            {/* Botão de Ação Flutuante */}
             <button 
                 className="fab"
                 onClick={() => setShowNewForm(true)}
@@ -70,10 +77,11 @@ export default function Home() {
                 <FaPlus />
             </button>
 
-            {/* Modal de Nova Assinatura */}
+            {/* Modal para Nova Assinatura */}
             {showNewForm && (
                 <div className="modal-overlay">
                     <div className="modal-content">
+                        {/* Botão para fechar o modal */}
                         <button 
                             className="modal-close"
                             onClick={handleCloseForm}

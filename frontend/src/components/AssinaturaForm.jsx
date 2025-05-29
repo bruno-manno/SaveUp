@@ -23,6 +23,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     const [isLoading, setIsLoading] = useState(false);
     const formRef = useRef(null);
 
+    // Efeito para carregar os dados da assinatura ao entrar no modo de edição
     useEffect(() => {
         if (assinatura) {
             setFormData({
@@ -32,6 +33,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 data_final: assinatura.data_final ? new Date(assinatura.data_final) : null
             });
         } else {
+            // Reinicia o formulário para novas entradas se não estiver editando
             setFormData({
                 nome_assinatura: '',
                 valor: '',
@@ -44,12 +46,12 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 data_final: null
             });
         }
-        // Clear any date range error when switching between edit/new or loading initial data
+        // Limpa qualquer erro de intervalo de datas ao alternar entre editar/novo ou carregar dados iniciais
         setDateRangeError('');
-        setErro(''); // Also clear general error
+        setErro(''); // Também limpa o erro geral
     }, [assinatura]);
 
-    // Validate date range whenever data_inicial or data_final changes
+    // Valida o intervalo de datas sempre que data_inicial ou data_final mudar
     useEffect(() => {
         if (formData.frequencia === 'PERSONALIZADO') {
              if (formData.data_inicial && formData.data_final) {
@@ -59,13 +61,13 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     setDateRangeError('');
                 }
             } else if (formData.data_inicial || formData.data_final) {
-                 // If one date is selected but not the other in personalized mode
+                 // Se uma data for selecionada, mas não a outra no modo personalizado
                  setDateRangeError('Selecione ambas as datas inicial e final para frequência personalizada.');
             } else {
-                 setDateRangeError(''); // Clear error if personalized but no dates selected
+                 setDateRangeError(''); // Limpa o erro se for personalizado, mas sem datas selecionadas
             }
         } else {
-             setDateRangeError(''); // Clear error if not personalized
+             setDateRangeError(''); // Limpa o erro se não for personalizado
         }
     }, [formData.data_inicial, formData.data_final, formData.frequencia]);
 
@@ -78,31 +80,32 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         }));
     };
 
+    // Lida com as mudanças de data separadamente, pois o DatePicker passa objetos Date
     const handleDateChange = (date, name) => {
         setFormData(prev => ({
             ...prev, 
             [name]: date
         }));
-        // Validation logic is now in the useEffect above
+        // A lógica de validação agora está no useEffect acima
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setErro(''); // Clear general error at start of submission
-        setDateRangeError(''); // Clear date range error at start of submission
+        setErro(''); // Limpa o erro geral no início do envio
+        setDateRangeError(''); // Limpa o erro de intervalo de datas no início do envio
         setIsLoading(true);
 
-        // --- Client-side Validation ---
+        // --- Validação do Lado do Cliente ---
         let isValid = true;
         let generalErrorMessage = '';
 
-        // Required fields check (basic)
+        // Verificação de campos obrigatórios (básica)
         if (!formData.nome_assinatura || !formData.valor || !formData.vencimento) {
             generalErrorMessage = 'Por favor, preencha todos os campos obrigatórios.';
             isValid = false;
         }
 
-        // Specific validation for PERSONALIZADO frequency
+        // Validação específica para frequência PERSONALIZADO
         if (formData.frequencia === 'PERSONALIZADO') {
             if (!formData.data_inicial || !formData.data_final) {
                  generalErrorMessage = 'Para frequência personalizada, preencha as datas inicial e final.';
@@ -116,23 +119,23 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
          if (!isValid) {
              setErro(generalErrorMessage);
              setIsLoading(false);
-             // Scroll to the top of the form
+             // Rola para o topo do formulário
              if (formRef.current) {
                  formRef.current.scrollTo({
                      top: 0,
                      behavior: 'smooth'
                  });
              }
-             return; // Prevent submission if validation fails
+             return; // Impede o envio se a validação falhar
          }
-        // --- End Client-side Validation ---
+        // --- Fim da Validação do Lado do Cliente ---
 
 
         const dataToSend = {
             ...formData,
-            // Ensure dates are converted to ISO strings only if they are valid Date objects
-            valor: parseFloat(formData.valor), // Ensure valor is a number
-            dependentes: parseInt(formData.dependentes, 10), // Ensure dependentes is an integer
+            // Garante que as datas sejam convertidas para strings ISO apenas se forem objetos Date válidos
+            valor: parseFloat(formData.valor), // Garante que o valor seja um número
+            dependentes: parseInt(formData.dependentes, 10), // Garante que dependentes seja um número inteiro
             vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : '',
             data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : '',
             data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : ''
@@ -145,7 +148,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 await criarAssinatura(dataToSend);
             }
             if (!assinatura) {
-                // Reset form only if successfully creating a new one
+                // Reinicia o formulário apenas se criar um novo com sucesso
                 setFormData({
                     nome_assinatura: '',
                     valor: '',
@@ -164,7 +167,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             setErro('Erro ao salvar assinatura. Verifique os dados e tente novamente.');
         } finally {
             setIsLoading(false);
-             // Scroll to the top of the form on API error as well
+             // Rola para o topo do formulário em caso de erro da API também
              if (erro && formRef.current) {
                  formRef.current.scrollTo({
                      top: 0,
