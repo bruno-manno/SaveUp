@@ -8,7 +8,78 @@ const API_URL = 'http://localhost:3001';
  * Função auxiliar para obter o token de autenticação do localStorage
  * @returns {string} Token JWT do usuário
  */
-const getToken = () => localStorage.getItem('token');
+const getToken = () => localStorage.getItem('accessToken');
+
+/**
+ * Função auxiliar para obter o refresh token do localStorage
+ * @returns {string} Refresh token
+ */
+const getRefreshToken = () => localStorage.getItem('refreshToken');
+
+/**
+ * Função para atualizar os tokens no localStorage
+ * @param {Object} tokens - Objeto contendo accessToken e refreshToken
+ */
+const updateTokens = (tokens) => {
+    localStorage.setItem('accessToken', tokens.accessToken);
+    localStorage.setItem('refreshToken', tokens.refreshToken);
+};
+
+/**
+ * Função para fazer refresh do token
+ * @returns {Promise<Object>} Novos tokens
+ */
+const refreshToken = async () => {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) {
+        throw new Error('No refresh token available');
+    }
+
+    const res = await fetch(`${API_URL}/auth/refresh-token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+    });
+
+    if (!res.ok) {
+        throw new Error('Failed to refresh token');
+    }
+
+    const tokens = await res.json();
+    updateTokens(tokens);
+    return tokens;
+};
+
+/**
+ * Função auxiliar para fazer requisições com retry em caso de token expirado
+ * @param {string} url - URL da requisição
+ * @param {Object} options - Opções da requisição
+ * @returns {Promise<Response>} Resposta da requisição
+ */
+const fetchWithRetry = async (url, options = {}) => {
+    const token = getToken();
+    const headers = {
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+    };
+
+    try {
+        const response = await fetch(url, { ...options, headers });
+        
+        if (response.status === 401) {
+            // Token expirado, tenta refresh
+            const tokens = await refreshToken();
+            headers.Authorization = `Bearer ${tokens.accessToken}`;
+            
+            // Retenta a requisição original com o novo token
+            return fetch(url, { ...options, headers });
+        }
+        
+        return response;
+    } catch (error) {
+        throw error;
+    }
+};
 
 // === AUTENTICAÇÃO E USUÁRIOS ===
 /**
@@ -35,7 +106,7 @@ export const criarUsuario = async (usuario) => {
  * Realiza o login do usuário
  * @param {string} email - Email do usuário
  * @param {string} senha - Senha do usuário
- * @returns {Promise<Object>} Dados do usuário e token JWT
+ * @returns {Promise<Object>} Dados do usuário e tokens
  */
 export const loginUsuario = async (email, senha) => {
     const res = await fetch(`${API_URL}/auth/login`, {
@@ -50,10 +121,11 @@ export const loginUsuario = async (email, senha) => {
     }
     
     const data = await res.json();
-    if (!data.token) {
-        throw new Error('Token não recebido do servidor');
+    if (!data.accessToken || !data.refreshToken) {
+        throw new Error('Tokens não recebidos do servidor');
     }
     
+    updateTokens(data);
     return data;
 };
 
@@ -63,9 +135,7 @@ export const loginUsuario = async (email, senha) => {
  * @returns {Promise<Array>} Lista de assinaturas
  */
 export const listarAssinaturas = async () => {
-    const res = await fetch(`${API_URL}/assinaturas`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-    });
+    const res = await fetchWithRetry(`${API_URL}/assinaturas`);
     
     if (!res.ok) {
         throw new Error('Erro ao listar assinaturas');
@@ -80,12 +150,9 @@ export const listarAssinaturas = async () => {
  * @returns {Promise<Object>} Assinatura criada
  */
 export const criarAssinatura = async (assinatura) => {
-    const res = await fetch(`${API_URL}/assinaturas`, {
+    const res = await fetchWithRetry(`${API_URL}/assinaturas`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${getToken()}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(assinatura),
     });
     
@@ -103,12 +170,9 @@ export const criarAssinatura = async (assinatura) => {
  * @returns {Promise<Object>} Assinatura atualizada
  */
 export const atualizarAssinatura = async (id, assinatura) => {
-    const res = await fetch(`${API_URL}/assinaturas/${id}`, {
+    const res = await fetchWithRetry(`${API_URL}/assinaturas/${id}`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${getToken()}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(assinatura),
     });
     
@@ -125,9 +189,8 @@ export const atualizarAssinatura = async (id, assinatura) => {
  * @returns {Promise<void>}
  */
 export const deletarAssinatura = async (id) => {
-    const res = await fetch(`${API_URL}/assinaturas/${id}`, {
+    const res = await fetchWithRetry(`${API_URL}/assinaturas/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${getToken()}` },
     });
     
     if (!res.ok) {
@@ -141,9 +204,7 @@ export const deletarAssinatura = async (id) => {
  * @returns {Promise<Object>} Dados do relatório
  */
 export const getRelatorioCompleto = async () => {
-    const res = await fetch(`${API_URL}/relatorios`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-    });
+    const res = await fetchWithRetry(`${API_URL}/relatorios`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar relatório');
@@ -194,9 +255,7 @@ export const getRelatorioComparativoAnual = async () => {
  * @returns {Promise<Array>} Lista de notificações
  */
 export const getNotificacoes = async () => {
-    const res = await fetch(`${API_URL}/notificacoes`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-    });
+    const res = await fetchWithRetry(`${API_URL}/notificacoes`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar notificações');
@@ -212,9 +271,7 @@ export const getNotificacoes = async () => {
  * @returns {Promise<Array>} Lista de logs
  */
 export const getLogsAssinatura = async (idAssinatura) => {
-    const res = await fetch(`${API_URL}/logs-assinatura/${idAssinatura}`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-    });
+    const res = await fetchWithRetry(`${API_URL}/logs-assinatura/${idAssinatura}`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar logs');
@@ -229,9 +286,7 @@ export const getLogsAssinatura = async (idAssinatura) => {
  * @returns {Promise<Array>} Lista de configurações
  */
 export const getConfiguracoes = async () => {
-    const res = await fetch(`${API_URL}/configuracoes`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-    });
+    const res = await fetchWithRetry(`${API_URL}/configuracoes`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar configurações');
@@ -247,12 +302,9 @@ export const getConfiguracoes = async () => {
  * @returns {Promise<Object>} Configuração atualizada
  */
 export const updateConfiguracao = async (chave, valor) => {
-    const res = await fetch(`${API_URL}/configuracoes`, {
+    const res = await fetchWithRetry(`${API_URL}/configuracoes`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${getToken()}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chave, valor }),
     });
     
@@ -269,9 +321,7 @@ export const updateConfiguracao = async (chave, valor) => {
  * @returns {Promise<Array>} Lista de sugestões
  */
 export const getSugestoesIA = async () => {
-    const res = await fetch(`${API_URL}/sugestoes-ia`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-    });
+    const res = await fetchWithRetry(`${API_URL}/sugestoes-ia`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar sugestões');

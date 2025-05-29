@@ -7,6 +7,23 @@ const validarEmail = (email) => {
     return emailRegex.test(email);
 };
 
+// Função para gerar tokens
+const generateTokens = (userId) => {
+    const accessToken = jwt.sign(
+        { id: userId },
+        process.env.JWT_SECRET,
+        { expiresIn: '15m' } // Access token expires in 15 minutes
+    );
+
+    const refreshToken = jwt.sign(
+        { id: userId },
+        process.env.JWT_REFRESH_SECRET,
+        { expiresIn: '7d' } // Refresh token expires in 7 days
+    );
+
+    return { accessToken, refreshToken };
+};
+
 exports.register = (req, res) => {
     const { nome, email, senha } = req.body;
 
@@ -86,18 +103,35 @@ exports.login = (req, res) => {
             });
         }
 
-        const token = jwt.sign(
-            { id: usuario.id_usuario },
-            process.env.JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+        const { accessToken, refreshToken } = generateTokens(usuario.id_usuario);
 
         // Remove a senha do objeto do usuário
         const { senha_hash, ...usuarioSemSenha } = usuario;
 
         res.json({ 
-            token,
+            accessToken,
+            refreshToken,
             usuario: usuarioSemSenha
         });
     });
+};
+
+exports.refreshToken = (req, res) => {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+        return res.status(400).json({ message: 'Refresh token é obrigatório' });
+    }
+
+    try {
+        const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+        const { accessToken, refreshToken: newRefreshToken } = generateTokens(decoded.id);
+
+        res.json({
+            accessToken,
+            refreshToken: newRefreshToken
+        });
+    } catch (error) {
+        return res.status(401).json({ message: 'Refresh token inválido ou expirado' });
+    }
 };
