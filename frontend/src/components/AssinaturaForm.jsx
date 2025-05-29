@@ -19,6 +19,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         data_final: null
     });
     const [erro, setErro] = useState('');
+    const [dateRangeError, setDateRangeError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
@@ -42,7 +43,23 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 data_final: null
             });
         }
+        // Clear any date range error when switching between edit/new or loading initial data
+        setDateRangeError('');
     }, [assinatura]);
+
+    // Validate date range whenever data_inicial or data_final changes
+    useEffect(() => {
+        if (formData.frequencia === 'PERSONALIZADO' && formData.data_inicial && formData.data_final) {
+            if (formData.data_inicial > formData.data_final) {
+                setDateRangeError('A Data Final não pode ser anterior à Data Inicial.');
+            } else {
+                setDateRangeError('');
+            }
+        } else {
+             setDateRangeError(''); // Clear error if not personalized or dates are cleared
+        }
+    }, [formData.data_inicial, formData.data_final, formData.frequencia]);
+
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -57,6 +74,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             ...prev, 
             [name]: date
         }));
+        // Validation logic is now in the useEffect above
     };
 
     const handleSubmit = async (e) => {
@@ -64,11 +82,21 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         setErro('');
         setIsLoading(true);
 
+        // Re-check date validation right before submit to be safe
+        if (formData.frequencia === 'PERSONALIZADO' && formData.data_inicial && formData.data_final) {
+             if (formData.data_inicial > formData.data_final) {
+                 setErro('Erro de Data: A Data Inicial não pode ser posterior à Data Final.');
+                 setIsLoading(false);
+                 return; // Prevent submission if dates are invalid
+             }
+         }
+
         const dataToSend = {
             ...formData,
-            vencimento: formData.vencimento ? formData.vencimento.toISOString().split('T')[0] : '',
-            data_inicial: formData.data_inicial ? formData.data_inicial.toISOString().split('T')[0] : '',
-            data_final: formData.data_final ? formData.data_final.toISOString().split('T')[0] : ''
+            // Ensure dates are converted to ISO strings only if they are valid Date objects
+            vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : '',
+            data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : '',
+            data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : ''
         };
 
         try {
@@ -210,6 +238,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                             showYearDropdown
                             dropdownMode="select"
                         />
+                        {dateRangeError && <div className="date-range-error">{dateRangeError}</div>}
                     </div>
                 </>
             )}
@@ -258,7 +287,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={isLoading}
+                    disabled={isLoading || !!dateRangeError}
                 >
                     {isLoading ? 'Salvando...' : assinatura ? 'Atualizar' : 'Adicionar'}
                 </button>

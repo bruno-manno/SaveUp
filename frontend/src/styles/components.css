@@ -175,3 +175,10 @@
     border-radius: var(--border-radius-sm);
     font-size: var(--font-size-small);
 }
+
+.date-range-error {
+    color: var(--error-color);
+    font-size: var(--font-size-small);
+    margin-top: 0;
+    text-align: left;
+}
