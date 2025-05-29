@@ -110,6 +110,15 @@ function Relatorios() {
         plugins: {
             legend: {
                 position: 'bottom'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const label = context.label || '';
+                        const value = context.raw || 0;
+                        return `${label}: R$ ${value.toFixed(2)}`;
+                    }
+                }
             }
         }
     };
@@ -118,11 +127,24 @@ function Relatorios() {
         plugins: {
             legend: {
                 position: 'bottom'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.raw || 0;
+                        return `R$ ${value.toFixed(2)}`;
+                    }
+                }
             }
         },
         scales: {
             y: {
-                beginAtZero: true
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return `R$ ${value}`;
+                    }
+                }
             }
         }
     };
@@ -131,11 +153,24 @@ function Relatorios() {
         plugins: {
             legend: {
                 position: 'bottom'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.raw || 0;
+                        return `R$ ${value.toFixed(2)}`;
+                    }
+                }
             }
         },
         scales: {
             y: {
-                beginAtZero: true
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return `R$ ${value}`;
+                    }
+                }
             }
         }
     };
