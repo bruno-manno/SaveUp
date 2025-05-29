@@ -27,14 +27,15 @@ function Login() {
 
         setIsLoading(true);
         try {
-            const { token } = await loginUsuario(email, senha);
+            const { token, usuario } = await loginUsuario(email, senha);
             if (!token) {
                 throw new Error('Token não recebido do servidor');
             }
             localStorage.setItem('token', token);
+            localStorage.setItem('usuario', JSON.stringify(usuario));
             navigate('/home');
         } catch (error) {
-            setErro('Email ou senha inválidos');
+            setErro(error.message || 'Email ou senha inválidos');
         } finally {
             setIsLoading(false);
         }
