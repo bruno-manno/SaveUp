@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { criarAssinatura, atualizarAssinatura } from '../api';
 import DatePicker, { registerLocale } from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -21,6 +21,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     const [erro, setErro] = useState('');
     const [dateRangeError, setDateRangeError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const formRef = useRef(null);
 
     useEffect(() => {
         if (assinatura) {
@@ -45,18 +46,26 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         }
         // Clear any date range error when switching between edit/new or loading initial data
         setDateRangeError('');
+        setErro(''); // Also clear general error
     }, [assinatura]);
 
     // Validate date range whenever data_inicial or data_final changes
     useEffect(() => {
-        if (formData.frequencia === 'PERSONALIZADO' && formData.data_inicial && formData.data_final) {
-            if (formData.data_inicial > formData.data_final) {
-                setDateRangeError('A Data Final não pode ser anterior à Data Inicial.');
+        if (formData.frequencia === 'PERSONALIZADO') {
+             if (formData.data_inicial && formData.data_final) {
+                if (formData.data_inicial > formData.data_final) {
+                    setDateRangeError('A Data Final não pode ser anterior à Data Inicial.');
+                } else {
+                    setDateRangeError('');
+                }
+            } else if (formData.data_inicial || formData.data_final) {
+                 // If one date is selected but not the other in personalized mode
+                 setDateRangeError('Selecione ambas as datas inicial e final para frequência personalizada.');
             } else {
-                setDateRangeError('');
+                 setDateRangeError(''); // Clear error if personalized but no dates selected
             }
         } else {
-             setDateRangeError(''); // Clear error if not personalized or dates are cleared
+             setDateRangeError(''); // Clear error if not personalized
         }
     }, [formData.data_inicial, formData.data_final, formData.frequencia]);
 
@@ -79,21 +88,51 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setErro('');
+        setErro(''); // Clear general error at start of submission
+        setDateRangeError(''); // Clear date range error at start of submission
         setIsLoading(true);
 
-        // Re-check date validation right before submit to be safe
-        if (formData.frequencia === 'PERSONALIZADO' && formData.data_inicial && formData.data_final) {
-             if (formData.data_inicial > formData.data_final) {
-                 setErro('Erro de Data: A Data Inicial não pode ser posterior à Data Final.');
-                 setIsLoading(false);
-                 return; // Prevent submission if dates are invalid
+        // --- Client-side Validation ---
+        let isValid = true;
+        let generalErrorMessage = '';
+
+        // Required fields check (basic)
+        if (!formData.nome_assinatura || !formData.valor || !formData.vencimento) {
+            generalErrorMessage = 'Por favor, preencha todos os campos obrigatórios.';
+            isValid = false;
+        }
+
+        // Specific validation for PERSONALIZADO frequency
+        if (formData.frequencia === 'PERSONALIZADO') {
+            if (!formData.data_inicial || !formData.data_final) {
+                 generalErrorMessage = 'Para frequência personalizada, preencha as datas inicial e final.';
+                 isValid = false;
+            } else if (formData.data_inicial > formData.data_final) {
+                generalErrorMessage = 'Erro de Data: A Data Inicial não pode ser posterior à Data Final.';
+                isValid = false;
+            }
+        }
+
+         if (!isValid) {
+             setErro(generalErrorMessage);
+             setIsLoading(false);
+             // Scroll to the top of the form
+             if (formRef.current) {
+                 formRef.current.scrollTo({
+                     top: 0,
+                     behavior: 'smooth'
+                 });
              }
+             return; // Prevent submission if validation fails
          }
+        // --- End Client-side Validation ---
+
 
         const dataToSend = {
             ...formData,
             // Ensure dates are converted to ISO strings only if they are valid Date objects
+            valor: parseFloat(formData.valor), // Ensure valor is a number
+            dependentes: parseInt(formData.dependentes, 10), // Ensure dependentes is an integer
             vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : '',
             data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : '',
             data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : ''
@@ -106,6 +145,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 await criarAssinatura(dataToSend);
             }
             if (!assinatura) {
+                // Reset form only if successfully creating a new one
                 setFormData({
                     nome_assinatura: '',
                     valor: '',
@@ -120,14 +160,22 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             }
             if (onSuccess) onSuccess();
         } catch (error) {
-            setErro('Erro ao salvar assinatura. Tente novamente.');
+            console.error('API Error:', error);
+            setErro('Erro ao salvar assinatura. Verifique os dados e tente novamente.');
         } finally {
             setIsLoading(false);
+             // Scroll to the top of the form on API error as well
+             if (erro && formRef.current) {
+                 formRef.current.scrollTo({
+                     top: 0,
+                     behavior: 'smooth'
+                 });
+             }
         }
     };
 
     return (
-        <form onSubmit={handleSubmit} className="assinatura-form">
+        <form ref={formRef} onSubmit={handleSubmit} className="assinatura-form">
             {erro && <div className="error-message">{erro}</div>}
             
             <div className="form-group">
@@ -170,6 +218,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     showMonthDropdown
                     showYearDropdown
                     dropdownMode="select"
+                    placeholderText="dd/mm/aaaa"
                 />
             </div>
 
@@ -221,6 +270,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                             showMonthDropdown
                             showYearDropdown
                             dropdownMode="select"
+                             placeholderText="dd/mm/aaaa"
                         />
                     </div>
 
@@ -237,6 +287,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                             showMonthDropdown
                             showYearDropdown
                             dropdownMode="select"
+                             placeholderText="dd/mm/aaaa"
                         />
                         {dateRangeError && <div className="date-range-error">{dateRangeError}</div>}
                     </div>
@@ -286,8 +337,8 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 )}
                 <button
                     type="submit"
-                    className="btn btn-primary"
-                    disabled={isLoading || !!dateRangeError}
+                    className={`btn btn-primary ${ (erro || dateRangeError) && 'btn-validation-error' }`}
+                    disabled={isLoading}
                 >
                     {isLoading ? 'Salvando...' : assinatura ? 'Atualizar' : 'Adicionar'}
                 </button>
