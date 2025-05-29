@@ -60,6 +60,12 @@ export default function AssinaturaList() {
               Método: {a.metodo_pagamento}
               <br />
               Frequência: {a.frequencia}
+              {a.frequencia === 'PERSONALIZADO' && a.data_inicial && a.data_final && (
+                <>
+                  <br />
+                  Período: {Math.ceil(Math.abs(new Date(a.data_final) - new Date(a.data_inicial)) / (1000 * 60 * 60 * 24))} dias
+                </>
+              )}
               <br />
               Tipo: {a.tipo}
               {a.dependentes > 0 && (

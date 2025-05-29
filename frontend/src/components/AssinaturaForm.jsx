@@ -49,6 +49,15 @@ function AssinaturaForm({ onSuccess }) {
                 setErro('A data final deve ser posterior à data inicial');
                 return;
             }
+
+            // Calcula a diferença em dias
+            const diffTime = Math.abs(dataFinal - dataInicial);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 7) {
+                setErro('O período entre as datas inicial e final deve ser de pelo menos 7 dias');
+                return;
+            }
         }
 
         setIsLoading(true);

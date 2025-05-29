@@ -1,5 +1,6 @@
 const assinaturaModel = require('../models/assinaturaModel');
 const LogAssinatura = require('../models/logAssinaturaModel');
+const { calcularProximoVencimento, validarPeriodo } = require('../utils/dateUtils');
 
 exports.getAll = (req, res) => {
   const id_usuario = req.user.id;
@@ -16,7 +17,16 @@ exports.getAll = (req, res) => {
 };
 
 exports.create = (req, res) => {
-  const { nome_assinatura, valor, vencimento, metodo_pagamento, frequencia, tipo } = req.body;
+  const { 
+    nome_assinatura, 
+    valor, 
+    vencimento, 
+    metodo_pagamento, 
+    frequencia, 
+    tipo,
+    data_inicial,
+    data_final 
+  } = req.body;
 
   if (!nome_assinatura || !valor || !vencimento || !metodo_pagamento || !frequencia || !tipo) {
     return res.status(400).json({ 
@@ -35,6 +45,16 @@ exports.create = (req, res) => {
     return res.status(400).json({ 
       message: 'Data de vencimento inválida.' 
     });
+  }
+
+  // Validação específica para frequência personalizada
+  if (frequencia === 'PERSONALIZADO') {
+    const validacao = validarPeriodo(data_inicial, data_final);
+    if (!validacao.valido) {
+      return res.status(400).json({ 
+        message: validacao.erro 
+      });
+    }
   }
 
   const nova = { 

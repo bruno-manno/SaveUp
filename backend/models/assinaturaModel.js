@@ -40,3 +40,31 @@ exports.update = (id, assinatura, callback) => {
 exports.remove = (id, callback) => {
   db.query('DELETE FROM assinatura WHERE id_assinatura = ?', [id], callback);
 };
+
+exports.atualizarVencimento = (id, novaData, callback) => {
+  db.query(
+    'UPDATE assinatura SET vencimento = ? WHERE id_assinatura = ?',
+    [novaData, id],
+    callback
+  );
+};
+
+exports.getAssinaturasVencidas = (callback) => {
+  const hoje = new Date().toISOString().split('T')[0];
+  db.query(
+    'SELECT * FROM assinatura WHERE vencimento <= ?',
+    [hoje],
+    callback
+  );
+};
+
+exports.verificarPropriedade = (id_assinatura, id_usuario, callback) => {
+  db.query(
+    'SELECT 1 FROM assinatura WHERE id_assinatura = ? AND id_usuario = ?',
+    [id_assinatura, id_usuario],
+    (err, results) => {
+      if (err) return callback(err);
+      callback(null, results.length > 0);
+    }
+  );
+};

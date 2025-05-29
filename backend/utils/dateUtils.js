@@ -55,3 +55,50 @@ exports.calcularPeriodoEmDias = (dataInicial, dataFinal) => {
   const diffTime = Math.abs(dataFinal - dataInicial);
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 };
+
+/**
+ * Valida o período entre duas datas
+ * @param {Date} dataInicial - Data inicial
+ * @param {Date} dataFinal - Data final
+ * @returns {Object} Resultado da validação
+ */
+exports.validarPeriodo = (dataInicial, dataFinal) => {
+    if (!dataInicial || !dataFinal) {
+        return {
+            valido: false,
+            erro: 'Datas inicial e final são obrigatórias'
+        };
+    }
+
+    const inicio = new Date(dataInicial);
+    const fim = new Date(dataFinal);
+
+    if (isNaN(inicio.getTime()) || isNaN(fim.getTime())) {
+        return {
+            valido: false,
+            erro: 'Datas inválidas'
+        };
+    }
+
+    if (fim <= inicio) {
+        return {
+            valido: false,
+            erro: 'A data final deve ser posterior à data inicial'
+        };
+    }
+
+    const diffTime = Math.abs(fim - inicio);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 7) {
+        return {
+            valido: false,
+            erro: 'O período entre as datas inicial e final deve ser de pelo menos 7 dias'
+        };
+    }
+
+    return {
+        valido: true,
+        periodo: diffDays
+    };
+};
