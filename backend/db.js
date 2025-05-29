@@ -1,12 +1,13 @@
 const mysql = require('mysql2');
+const config = require('./config');
 
 const connection = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',        // ajuste conforme MySQL Workbench
-    password: 'qiophf!@*(10fqjop',   // ajuste conforme MySQL Workbench
-    database: 'database_saveup',  // banco oficial
-    port: 3310
-});
+    host: config.DB_HOST,
+    user: config.DB_USER,
+    password: config.DB_PASSWORD,
+    database: config.DB_NAME,
+    port: process.env.DB_PORT
+  });
 
 connection.connect(err => {
     if (err) throw err;
