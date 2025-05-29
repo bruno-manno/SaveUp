@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const config = require('./config');
+require('./jobs/atualizarVencimentos');
 
 // Importação das rotas
 const usuarioRoutes = require('./routes/usuarioRoutes');
