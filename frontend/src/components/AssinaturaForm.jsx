@@ -62,9 +62,7 @@ function AssinaturaForm({ onSuccess }) {
 
         setIsLoading(true);
         try {
-            const usuario = JSON.parse(localStorage.getItem('usuario'));
             await criarAssinatura({
-                id_usuario: usuario.id_usuario,
                 ...form
             });
 

@@ -6,6 +6,7 @@ import Relatorios from "./pages/Relatorios";
 import Notificacoes from "./pages/Notificacoes";
 import LogsAssinatura from "./pages/LogsAssinatura";
 import Configuracoes from "./pages/Configuracoes";
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
     return (
@@ -13,11 +14,15 @@ function App() {
             <Routes>
                 <Route path="/" element={<Login />} />
                 <Route path="/registro" element={<Registro />} />
-                <Route path="/home" element={<Home />} />
-                <Route path="/relatorios" element={<Relatorios />} />
-                <Route path="/notificacoes" element={<Notificacoes />} />
-                <Route path="/logs" element={<LogsAssinatura />} />
-                <Route path="/configuracoes" element={<Configuracoes />} />
+
+                {/* Protected Routes */}
+                <Route element={<ProtectedRoute />}>
+                    <Route path="/home" element={<Home />} />
+                    <Route path="/relatorios" element={<Relatorios />} />
+                    <Route path="/notificacoes" element={<Notificacoes />} />
+                    <Route path="/logs" element={<LogsAssinatura />} />
+                    <Route path="/configuracoes" element={<Configuracoes />} />
+                </Route>
             </Routes>
         </Router>
     );
