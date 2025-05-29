@@ -10,6 +10,7 @@ const relatorioRoutes = require('./routes/relatorioRoutes');
 const configuracaoRoutes = require('./routes/configuracaoRoutes'); 
 const logAssinaturaRoutes = require('./routes/logAssinaturaRoutes');
 const sugestaoIaRoutes = require('./routes/sugestaoIaRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 // Inicializa o app
 const app = express();
@@ -19,6 +20,7 @@ app.use(cors());
 app.use(express.json());
 
 // Rotas
+app.use('/auth', authRoutes);
 app.use('/usuarios', usuarioRoutes);
 app.use('/assinaturas', assinaturaRoutes);
 app.use('/notificacoes', notificacaoRoutes);
