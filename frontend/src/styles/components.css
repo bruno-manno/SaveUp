@@ -126,49 +126,52 @@
 /* Subscription form styles */
 .assinatura-form {
     background: var(--background-color);
-    padding: var(--spacing-md);
+    padding: var(--spacing-sm);
     border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--box-shadow-sm);
 }
 
 .assinatura-form .form-group {
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
 }
 
 .assinatura-form .form-label {
     display: block;
     margin-bottom: var(--spacing-xs);
-    color: var(--text-color);
+    color: var(--text-color-light);
     font-weight: 500;
+    font-size: var(--font-size-small);
 }
 
 .assinatura-form .form-input {
     width: 100%;
-    padding: var(--spacing-sm);
+    padding: var(--spacing-xs);
     border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    background: var(--background-color);
+    border-radius: var(--border-radius-sm);
+    background: var(--background-color-light);
     color: var(--text-color);
     font-size: var(--font-size-md);
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .assinatura-form .form-input:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px var(--primary-color-light);
+    box-shadow: 0 0 0 1px var(--primary-color-light);
 }
 
 .assinatura-form .form-actions {
     display: flex;
     gap: var(--spacing-sm);
     justify-content: flex-end;
-    margin-top: var(--spacing-lg);
+    margin-top: var(--spacing-md);
 }
 
 .assinatura-form .error-message {
     color: var(--error-color);
-    margin-bottom: var(--spacing-md);
-    padding: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+    padding: var(--spacing-xs);
     background: var(--error-background);
-    border-radius: var(--border-radius);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-small);
 }

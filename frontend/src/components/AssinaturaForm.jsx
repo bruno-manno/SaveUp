@@ -1,17 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { criarAssinatura, atualizarAssinatura } from '../api';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import ptBR from 'date-fns/locale/pt-BR';
+
+registerLocale('pt-BR', ptBR);
 
 export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     const [formData, setFormData] = useState({
         nome_assinatura: '',
         valor: '',
-        vencimento: '',
+        vencimento: null,
         metodo_pagamento: 'CARTAO',
         frequencia: 'MENSAL',
         tipo: 'ENTRETENIMENTO',
         dependentes: 0,
-        data_inicial: '',
-        data_final: ''
+        data_inicial: null,
+        data_final: null
     });
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -20,9 +25,21 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         if (assinatura) {
             setFormData({
                 ...assinatura,
-                vencimento: new Date(assinatura.vencimento).toISOString().split('T')[0],
-                data_inicial: assinatura.data_inicial ? new Date(assinatura.data_inicial).toISOString().split('T')[0] : '',
-                data_final: assinatura.data_final ? new Date(assinatura.data_final).toISOString().split('T')[0] : ''
+                vencimento: assinatura.vencimento ? new Date(assinatura.vencimento) : null,
+                data_inicial: assinatura.data_inicial ? new Date(assinatura.data_inicial) : null,
+                data_final: assinatura.data_final ? new Date(assinatura.data_final) : null
+            });
+        } else {
+            setFormData({
+                nome_assinatura: '',
+                valor: '',
+                vencimento: null,
+                metodo_pagamento: 'CARTAO',
+                frequencia: 'MENSAL',
+                tipo: 'ENTRETENIMENTO',
+                dependentes: 0,
+                data_inicial: null,
+                data_final: null
             });
         }
     }, [assinatura]);
@@ -35,28 +52,44 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         }));
     };
 
+    const handleDateChange = (date, name) => {
+        setFormData(prev => ({
+            ...prev, 
+            [name]: date
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErro('');
         setIsLoading(true);
 
+        const dataToSend = {
+            ...formData,
+            vencimento: formData.vencimento ? formData.vencimento.toISOString().split('T')[0] : '',
+            data_inicial: formData.data_inicial ? formData.data_inicial.toISOString().split('T')[0] : '',
+            data_final: formData.data_final ? formData.data_final.toISOString().split('T')[0] : ''
+        };
+
         try {
             if (assinatura) {
-                await atualizarAssinatura(assinatura.id_assinatura, formData);
+                await atualizarAssinatura(assinatura.id_assinatura, dataToSend);
             } else {
-                await criarAssinatura(formData);
+                await criarAssinatura(dataToSend);
             }
-            setFormData({
-                nome_assinatura: '',
-                valor: '',
-                vencimento: '',
-                metodo_pagamento: 'CARTAO',
-                frequencia: 'MENSAL',
-                tipo: 'ENTRETENIMENTO',
-                dependentes: 0,
-                data_inicial: '',
-                data_final: ''
-            });
+            if (!assinatura) {
+                setFormData({
+                    nome_assinatura: '',
+                    valor: '',
+                    vencimento: null,
+                    metodo_pagamento: 'CARTAO',
+                    frequencia: 'MENSAL',
+                    tipo: 'ENTRETENIMENTO',
+                    dependentes: 0,
+                    data_inicial: null,
+                    data_final: null
+                });
+            }
             if (onSuccess) onSuccess();
         } catch (error) {
             setErro('Erro ao salvar assinatura. Tente novamente.');
@@ -90,19 +123,25 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     onChange={handleChange}
                     className="form-input"
                     step="0.01"
+                    min="0"
+                    onWheel={(e) => e.target.blur()}
                     required
                 />
             </div>
 
             <div className="form-group">
                 <label className="form-label">Data de Vencimento</label>
-                <input
-                    type="date"
-                    name="vencimento"
-                    value={formData.vencimento}
-                    onChange={handleChange}
+                <DatePicker
+                    selected={formData.vencimento}
+                    onChange={(date) => handleDateChange(date, 'vencimento')}
+                    dateFormat="dd/MM/yyyy"
+                    locale="pt-BR"
                     className="form-input"
                     required
+                    peekNextMonth
+                    showMonthDropdown
+                    showYearDropdown
+                    dropdownMode="select"
                 />
             </div>
 
@@ -143,25 +182,33 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 <>
                     <div className="form-group">
                         <label className="form-label">Data Inicial</label>
-                        <input
-                            type="date"
-                            name="data_inicial"
-                            value={formData.data_inicial}
-                            onChange={handleChange}
+                        <DatePicker
+                            selected={formData.data_inicial}
+                            onChange={(date) => handleDateChange(date, 'data_inicial')}
+                            dateFormat="dd/MM/yyyy"
+                            locale="pt-BR"
                             className="form-input"
                             required
+                            peekNextMonth
+                            showMonthDropdown
+                            showYearDropdown
+                            dropdownMode="select"
                         />
                     </div>
 
                     <div className="form-group">
                         <label className="form-label">Data Final</label>
-                        <input
-                            type="date"
-                            name="data_final"
-                            value={formData.data_final}
-                            onChange={handleChange}
+                        <DatePicker
+                            selected={formData.data_final}
+                            onChange={(date) => handleDateChange(date, 'data_final')}
+                            dateFormat="dd/MM/yyyy"
+                            locale="pt-BR"
                             className="form-input"
                             required
+                            peekNextMonth
+                            showMonthDropdown
+                            showYearDropdown
+                            dropdownMode="select"
                         />
                     </div>
                 </>

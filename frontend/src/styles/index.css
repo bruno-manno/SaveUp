@@ -1,0 +1,13 @@
+// Global styles
+@import './global.css';
+@import './layout.css';
+@import './components.css';
+
+// Page-specific styles
+@import './pages/login.css';
+@import './pages/home.css';
+@import './pages/relatorios.css';
+@import './pages/configuracoes.css';
+
+// React Datepicker styles
+@import 'react-datepicker/dist/react-datepicker.css'; 
