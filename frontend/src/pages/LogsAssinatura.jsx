@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getLogsAssinatura } from '../api';
 
 /**
@@ -7,7 +7,7 @@ import { getLogsAssinatura } from '../api';
  */
 function LogsAssinatura() {
   // Estados para gerenciar ID da assinatura, logs, erros e carregamento
-  const [idAssinatura, setIdAssinatura] = useState("");
+  const [idAssinatura] = useState("");
   const [logs, setLogs] = useState([]);
   const [erro, setErro] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -16,7 +16,7 @@ function LogsAssinatura() {
    * Busca os logs de uma assinatura específica
    * Atualiza o estado com os logs ou exibe erro em caso de falha
    */
-  const buscarLogs = async () => {
+  const buscarLogs = useCallback(async () => {
     if (!idAssinatura.trim()) {
       setErro('Por favor, insira um ID de assinatura válido');
       return;
@@ -33,11 +33,11 @@ function LogsAssinatura() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [idAssinatura]);
 
   useEffect(() => {
     buscarLogs();
-  }, []);
+  }, [buscarLogs]);
 
   if (isLoading) {
     return (
