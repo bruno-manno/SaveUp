@@ -2,8 +2,8 @@ const mysql = require('mysql2');
 
 const connection = mysql.createConnection({
     host: 'localhost',
-    user: 'root',        // ajuste conforme MySQL Workbench
-    password: 'qiophf!@*(10fqjop',   // ajuste conforme MySQL Workbench
+    user: 'root',        // ajustado conforme MySQL Workbench
+    password: 'qiophf!@*(10fqjop',   // ajustado conforme MySQL Workbench
     database: 'database_saveup',  // banco oficial
     port: 3310
 });
