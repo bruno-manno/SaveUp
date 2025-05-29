@@ -4,12 +4,20 @@ const API_URL = 'http://localhost:3001';
 const getToken = () => localStorage.getItem('token');
 
 // === USUÁRIO ===
-export const criarUsuario = (usuario) =>
-    fetch(`${API_URL}/usuarios`, {
+export const criarUsuario = async (usuario) => {
+    const res = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(usuario),
     });
+    
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || 'Erro ao criar usuário');
+    }
+    
+    return res.json();
+};
 
 export const loginUsuario = async (email, senha) => {
     const res = await fetch(`${API_URL}/auth/login`, {
@@ -17,8 +25,18 @@ export const loginUsuario = async (email, senha) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, senha }),
     });
-    if (!res.ok) throw new Error('Login falhou');
-    return res.json(); // Deve retornar { token }
+    
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || 'Email ou senha inválidos');
+    }
+    
+    const data = await res.json();
+    if (!data.token) {
+        throw new Error('Token não recebido do servidor');
+    }
+    
+    return data;
 };
 
 // === ASSINATURAS ===
