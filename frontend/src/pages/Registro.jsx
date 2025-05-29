@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { criarUsuario } from '../api';
-import '../assets/styles.css';
 import logo from '../assets/logo.png';
 
 function Registro() {
@@ -13,140 +12,99 @@ function Registro() {
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    const validarFormulario = () => {
-        if (!nome || !email || !senha || !confirmarSenha) {
-            setErro('Por favor, preencha todos os campos');
-            return false;
-        }
-
-        if (!email.includes('@')) {
-            setErro('Por favor, insira um email válido');
-            return false;
-        }
-
-        if (senha.length < 8) {
-            setErro('A senha deve ter pelo menos 8 caracteres');
-            return false;
-        }
-
-        if (senha !== confirmarSenha) {
-            setErro('As senhas não coincidem');
-            return false;
-        }
-
-        return true;
-    };
-
-    const registrar = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setErro('');
 
-        if (!validarFormulario()) {
+        if (senha !== confirmarSenha) {
+            setErro('As senhas não coincidem');
             return;
         }
 
         setIsLoading(true);
+
         try {
             await criarUsuario({ nome, email, senha });
-            navigate('/', { 
-                state: { 
-                    message: 'Cadastro realizado com sucesso! Por favor, faça login.' 
-                } 
-            });
+            navigate('/login', { state: { message: 'Registro realizado com sucesso! Faça login para continuar.' } });
         } catch (error) {
-            setErro(error.message || 'Erro ao cadastrar usuário. Tente novamente.');
+            setErro('Erro ao registrar usuário. Tente novamente.');
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="registro-container">
-            <div className="registro-left">
-                <img src={logo} alt="SaveUp Logo" className="registro-logo" />
-                <h1 className="registro-title">SaveUp</h1>
-                <p className="registro-tagline">
-                    Controle suas assinaturas, economize e simplifique sua vida financeira.
-                </p>
-                <p className="registro-subtag">Experimente agora!</p>
-            </div>
-            
-            <div className="registro-card">
-                <h2 className="card-header">Crie sua conta</h2>
-                {erro && <div className="erro-mensagem">{erro}</div>}
-                
-                <form onSubmit={registrar} className="card-form">
+        <div className="login-container">
+            <div className="card login-card">
+                <div className="login-header">
+                    <img src={logo} alt="SaveUp Logo" className="login-logo" />
+                    <h1 className="login-title">SaveUp</h1>
+                    <p className="login-subtitle">Gerencie suas assinaturas de forma inteligente</p>
+                </div>
+
+                {erro && <div className="error-message">{erro}</div>}
+
+                <form onSubmit={handleSubmit} className="login-form">
                     <div className="form-group">
-                        <input 
+                        <label className="form-label">Nome</label>
+                        <input
                             type="text"
-                            placeholder="Nome completo" 
+                            className="form-input"
                             value={nome}
-                            onChange={e => setNome(e.target.value)}
+                            onChange={(e) => setNome(e.target.value)}
                             required
-                            disabled={isLoading}
-                            className="card-input"
                         />
                     </div>
 
                     <div className="form-group">
-                        <input 
+                        <label className="form-label">Email</label>
+                        <input
                             type="email"
-                            placeholder="Email" 
+                            className="form-input"
                             value={email}
-                            onChange={e => setEmail(e.target.value)}
+                            onChange={(e) => setEmail(e.target.value)}
                             required
-                            disabled={isLoading}
-                            className="card-input"
                         />
                     </div>
 
                     <div className="form-group">
-                        <input 
-                            type="password" 
-                            placeholder="Senha" 
+                        <label className="form-label">Senha</label>
+                        <input
+                            type="password"
+                            className="form-input"
                             value={senha}
-                            onChange={e => setSenha(e.target.value)}
+                            onChange={(e) => setSenha(e.target.value)}
                             required
-                            disabled={isLoading}
-                            className="card-input"
                         />
                     </div>
 
                     <div className="form-group">
-                        <input 
-                            type="password" 
-                            placeholder="Confirmar senha" 
+                        <label className="form-label">Confirmar Senha</label>
+                        <input
+                            type="password"
+                            className="form-input"
                             value={confirmarSenha}
-                            onChange={e => setConfirmarSenha(e.target.value)}
+                            onChange={(e) => setConfirmarSenha(e.target.value)}
                             required
-                            disabled={isLoading}
-                            className="card-input"
                         />
                     </div>
 
-                    <button 
-                        type="submit" 
-                        className="card-button"
+                    <button
+                        type="submit"
+                        className="btn btn-primary"
                         disabled={isLoading}
+                        style={{ width: '100%', marginTop: '1rem' }}
                     >
-                        {isLoading ? 'Cadastrando...' : 'Cadastrar'}
+                        {isLoading ? 'Registrando...' : 'Registrar'}
                     </button>
                 </form>
 
-                <button className="google-button">
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-                    Continue com Google
-                </button>
-
-                <div className="social-icons">
-                    <i className="icon-facebook" />
-                    <i className="icon-instagram" />
-                    <i className="icon-twitter" />
+                <div className="login-footer">
+                    <p>
+                        Já tem uma conta?{' '}
+                        <Link to="/">Faça login</Link>
+                    </p>
                 </div>
-
-                <p className="login-link">
-                    Já tem uma conta? <Link to="/">Faça login</Link>
-                </p>
             </div>
         </div>
     );

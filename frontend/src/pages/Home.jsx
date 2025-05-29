@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import AssinaturaForm from '../components/AssinaturaForm';
 import AssinaturaList from '../components/AssinaturaList';
-import Navigation from '../components/Navigation';
 import { getRelatorioCompleto } from '../api';
 
 /**
@@ -37,19 +36,26 @@ function Home() {
     }, []);
 
     return (
-        <div>
-            <Navigation />
-            <h1>Dashboard</h1>
-            {erro && <p style={{ color: 'red' }}>{erro}</p>}
-            <h2>
-                Total Assinaturas: R$ {isLoading ? 'Carregando...' : total.toFixed(2)}
-            </h2>
+        <div className="container">
+            <h1 className="page-title">Dashboard</h1>
+            {erro && <div className="error-message">{erro}</div>}
+            <div className="card">
+                <h2 className="card-header">
+                    Total Assinaturas: R$ {isLoading ? 'Carregando...' : total.toFixed(2)}
+                </h2>
+            </div>
 
             {/* Formulário para adicionar novas assinaturas */}
-            <AssinaturaForm onSuccess={carregarTotal} />
+            <div className="card">
+                <h2 className="card-header">Nova Assinatura</h2>
+                <AssinaturaForm onSuccess={carregarTotal} />
+            </div>
             
             {/* Lista de assinaturas existentes */}
-            <AssinaturaList />
+            <div className="card">
+                <h2 className="card-header">Suas Assinaturas</h2>
+                <AssinaturaList />
+            </div>
         </div>
     );
 }

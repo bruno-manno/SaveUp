@@ -16,13 +16,31 @@ function App() {
                 <Route path="/registro" element={<Registro />} />
 
                 {/* Protected Routes */}
-                <Route element={<ProtectedRoute />}>
-                    <Route path="/home" element={<Home />} />
-                    <Route path="/relatorios" element={<Relatorios />} />
-                    <Route path="/notificacoes" element={<Notificacoes />} />
-                    <Route path="/logs" element={<LogsAssinatura />} />
-                    <Route path="/configuracoes" element={<Configuracoes />} />
-                </Route>
+                <Route path="/home" element={
+                    <ProtectedRoute>
+                        <Home />
+                    </ProtectedRoute>
+                } />
+                <Route path="/relatorios" element={
+                    <ProtectedRoute>
+                        <Relatorios />
+                    </ProtectedRoute>
+                } />
+                <Route path="/notificacoes" element={
+                    <ProtectedRoute>
+                        <Notificacoes />
+                    </ProtectedRoute>
+                } />
+                <Route path="/logs" element={
+                    <ProtectedRoute>
+                        <LogsAssinatura />
+                    </ProtectedRoute>
+                } />
+                <Route path="/configuracoes" element={
+                    <ProtectedRoute>
+                        <Configuracoes />
+                    </ProtectedRoute>
+                } />
             </Routes>
         </Router>
     );

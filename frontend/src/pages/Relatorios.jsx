@@ -67,160 +67,103 @@ function Relatorios() {
     }, []);
 
     if (isLoading) {
-        return <div>Carregando relatórios...</div>;
+        return (
+            <div className="container">
+                <div className="card">
+                    <h2 className="card-header">Carregando relatórios...</h2>
+                </div>
+            </div>
+        );
     }
 
-    // Configuração do gráfico de pizza (por tipo)
-    const dadosPizza = {
-        labels: dados.porTipo.map(item => item.tipo),
-        datasets: [{
-            data: dados.porTipo.map(item => item.total),
-            backgroundColor: [
-                'rgba(255, 99, 132, 0.6)',
-                'rgba(54, 162, 235, 0.6)',
-                'rgba(255, 206, 86, 0.6)',
-                'rgba(75, 192, 192, 0.6)'
-            ]
-        }]
-    };
-
-    // Configuração do gráfico de linha (tendência mensal)
-    const dadosLinha = {
-        labels: dados.tendenciaMensal.map(item => item.mes),
-        datasets: [{
-            label: 'Gastos Mensais',
-            data: dados.tendenciaMensal.map(item => item.total),
-            borderColor: 'rgb(75, 192, 192)',
-            tension: 0.1
-        }]
-    };
-
-    // Configuração do gráfico de barras (comparativo anual)
-    const dadosBarras = {
-        labels: dados.comparativoAnual.map(item => item.ano),
-        datasets: [{
-            label: 'Gastos Anuais',
-            data: dados.comparativoAnual.map(item => item.total),
-            backgroundColor: 'rgba(54, 162, 235, 0.6)'
-        }]
-    };
-
-    // Add these options to the chart configurations
-    const opcoesPizza = {
-        plugins: {
-            legend: {
-                position: 'bottom'
-            },
-            tooltip: {
-                callbacks: {
-                    label: function(context) {
-                        const label = context.label || '';
-                        const value = context.raw || 0;
-                        return `${label}: R$ ${value.toFixed(2)}`;
-                    }
-                }
-            }
-        }
-    };
-
-    const opcoesLinha = {
-        plugins: {
-            legend: {
-                position: 'bottom'
-            },
-            tooltip: {
-                callbacks: {
-                    label: function(context) {
-                        const value = context.raw || 0;
-                        return `R$ ${value.toFixed(2)}`;
-                    }
-                }
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                ticks: {
-                    callback: function(value) {
-                        return `R$ ${value}`;
-                    }
-                }
-            }
-        }
-    };
-
-    const opcoesBarras = {
-        plugins: {
-            legend: {
-                position: 'bottom'
-            },
-            tooltip: {
-                callbacks: {
-                    label: function(context) {
-                        const value = context.raw || 0;
-                        return `R$ ${value.toFixed(2)}`;
-                    }
-                }
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                ticks: {
-                    callback: function(value) {
-                        return `R$ ${value}`;
-                    }
-                }
-            }
-        }
-    };
-
     return (
-        <div style={{ padding: '20px' }}>
-            <h1>Relatórios Financeiros</h1>
-            {erro && <p style={{ color: 'red' }}>{erro}</p>}
-            
-            {/* Resumo */}
-            <div style={{ marginBottom: '30px' }}>
-                <h2>Resumo</h2>
-                <p>Total gasto: R$ {dados.total.toFixed(2)}</p>
+        <div className="container">
+            <h1 className="page-title">Relatórios</h1>
+            {erro && <div className="error-message">{erro}</div>}
+
+            <div className="card">
+                <h2 className="card-header">Total de Gastos</h2>
+                <h3 className="card-subheader">R$ {dados.total.toFixed(2)}</h3>
             </div>
 
-            {/* Gráficos */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '30px' }}>
-                <div>
-                    <h3>Gastos por Tipo</h3>
-                    <Pie data={dadosPizza} options={opcoesPizza} />
-                </div>
-                <div>
-                    <h3>Tendência Mensal</h3>
-                    <Line data={dadosLinha} options={opcoesLinha} />
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                    <h3>Comparativo Anual</h3>
-                    <Bar data={dadosBarras} options={opcoesBarras} />
+            <div className="card">
+                <h2 className="card-header">Gastos por Categoria</h2>
+                <div style={{ height: '300px' }}>
+                    <Pie
+                        data={{
+                            labels: dados.porTipo.map(item => item.categoria),
+                            datasets: [{
+                                data: dados.porTipo.map(item => item.valor),
+                                backgroundColor: [
+                                    '#FF6384',
+                                    '#36A2EB',
+                                    '#FFCE56',
+                                    '#4BC0C0',
+                                    '#9966FF'
+                                ]
+                            }]
+                        }}
+                        options={{
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }}
+                    />
                 </div>
             </div>
 
-            {/* Sugestões */}
-            <div>
-                <h2>Sugestões de IA</h2>
-                {sugestoes.length === 0 ? (
-                    <p>Nenhuma sugestão disponível no momento.</p>
-                ) : (
-                    <ul>
-                        {sugestoes.map((s) => (
-                            <li key={s.id_sugestao}>
-                                <strong>{s.titulo}</strong>
-                                <p>{s.descricao}</p>
-                                {s.valor_estimado && (
-                                    <p>Economia estimada: R$ {s.valor_estimado.toFixed(2)}</p>
-                                )}
+            <div className="card">
+                <h2 className="card-header">Tendência Mensal</h2>
+                <div style={{ height: '300px' }}>
+                    <Line
+                        data={{
+                            labels: dados.tendenciaMensal.map(item => item.mes),
+                            datasets: [{
+                                label: 'Gastos Mensais',
+                                data: dados.tendenciaMensal.map(item => item.valor),
+                                borderColor: '#36A2EB',
+                                tension: 0.1
+                            }]
+                        }}
+                        options={{
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }}
+                    />
+                </div>
+            </div>
+
+            <div className="card">
+                <h2 className="card-header">Comparativo Anual</h2>
+                <div style={{ height: '300px' }}>
+                    <Bar
+                        data={{
+                            labels: dados.comparativoAnual.map(item => item.ano),
+                            datasets: [{
+                                label: 'Gastos Anuais',
+                                data: dados.comparativoAnual.map(item => item.valor),
+                                backgroundColor: '#4BC0C0'
+                            }]
+                        }}
+                        options={{
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }}
+                    />
+                </div>
+            </div>
+
+            {sugestoes.length > 0 && (
+                <div className="card">
+                    <h2 className="card-header">Sugestões de Economia</h2>
+                    <ul className="sugestoes-list">
+                        {sugestoes.map((sugestao, index) => (
+                            <li key={index} className="sugestao-item">
+                                {sugestao}
                             </li>
                         ))}
                     </ul>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     );
 }

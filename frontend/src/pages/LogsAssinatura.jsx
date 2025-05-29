@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { getLogsAssinatura } from "../api";
+import React, { useState, useEffect } from 'react';
+import { getLogsAssinatura } from '../api';
 
 /**
  * Componente de Logs de Assinatura
@@ -35,43 +35,60 @@ function LogsAssinatura() {
     }
   };
 
-  return (
-    <div>
-      <h1>Logs de Alterações</h1>
-      
-      {/* Formulário de busca */}
-      <div style={{ marginBottom: '1rem' }}>
-        <input
-          placeholder="ID da Assinatura"
-          value={idAssinatura}
-          onChange={(e) => setIdAssinatura(e.target.value)}
-          style={{ marginRight: '0.5rem' }}
-        />
-        <button 
-          onClick={buscarLogs}
-          disabled={isLoading}
-        >
-          {isLoading ? 'Buscando...' : 'Buscar'}
-        </button>
-      </div>
+  useEffect(() => {
+    buscarLogs();
+  }, []);
 
-      {/* Mensagem de erro */}
-      {erro && <p style={{ color: 'red' }}>{erro}</p>}
-      
-      {/* Lista de logs ou mensagem de vazio */}
-      {logs.length === 0 && !isLoading && !erro ? (
-        <p>Nenhum log encontrado para esta assinatura.</p>
-      ) : (
-        <ul>
-          {logs.map((log) => (
-            <li key={log.id_log}>
-              <strong>[{log.acao}]</strong> {new Date(log.data_log).toLocaleString()}
-              <br />
-              {log.detalhes}
-            </li>
-          ))}
-        </ul>
-      )}
+  if (isLoading) {
+    return (
+      <div className="container">
+        <div className="card">
+          <h2 className="card-header">Carregando logs...</h2>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      <h1 className="page-title">Histórico de Assinaturas</h1>
+      {erro && <div className="error-message">{erro}</div>}
+
+      <div className="card">
+        <h2 className="card-header">Logs de Assinatura</h2>
+        {logs.length === 0 ? (
+          <p className="card-subheader">Nenhum log de assinatura encontrado.</p>
+        ) : (
+          <div className="table-container">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Usuário</th>
+                  <th>Documento</th>
+                  <th>Status</th>
+                  <th>Detalhes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => (
+                  <tr key={log.id}>
+                    <td>{new Date(log.data).toLocaleString('pt-BR')}</td>
+                    <td>{log.usuario}</td>
+                    <td>{log.documento}</td>
+                    <td>
+                      <span className={`status-badge ${log.status.toLowerCase()}`}>
+                        {log.status}
+                      </span>
+                    </td>
+                    <td>{log.detalhes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

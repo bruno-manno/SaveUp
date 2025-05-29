@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getNotificacoes } from "../api";
+import React, { useState, useEffect } from 'react';
+import { getNotificacoes } from '../api';
 
 /**
  * Componente de Notificações
@@ -34,44 +34,45 @@ function Notificacoes() {
     }, []);
 
     if (isLoading) {
-        return <div>Carregando notificações...</div>;
+        return (
+            <div className="container">
+                <div className="card">
+                    <h2 className="card-header">Carregando notificações...</h2>
+                </div>
+            </div>
+        );
     }
 
     return (
-        <div>
-            <h1>Notificações</h1>
-            {erro && <p style={{ color: 'red' }}>{erro}</p>}
-            
-            {/* Lista de notificações ou mensagem de vazio */}
-            {notificacoes.length === 0 ? (
-                <p>Nenhuma notificação no momento.</p>
-            ) : (
-                <ul>
-                    {notificacoes.map((n) => (
-                        <li key={n.id_notificacao}>
-                            <strong>{n.tipo_notificacao}</strong>
-                            <br />
-                            Método: {n.metodo_envio}
-                            <br />
-                            Frequência: {n.frequencia}
-                            {n.mensagem && (
-                                <>
-                                    <br />
-                                    <p>{n.mensagem}</p>
-                                </>
-                            )}
-                            {n.data_envio && (
-                                <>
-                                    <br />
-                                    <small>
-                                        Enviado em: {new Date(n.data_envio).toLocaleString()}
-                                    </small>
-                                </>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            )}
+        <div className="container">
+            <h1 className="page-title">Notificações</h1>
+            {erro && <div className="error-message">{erro}</div>}
+
+            <div className="card">
+                <h2 className="card-header">Suas Notificações</h2>
+                {notificacoes.length === 0 ? (
+                    <p className="card-subheader">Nenhuma notificação no momento.</p>
+                ) : (
+                    <ul className="notificacoes-list">
+                        {notificacoes.map((notificacao) => (
+                            <li key={notificacao.id} className="notificacao-item">
+                                <div className="notificacao-header">
+                                    <h3>{notificacao.titulo}</h3>
+                                    <span className="notificacao-data">
+                                        {new Date(notificacao.data).toLocaleDateString('pt-BR')}
+                                    </span>
+                                </div>
+                                <p>{notificacao.mensagem}</p>
+                                {notificacao.tipo === 'alerta' && (
+                                    <div className="notificacao-alerta">
+                                        <strong>Alerta:</strong> {notificacao.detalhes}
+                                    </div>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
         </div>
     );
 }

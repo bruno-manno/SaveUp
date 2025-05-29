@@ -1,77 +1,110 @@
-import { useState } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { loginUsuario } from '../api';
+import logo from '../assets/logo.png';
 
 function Login() {
     const navigate = useNavigate();
-    const location = useLocation();
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    const handleLogin = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setErro('');
-        
-        // Validação client-side
-        if (!email || !senha) {
-            setErro('Por favor, preencha todos os campos');
-            return;
-        }
-        
-        if (!email.includes('@')) {
-            setErro('Por favor, insira um email válido');
-            return;
-        }
-
         setIsLoading(true);
+
         try {
-            const { token, usuario } = await loginUsuario(email, senha);
-            if (!token) {
-                throw new Error('Token não recebido do servidor');
-            }
-            localStorage.setItem('token', token);
-            localStorage.setItem('usuario', JSON.stringify(usuario));
+            const response = await loginUsuario(email, senha);
+            localStorage.setItem('accessToken', response.accessToken);
+            localStorage.setItem('refreshToken', response.refreshToken);
+            localStorage.setItem('usuario', JSON.stringify(response.usuario));
             navigate('/home');
         } catch (error) {
-            setErro(error.message || 'Email ou senha inválidos');
+            setErro('Email ou senha inválidos');
         } finally {
             setIsLoading(false);
         }
     };
 
+    const handleTestLogin = () => {
+        const testUser = {
+            id: 1,
+            nome: 'Usuário Teste',
+            email: 'teste@teste.com'
+        };
+        
+        // Criar tokens de teste (não válidos para API, mas suficientes para testar a UI)
+        const testAccessToken = 'test_access_token';
+        const testRefreshToken = 'test_refresh_token';
+        
+        localStorage.setItem('accessToken', testAccessToken);
+        localStorage.setItem('refreshToken', testRefreshToken);
+        localStorage.setItem('usuario', JSON.stringify(testUser));
+        
+        navigate('/home');
+    };
+
     return (
-        <div>
-            <h1>Login</h1>
-            {location.state?.message && (
-                <p style={{ color: 'green' }}>{location.state.message}</p>
-            )}
-            {erro && <p style={{ color: 'red' }}>{erro}</p>}
-            <form onSubmit={handleLogin}>
-                <input 
-                    type="email" 
-                    placeholder="Email" 
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                    disabled={isLoading}
-                />
-                <input 
-                    type="password" 
-                    placeholder="Senha" 
-                    value={senha}
-                    onChange={e => setSenha(e.target.value)}
-                    required
-                    disabled={isLoading}
-                />
-                <button type="submit" disabled={isLoading}>
-                    {isLoading ? 'Entrando...' : 'Entrar'}
+        <div className="login-container">
+            <div className="card login-card">
+                <div className="login-header">
+                    <img src={logo} alt="SaveUp Logo" className="login-logo" />
+                    <h1 className="login-title">SaveUp</h1>
+                    <p className="login-subtitle">Gerencie suas assinaturas de forma inteligente</p>
+                </div>
+
+                {erro && <div className="error-message">{erro}</div>}
+
+                <form onSubmit={handleSubmit} className="login-form">
+                    <div className="form-group">
+                        <label className="form-label">Email</label>
+                        <input
+                            type="email"
+                            className="form-input"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Senha</label>
+                        <input
+                            type="password"
+                            className="form-input"
+                            value={senha}
+                            onChange={(e) => setSenha(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={isLoading}
+                        style={{ width: '100%', marginTop: '1rem' }}
+                    >
+                        {isLoading ? 'Entrando...' : 'Entrar'}
+                    </button>
+                </form>
+
+                <button 
+                    className="btn btn-secondary"
+                    onClick={handleTestLogin}
+                    style={{ width: '100%', marginTop: '1rem' }}
+                >
+                    Entrar como Usuário Teste
                 </button>
-            </form>
-            <p>
-                Não tem uma conta? <Link to="/registro">Cadastre-se</Link>
-            </p>
+
+                <div className="login-footer">
+                    <p>
+                        Não tem uma conta?{' '}
+                        <Link to="/registro">Registre-se</Link>
+                    </p>
+                </div>
+            </div>
         </div>
     );
 }
