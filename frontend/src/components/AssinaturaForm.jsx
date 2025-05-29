@@ -9,7 +9,9 @@ function AssinaturaForm({ onSuccess }) {
         metodo_pagamento: 'CARTAO',
         frequencia: 'MENSAL',
         tipo: 'PESSOAL',
-        dependentes: 0
+        dependentes: 0,
+        data_inicial: '',
+        data_final: ''
     });
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +35,22 @@ function AssinaturaForm({ onSuccess }) {
             return;
         }
 
+        // Validação específica para frequência personalizada
+        if (form.frequencia === 'PERSONALIZADO') {
+            if (!form.data_inicial || !form.data_final) {
+                setErro('Para frequência personalizada, preencha as datas inicial e final');
+                return;
+            }
+            
+            const dataInicial = new Date(form.data_inicial);
+            const dataFinal = new Date(form.data_final);
+            
+            if (dataFinal <= dataInicial) {
+                setErro('A data final deve ser posterior à data inicial');
+                return;
+            }
+        }
+
         setIsLoading(true);
         try {
             const usuario = JSON.parse(localStorage.getItem('usuario'));
@@ -48,7 +66,9 @@ function AssinaturaForm({ onSuccess }) {
                 metodo_pagamento: 'CARTAO',
                 frequencia: 'MENSAL',
                 tipo: 'PESSOAL',
-                dependentes: 0
+                dependentes: 0,
+                data_inicial: '',
+                data_final: ''
             });
 
             if (onSuccess) onSuccess();
@@ -111,7 +131,30 @@ function AssinaturaForm({ onSuccess }) {
                     <option value="MENSAL">Mensal</option>
                     <option value="ANUAL">Anual</option>
                     <option value="SEMANAL">Semanal</option>
+                    <option value="PERSONALIZADO">Personalizado</option>
                 </select>
+                {form.frequencia === 'PERSONALIZADO' && (
+                    <>
+                        <input 
+                            name="data_inicial" 
+                            type="date" 
+                            value={form.data_inicial} 
+                            onChange={handleChange}
+                            disabled={isLoading}
+                            required
+                            placeholder="Data Inicial"
+                        />
+                        <input 
+                            name="data_final" 
+                            type="date" 
+                            value={form.data_final} 
+                            onChange={handleChange}
+                            disabled={isLoading}
+                            required
+                            placeholder="Data Final"
+                        />
+                    </>
+                )}
                 <select 
                     name="tipo" 
                     value={form.tipo} 

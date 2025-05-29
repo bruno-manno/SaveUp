@@ -1,4 +1,5 @@
 const assinaturaModel = require('../models/assinaturaModel');
+const LogAssinatura = require('../models/logAssinaturaModel');
 
 exports.getAll = (req, res) => {
   const id_usuario = req.user.id;
@@ -49,9 +50,20 @@ exports.create = (req, res) => {
         message: 'Erro ao criar assinatura.' 
       });
     }
+
+    // Registra o log de criação
+    const id_assinatura = result.insertId;
+    const detalhes = `Criada assinatura "${nome_assinatura}" com valor R$ ${valor}`;
+    LogAssinatura.registrar(id_assinatura, 'CRIAR', detalhes, (logErr) => {
+      if (logErr) {
+        console.error('Erro ao registrar log de criação:', logErr);
+        // Não falha a operação se o log falhar
+      }
+    });
+
     res.status(201).json({ 
       message: 'Assinatura criada com sucesso.',
-      id: result.insertId
+      id: id_assinatura
     });
   });
 };
@@ -80,15 +92,54 @@ exports.update = (req, res) => {
     }
   }
 
-  assinaturaModel.update(id, req.body, (err) => {
+  // Primeiro, busca a assinatura atual para comparar mudanças
+  assinaturaModel.getById(id, (err, results) => {
     if (err) {
-      console.error('Erro ao atualizar assinatura:', err);
+      console.error('Erro ao buscar assinatura:', err);
       return res.status(500).json({ 
-        message: 'Erro ao atualizar assinatura.' 
+        message: 'Erro ao buscar assinatura.' 
       });
     }
-    res.json({ 
-      message: 'Assinatura atualizada com sucesso.' 
+
+    if (results.length === 0) {
+      return res.status(404).json({ 
+        message: 'Assinatura não encontrada.' 
+      });
+    }
+
+    const assinaturaAtual = results[0];
+    const mudancas = [];
+
+    // Compara os campos alterados
+    Object.keys(req.body).forEach(campo => {
+      if (req.body[campo] !== assinaturaAtual[campo]) {
+        mudancas.push(`${campo}: ${assinaturaAtual[campo]} -> ${req.body[campo]}`);
+      }
+    });
+
+    // Atualiza a assinatura
+    assinaturaModel.update(id, req.body, (err) => {
+      if (err) {
+        console.error('Erro ao atualizar assinatura:', err);
+        return res.status(500).json({ 
+          message: 'Erro ao atualizar assinatura.' 
+        });
+      }
+
+      // Registra o log de atualização
+      const detalhes = mudancas.length > 0 
+        ? `Alterações: ${mudancas.join(', ')}`
+        : 'Atualização realizada';
+      LogAssinatura.registrar(id, 'ATUALIZAR', detalhes, (logErr) => {
+        if (logErr) {
+          console.error('Erro ao registrar log de atualização:', logErr);
+          // Não falha a operação se o log falhar
+        }
+      });
+
+      res.json({ 
+        message: 'Assinatura atualizada com sucesso.' 
+      });
     });
   });
 };
@@ -96,15 +147,44 @@ exports.update = (req, res) => {
 exports.remove = (req, res) => {
   const id = req.params.id;
 
-  assinaturaModel.remove(id, (err) => {
+  // Primeiro, busca a assinatura para registrar detalhes no log
+  assinaturaModel.getById(id, (err, results) => {
     if (err) {
-      console.error('Erro ao excluir assinatura:', err);
+      console.error('Erro ao buscar assinatura:', err);
       return res.status(500).json({ 
-        message: 'Erro ao excluir assinatura.' 
+        message: 'Erro ao buscar assinatura.' 
       });
     }
-    res.json({ 
-      message: 'Assinatura removida com sucesso.' 
+
+    if (results.length === 0) {
+      return res.status(404).json({ 
+        message: 'Assinatura não encontrada.' 
+      });
+    }
+
+    const assinatura = results[0];
+
+    // Remove a assinatura
+    assinaturaModel.remove(id, (err) => {
+      if (err) {
+        console.error('Erro ao excluir assinatura:', err);
+        return res.status(500).json({ 
+          message: 'Erro ao excluir assinatura.' 
+        });
+      }
+
+      // Registra o log de remoção
+      const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
+      LogAssinatura.registrar(id, 'REMOVER', detalhes, (logErr) => {
+        if (logErr) {
+          console.error('Erro ao registrar log de remoção:', logErr);
+          // Não falha a operação se o log falhar
+        }
+      });
+
+      res.json({ 
+        message: 'Assinatura removida com sucesso.' 
+      });
     });
   });
 };

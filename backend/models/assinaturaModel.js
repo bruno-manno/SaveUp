@@ -4,13 +4,31 @@ exports.getByUser = (id_usuario, callback) => {
   db.query('SELECT * FROM assinatura WHERE id_usuario = ?', [id_usuario], callback);
 };
 
+exports.getById = (id, callback) => {
+  db.query('SELECT * FROM assinatura WHERE id_assinatura = ?', [id], callback);
+};
+
 exports.create = (assinatura, callback) => {
-  const { id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, frequencia, tipo, dependentes } = assinatura;
+  const { 
+    id_usuario, 
+    nome_assinatura, 
+    valor, 
+    vencimento, 
+    metodo_pagamento, 
+    frequencia, 
+    tipo, 
+    dependentes,
+    data_inicial,
+    data_final
+  } = assinatura;
+  
   db.query(
     `INSERT INTO assinatura 
-     (id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, frequencia, tipo, dependentes) 
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, frequencia, tipo, dependentes],
+     (id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, 
+      frequencia, tipo, dependentes, data_inicial, data_final) 
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, 
+     frequencia, tipo, dependentes, data_inicial, data_final],
     callback
   );
 };
