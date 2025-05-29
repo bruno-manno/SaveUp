@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AssinaturaForm from '../components/AssinaturaForm';
 import AssinaturaList from '../components/AssinaturaList';
+import Navigation from '../components/Navigation';
 import { getRelatorioCompleto } from '../api';
 
 /**
@@ -37,6 +38,7 @@ function Home() {
 
     return (
         <div>
+            <Navigation />
             <h1>Dashboard</h1>
             {erro && <p style={{ color: 'red' }}>{erro}</p>}
             <h2>
