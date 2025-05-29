@@ -1,34 +1,83 @@
 import React, { useEffect, useState } from 'react';
-import { getAssinaturas, deletarAssinatura } from '../api';
+import { listarAssinaturas, deletarAssinatura } from '../api';
 
 export default function AssinaturaList() {
   const [assinaturas, setAssinaturas] = useState([]);
+  const [erro, setErro] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const carregar = async () => {
-    const dados = await getAssinaturas();
-    setAssinaturas(dados);
+    setErro('');
+    setIsLoading(true);
+    try {
+      const dados = await listarAssinaturas();
+      setAssinaturas(dados);
+    } catch (error) {
+      setErro('Erro ao carregar assinaturas. Tente novamente.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const remover = async (id) => {
-    await deletarAssinatura(id);
-    carregar();
+    setErro('');
+    setIsDeleting(true);
+    try {
+      await deletarAssinatura(id);
+      await carregar();
+    } catch (error) {
+      setErro('Erro ao remover assinatura. Tente novamente.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   useEffect(() => {
     carregar();
   }, []);
 
+  if (isLoading) {
+    return <div>Carregando assinaturas...</div>;
+  }
+
   return (
     <div>
       <h2>Assinaturas</h2>
-      <ul>
-        {assinaturas.map((a) => (
-          <li key={a.id_assinatura}>
-            {a.nome_assinatura} - R$ {a.valor}
-            <button onClick={() => remover(a.id_assinatura)}>Remover</button>
-          </li>
-        ))}
-      </ul>
+      {erro && <p style={{ color: 'red' }}>{erro}</p>}
+      {assinaturas.length === 0 ? (
+        <p>Nenhuma assinatura encontrada.</p>
+      ) : (
+        <ul>
+          {assinaturas.map((a) => (
+            <li key={a.id_assinatura}>
+              <strong>{a.nome_assinatura}</strong>
+              <br />
+              Valor: R$ {parseFloat(a.valor).toFixed(2)}
+              <br />
+              Vencimento: {new Date(a.vencimento).toLocaleDateString()}
+              <br />
+              Método: {a.metodo_pagamento}
+              <br />
+              Frequência: {a.frequencia}
+              <br />
+              Tipo: {a.tipo}
+              {a.dependentes > 0 && (
+                <>
+                  <br />
+                  Dependentes: {a.dependentes}
+                </>
+              )}
+              <button 
+                onClick={() => remover(a.id_assinatura)}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Removendo...' : 'Remover'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

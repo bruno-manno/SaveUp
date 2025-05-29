@@ -1,9 +1,21 @@
+/**
+ * Configuração base da API
+ * URL do servidor backend
+ */
 const API_URL = 'http://localhost:3001';
 
-// === TOKEN ===
+/**
+ * Função auxiliar para obter o token de autenticação do localStorage
+ * @returns {string} Token JWT do usuário
+ */
 const getToken = () => localStorage.getItem('token');
 
-// === USUÁRIO ===
+// === AUTENTICAÇÃO E USUÁRIOS ===
+/**
+ * Registra um novo usuário no sistema
+ * @param {Object} usuario - Dados do usuário (nome, email, senha)
+ * @returns {Promise<Object>} Dados do usuário criado
+ */
 export const criarUsuario = async (usuario) => {
     const res = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
@@ -19,6 +31,12 @@ export const criarUsuario = async (usuario) => {
     return res.json();
 };
 
+/**
+ * Realiza o login do usuário
+ * @param {string} email - Email do usuário
+ * @param {string} senha - Senha do usuário
+ * @returns {Promise<Object>} Dados do usuário e token JWT
+ */
 export const loginUsuario = async (email, senha) => {
     const res = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
@@ -40,13 +58,29 @@ export const loginUsuario = async (email, senha) => {
 };
 
 // === ASSINATURAS ===
-export const listarAssinaturas = () =>
-    fetch(`${API_URL}/assinaturas`, {
+/**
+ * Lista todas as assinaturas do usuário
+ * @returns {Promise<Array>} Lista de assinaturas
+ */
+export const listarAssinaturas = async () => {
+    const res = await fetch(`${API_URL}/assinaturas`, {
         headers: { Authorization: `Bearer ${getToken()}` },
-    }).then(res => res.json());
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao listar assinaturas');
+    }
+    
+    return res.json();
+};
 
-export const criarAssinatura = (assinatura) =>
-    fetch(`${API_URL}/assinaturas`, {
+/**
+ * Cria uma nova assinatura
+ * @param {Object} assinatura - Dados da assinatura
+ * @returns {Promise<Object>} Assinatura criada
+ */
+export const criarAssinatura = async (assinatura) => {
+    const res = await fetch(`${API_URL}/assinaturas`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -54,9 +88,22 @@ export const criarAssinatura = (assinatura) =>
         },
         body: JSON.stringify(assinatura),
     });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao criar assinatura');
+    }
+    
+    return res.json();
+};
 
-export const atualizarAssinatura = (id, assinatura) =>
-    fetch(`${API_URL}/assinaturas/${id}`, {
+/**
+ * Atualiza uma assinatura existente
+ * @param {number} id - ID da assinatura
+ * @param {Object} assinatura - Novos dados da assinatura
+ * @returns {Promise<Object>} Assinatura atualizada
+ */
+export const atualizarAssinatura = async (id, assinatura) => {
+    const res = await fetch(`${API_URL}/assinaturas/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -64,17 +111,136 @@ export const atualizarAssinatura = (id, assinatura) =>
         },
         body: JSON.stringify(assinatura),
     });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao atualizar assinatura');
+    }
+    
+    return res.json();
+};
 
-export const deletarAssinatura = (id) =>
-    fetch(`${API_URL}/assinaturas/${id}`, {
+/**
+ * Remove uma assinatura
+ * @param {number} id - ID da assinatura
+ * @returns {Promise<void>}
+ */
+export const deletarAssinatura = async (id) => {
+    const res = await fetch(`${API_URL}/assinaturas/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${getToken()}` },
     });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao deletar assinatura');
+    }
+};
 
-// === RELATÓRIO ===
-export const getRelatorioTotal = () =>
-    fetch(`${API_URL}/relatorios`, {
+// === RELATÓRIOS ===
+/**
+ * Obtém o valor total gasto em assinaturas
+ * @returns {Promise<number>} Valor total gasto
+ */
+export const getRelatorioTotal = async () => {
+    const res = await fetch(`${API_URL}/relatorios`, {
         headers: { Authorization: `Bearer ${getToken()}` },
-    })
-        .then(res => res.json())
-        .then(data => data?.total || 0);
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar relatório');
+    }
+    
+    const data = await res.json();
+    return data?.total || 0;
+};
+
+// === NOTIFICAÇÕES ===
+/**
+ * Lista todas as notificações do usuário
+ * @returns {Promise<Array>} Lista de notificações
+ */
+export const getNotificacoes = async () => {
+    const res = await fetch(`${API_URL}/notificacoes`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar notificações');
+    }
+    
+    return res.json();
+};
+
+// === LOGS ===
+/**
+ * Obtém o histórico de alterações de uma assinatura
+ * @param {number} idAssinatura - ID da assinatura
+ * @returns {Promise<Array>} Lista de logs
+ */
+export const getLogsAssinatura = async (idAssinatura) => {
+    const res = await fetch(`${API_URL}/logs-assinatura/${idAssinatura}`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar logs');
+    }
+    
+    return res.json();
+};
+
+// === CONFIGURAÇÕES ===
+/**
+ * Lista todas as configurações do sistema
+ * @returns {Promise<Array>} Lista de configurações
+ */
+export const getConfiguracoes = async () => {
+    const res = await fetch(`${API_URL}/configuracoes`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar configurações');
+    }
+    
+    return res.json();
+};
+
+/**
+ * Atualiza uma configuração do sistema
+ * @param {string} chave - Chave da configuração
+ * @param {string} valor - Novo valor
+ * @returns {Promise<Object>} Configuração atualizada
+ */
+export const updateConfiguracao = async (chave, valor) => {
+    const res = await fetch(`${API_URL}/configuracoes`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ chave, valor }),
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao atualizar configuração');
+    }
+    
+    return res.json();
+};
+
+// === SUGESTÕES ===
+/**
+ * Obtém sugestões de economia baseadas em IA
+ * @returns {Promise<Array>} Lista de sugestões
+ */
+export const getSugestoesIA = async () => {
+    const res = await fetch(`${API_URL}/sugestoes-ia`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar sugestões');
+    }
+    
+    return res.json();
+};
