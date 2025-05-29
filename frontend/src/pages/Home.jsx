@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import AssinaturaForm from '../components/AssinaturaForm';
 import AssinaturaList from '../components/AssinaturaList';
-import { getRelatorioTotal } from '../api';
+import { getRelatorioCompleto } from '../api';
 
 /**
  * Componente principal da página inicial
@@ -21,8 +21,8 @@ function Home() {
         setErro('');
         setIsLoading(true);
         try {
-            const totalGasto = await getRelatorioTotal();
-            setTotal(totalGasto);
+            const data = await getRelatorioCompleto();
+            setTotal(data.total || 0);
         } catch (error) {
             setErro('Erro ao carregar o total de gastos. Tente novamente.');
         } finally {

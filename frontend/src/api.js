@@ -137,10 +137,10 @@ export const deletarAssinatura = async (id) => {
 
 // === RELATÓRIOS ===
 /**
- * Obtém o valor total gasto em assinaturas
- * @returns {Promise<number>} Valor total gasto
+ * Obtém todos os dados do relatório
+ * @returns {Promise<Object>} Dados do relatório
  */
-export const getRelatorioTotal = async () => {
+export const getRelatorioCompleto = async () => {
     const res = await fetch(`${API_URL}/relatorios`, {
         headers: { Authorization: `Bearer ${getToken()}` },
     });
@@ -149,8 +149,43 @@ export const getRelatorioTotal = async () => {
         throw new Error('Erro ao carregar relatório');
     }
     
-    const data = await res.json();
+    return res.json();
+};
+
+/**
+ * Obtém o valor total gasto em assinaturas
+ * @returns {Promise<number>} Valor total gasto
+ */
+export const getRelatorioTotal = async () => {
+    const data = await getRelatorioCompleto();
     return data?.total || 0;
+};
+
+/**
+ * Obtém o total gasto por tipo de assinatura
+ * @returns {Promise<Array>} Lista de totais por tipo
+ */
+export const getRelatorioPorTipo = async () => {
+    const data = await getRelatorioCompleto();
+    return data?.porTipo || [];
+};
+
+/**
+ * Obtém a tendência mensal de gastos
+ * @returns {Promise<Array>} Lista de totais mensais
+ */
+export const getRelatorioTendenciaMensal = async () => {
+    const data = await getRelatorioCompleto();
+    return data?.tendenciaMensal || [];
+};
+
+/**
+ * Obtém o comparativo anual de gastos
+ * @returns {Promise<Array>} Lista de totais anuais
+ */
+export const getRelatorioComparativoAnual = async () => {
+    const data = await getRelatorioCompleto();
+    return data?.comparativoAnual || [];
 };
 
 // === NOTIFICAÇÕES ===
