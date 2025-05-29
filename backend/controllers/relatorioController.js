@@ -1,7 +1,6 @@
-// No relatorioController.js
 const Relatorio = require('../models/relatorioModel');
 
-exports.gerarRelatorio = (req, res) => {
+const gerarRelatorio = (req, res) => {
   const id_usuario = req.user?.id;
 
   if (!id_usuario) {
@@ -17,4 +16,8 @@ exports.gerarRelatorio = (req, res) => {
     const total = results?.[0]?.total || 0;
     res.json({ total });
   });
+};
+
+module.exports = {
+  gerarRelatorio
 };
