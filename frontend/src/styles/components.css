@@ -121,4 +121,54 @@
     .charts-grid .card:last-child {
         grid-column: 1 / -1;
     }
-} 
+}
+
+/* Subscription form styles */
+.assinatura-form {
+    background: var(--background-color);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+}
+
+.assinatura-form .form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.assinatura-form .form-label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-color);
+    font-weight: 500;
+}
+
+.assinatura-form .form-input {
+    width: 100%;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--background-color);
+    color: var(--text-color);
+    font-size: var(--font-size-md);
+}
+
+.assinatura-form .form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-color-light);
+}
+
+.assinatura-form .form-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: flex-end;
+    margin-top: var(--spacing-lg);
+}
+
+.assinatura-form .error-message {
+    color: var(--error-color);
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm);
+    background: var(--error-background);
+    border-radius: var(--border-radius);
+}

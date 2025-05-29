@@ -166,21 +166,29 @@ export const criarAssinatura = async (assinatura) => {
 /**
  * Atualiza uma assinatura existente
  * @param {number} id - ID da assinatura
- * @param {Object} assinatura - Novos dados da assinatura
+ * @param {Object} dados - Novos dados da assinatura
  * @returns {Promise<Object>} Assinatura atualizada
  */
-export const atualizarAssinatura = async (id, assinatura) => {
-    const res = await fetchWithRetry(`${API_URL}/assinaturas/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(assinatura),
-    });
-    
-    if (!res.ok) {
-        throw new Error('Erro ao atualizar assinatura');
+export const atualizarAssinatura = async (id, dados) => {
+    try {
+        const response = await fetch(`${API_URL}/assinaturas/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify(dados)
+        });
+
+        if (!response.ok) {
+            throw new Error('Erro ao atualizar assinatura');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Erro ao atualizar assinatura:', error);
+        throw error;
     }
-    
-    return res.json();
 };
 
 /**
