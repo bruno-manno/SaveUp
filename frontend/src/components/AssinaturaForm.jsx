@@ -21,7 +21,7 @@ function AssinaturaForm({ onSuccess }) {
             return alert('Preencha todos os campos obrigatórios');
         }
 
-        await fetch('http://localhost:3310/assinaturas', {
+        await fetch('http://localhost:3001/assinaturas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
