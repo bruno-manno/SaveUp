@@ -11,10 +11,10 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                    "raw": "http://localhost:3310/usuarios",
+                    "raw": "http://localhost:3001/usuarios",
                     "protocol": "http",
                     "host": ["localhost"],
-                    "port": "3310",
+                    "port": "3001",
                     "path": ["usuarios"]
                 }
             }
@@ -34,10 +34,10 @@
                     "raw": "{\n    \"nome\": \"Novo Usuário\",\n    \"email\": \"novo@email.com\",\n    \"senha\": \"123456\"\n}"
                 },
                 "url": {
-                    "raw": "http://localhost:3310/usuarios",
+                    "raw": "http://localhost:3001/usuarios",
                     "protocol": "http",
                     "host": ["localhost"],
-                    "port": "3310",
+                    "port": "3001",
                     "path": ["usuarios"]
                 }
             }
@@ -48,10 +48,10 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                    "raw": "http://localhost:3310/assinaturas?id_usuario=1",
+                    "raw": "http://localhost:3001/assinaturas?id_usuario=1",
                     "protocol": "http",
                     "host": ["localhost"],
-                    "port": "3310",
+                    "port": "3001",
                     "path": ["assinaturas"],
                     "query": [
                         {
@@ -77,10 +77,10 @@
                     "raw": "{\n    \"id_usuario\": 1,\n    \"nome\": \"Netflix\",\n    \"valor\": 55.90,\n    \"vencimento\": \"2025-03-10\",\n    \"metodo_pagamento\": \"CARTAO\"\n}"
                 },
                 "url": {
-                    "raw": "http://localhost:3310/assinaturas",
+                    "raw": "http://localhost:3001/assinaturas",
                     "protocol": "http",
                     "host": ["localhost"],
-                    "port": "3310",
+                    "port": "3001",
                     "path": ["assinaturas"]
                 }
             }

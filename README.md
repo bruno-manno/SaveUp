@@ -44,7 +44,7 @@ Inicializa o Express.
   
 Aplica CORS para permitir requisições do frontend.  
 Configura as rotas importando os arquivos de routes.  
-Sobe o servidor na porta 3310.  
+Sobe o servidor na porta 3001.  
   
 ### 📄 db.js (conexão com o banco)  
 Cria a conexão com o MySQL (host, user, senha e database).  

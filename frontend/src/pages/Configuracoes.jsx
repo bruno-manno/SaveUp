@@ -4,13 +4,13 @@ function Configuracoes() {
   const [config, setConfig] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:3000/configuracoes")
+    fetch("http://localhost:3001/configuracoes")
       .then((res) => res.json())
       .then(setConfig);
   }, []);
 
   const atualizar = (chave, valor) => {
-    fetch("http://localhost:3000/configuracoes", {
+    fetch("http://localhost:3001/configuracoes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chave, valor }),

@@ -5,7 +5,7 @@ function LogsAssinatura() {
   const [logs, setLogs] = useState([]);
 
   const buscarLogs = () => {
-    fetch(`http://localhost:3000/logs-assinatura/${idAssinatura}`)
+    fetch(`http://localhost:3001/logs-assinatura/${idAssinatura}`)
       .then((res) => res.json())
       .then(setLogs);
   };

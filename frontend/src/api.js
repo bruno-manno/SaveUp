@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3310';
+const API_URL = 'http://localhost:3001';
 
 // === TOKEN ===
 const getToken = () => localStorage.getItem('token');

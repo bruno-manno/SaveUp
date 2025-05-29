@@ -9,11 +9,11 @@ function Relatorios() {
   return <h1>Relatórios</h1>;
 
   useEffect(() => {
-    fetch(`http://localhost:3000/relatorios?id_usuario=${user.id_usuario}`)
+    fetch(`http://localhost:3001/relatorios?id_usuario=${user.id_usuario}`)
       .then((res) => res.json())
       .then((data) => setTotal(data.total));
 
-    fetch(`http://localhost:3000/sugestoes-ia/${user.id_usuario}`)
+    fetch(`http://localhost:3001/sugestoes-ia/${user.id_usuario}`)
       .then((res) => res.json())
       .then(setSugestoes);
   }, [user.id_usuario]);
