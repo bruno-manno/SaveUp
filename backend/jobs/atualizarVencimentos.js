@@ -30,11 +30,13 @@ async function atualizarVencimentos() {
           opcoes
         );
 
-        // Valida o período entre as datas
-        const validacao = validarPeriodo(assinatura.data_inicial, assinatura.data_final);
-        if (!validacao.valido) {
-          console.error(`Erro na assinatura ${assinatura.id_assinatura}: ${validacao.erro}`);
-          return;
+        // Valida o período apenas para frequência personalizada
+        if (assinatura.frequencia === 'PERSONALIZADO') {
+          const validacao = validarPeriodo(assinatura.data_inicial, assinatura.data_final);
+          if (!validacao.valido) {
+            console.error(`Erro na assinatura ${assinatura.id_assinatura}: ${validacao.erro}`);
+            return;
+          }
         }
 
         // Atualiza a data no banco
