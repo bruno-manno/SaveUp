@@ -1,4 +1,4 @@
-const db = require('./db');
+const db = require('../db');
 
 exports.getByUser = (id_usuario, callback) => {
   db.query('SELECT * FROM assinatura WHERE id_usuario = ?', [id_usuario], callback);
