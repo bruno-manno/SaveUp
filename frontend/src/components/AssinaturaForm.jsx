@@ -44,28 +44,13 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 'SEMANAL': 'SEMANAL',
                 'PERSONALIZADO': 'PERSONALIZADO',
             };
-            // Mapping from potential old values/text to database ENUM values
-            const subscriptionTypeMap = {
-                'PESSOAL': 'PESSOAL',
-                'FAMILIAR': 'FAMILIAR',
-                'ENTRETENIMENTO': 'PESSOAL', // Map frontend options to PESSOAL as they are not in DB ENUM
-                'ENTE': 'PESSOAL',
-                'ENTR': 'PESSOAL',
-                'PRODUTIVIDADE': 'PESSOAL',
-                'PROD': 'PESSOAL',
-                'EDUCACAO': 'PESSOAL',
-                'EDUC': 'PESSOAL',
-                'SAUDE': 'PESSOAL',
-                'SAUD': 'PESSOAL',
-                'OUTROS': 'PESSOAL',
-                'OUTR': 'PESSOAL',
-            };
-
+            // Removing subscriptionTypeMap as we will use correct values in select options
+            
             setFormData({
                 ...assinatura,
                 metodo_pagamento: paymentMethodMap[assinatura.metodo_pagamento] || 'CARTAO', // Default to a valid ENUM value
                 frequencia: frequencyMap[assinatura.frequencia] || 'MENSAL', // Default to a valid ENUM value
-                tipo: subscriptionTypeMap[assinatura.tipo] || 'PESSOAL', // Default to a valid ENUM value
+                tipo: assinatura.tipo || 'PESSOAL', // Use the actual type from data or default to PESSOAL
                 vencimento: assinatura.vencimento ? new Date(assinatura.vencimento) : null,
                 data_inicial: assinatura.data_inicial ? new Date(assinatura.data_inicial) : null,
                 data_final: assinatura.data_final ? new Date(assinatura.data_final) : null
@@ -78,7 +63,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 vencimento: null,
                 metodo_pagamento: 'CARTAO', // Use database ENUM value
                 frequencia: 'MENSAL', // Use database ENUM value
-                tipo: 'PESSOAL', // Use database ENUM value
+                tipo: 'PESSOAL',
                 dependentes: 0,
                 data_inicial: null,
                 data_final: null
@@ -195,13 +180,17 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
 
 
         const dataToSend = {
-            ...formData,
-            // Garante que as datas sejam convertidas para strings ISO apenas se forem objetos Date válidos
+            // Spread only the fields we want to send
+            nome_assinatura: formData.nome_assinatura,
             valor: parseFloat(formData.valor), // Garante que o valor seja um número
-            dependentes: parseInt(formData.dependentes, 10), // Garante que dependentes seja um número inteiro
             vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : null,
+            metodo_pagamento: formData.metodo_pagamento,
+            frequencia: formData.frequencia,
+            tipo: formData.tipo,
+            dependentes: parseInt(formData.dependentes, 10), // Garante que dependentes seja um número inteiro
             data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : null,
             data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : null
+            // Exclude fields that should not be updated (like created_at, user_id, id)
         };
 
         try {
@@ -369,12 +358,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     className="form-input"
                     required
                 >
-                    <option value="PESSOAL">Entretenimento</option>
-                    <option value="PESSOAL">Produtividade</option>
-                    <option value="PESSOAL">Educação</option>
-                    <option value="PESSOAL">Saúde</option>
-                    <option value="PESSOAL">Outros</option>
+                    <option value="PESSOAL">Pessoal</option>
                     <option value="FAMILIAR">Familiar</option>
+                    <option value="PROFISSIONAL">Profissional</option>
                 </select>
             </div>
 

@@ -90,64 +90,66 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
       {assinaturas.length === 0 ? (
         <p className="empty-message">Nenhuma assinatura encontrada.</p>
       ) : (
-        <table className="assinaturas-table">
-          <thead>
-            <tr>
-              <th style={{ width: '15%', textAlign: 'left' }}>Nome</th>
-              <th style={{ width: '10%' }}>Valor</th>
-              <th style={{ width: '13%' }}>Vencimento</th>
-              <th style={{ width: '14%' }}>Método</th>
-              <th style={{ width: '14%' }}>Frequência</th>
-              <th style={{ width: '10%' }}>Tipo</th>
-              <th style={{ width: '9%' }}>Dependentes</th>
-              <th style={{ width: '50px' }}></th>
-            </tr>
-          </thead>
-          <tbody>
-            {assinaturas.map((assinatura) => (
-              <React.Fragment key={assinatura.id_assinatura}>
-                {editingId === assinatura.id_assinatura ? (
-                  null
-                ) : (
-                  <tr>
-                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', textAlign: 'left' }}>{formatText(assinatura.nome_assinatura, true)}</td>
-                    <td>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
-                    <td>{formatDate(assinatura.vencimento)}</td>
-                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{formatText(assinatura.metodo_pagamento)}</td>
-                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                      {formatText(assinatura.frequencia)}
-                      {assinatura.frequencia === 'PERSONALIZADO' && assinatura.data_inicial && assinatura.data_final && (
-                        <span>
-                          ({Math.ceil(Math.abs(new Date(assinatura.data_final) - new Date(assinatura.data_inicial)) / (1000 * 60 * 60 * 24))} dias)
-                        </span>
-                      )}
-                    </td>
-                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{formatText(assinatura.tipo)}</td>
-                    <td>{assinatura.dependentes}</td>
-                    <td style={{ textAlign: 'center' }}>
-                      <div style={{ display: 'flex', justifyContent: 'center', gap: '5px' }}>
-                        <button 
-                          className="btn btn-icon btn-sm"
-                          onClick={() => handleEdit(assinatura.id_assinatura)}
-                          title="Editar"
-                        >
-                          <FaEdit />
-                        </button>
-                        <button 
-                          className="btn btn-icon btn-sm btn-danger"
-                          onClick={() => setShowDeleteConfirm(assinatura.id_assinatura)}
-                          title="Excluir"
-                        >
-                          <FaRegTrashAlt />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </React.Fragment>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-responsive-container">
+          <table className="assinaturas-table">
+            <thead>
+              <tr>
+                <th style={{ minWidth: '120px', textAlign: 'left', whiteSpace: 'nowrap' }}>Nome</th>
+                <th style={{ minWidth: '80px', whiteSpace: 'nowrap' }}>Valor</th>
+                <th style={{ minWidth: '100px', whiteSpace: 'nowrap' }}>Vencimento</th>
+                <th style={{ minWidth: '100px', whiteSpace: 'nowrap' }}>Método</th>
+                <th style={{ minWidth: '100px', whiteSpace: 'nowrap' }}>Frequência</th>
+                <th style={{ minWidth: '80px', whiteSpace: 'nowrap' }}>Tipo</th>
+                <th style={{ minWidth: '100px', whiteSpace: 'nowrap' }}>Dependentes</th>
+                <th style={{ width: '50px', minWidth: '50px', whiteSpace: 'nowrap' }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {assinaturas.map((assinatura) => (
+                <React.Fragment key={assinatura.id_assinatura}>
+                  {editingId === assinatura.id_assinatura ? (
+                    null
+                  ) : (
+                    <tr>
+                      <td style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>{formatText(assinatura.nome_assinatura, true)}</td>
+                      <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
+                      <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatDate(assinatura.vencimento)}</td>
+                      <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatText(assinatura.metodo_pagamento)}</td>
+                      <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {formatText(assinatura.frequencia)}
+                        {assinatura.frequencia === 'PERSONALIZADO' && assinatura.data_inicial && assinatura.data_final && (
+                          <span>
+                            ({Math.ceil(Math.abs(new Date(assinatura.data_final) - new Date(assinatura.data_inicial)) / (1000 * 60 * 60 * 24))} dias)
+                          </span>
+                        )}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatText(assinatura.tipo)}</td>
+                      <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{assinatura.dependentes}</td>
+                      <td style={{ textAlign: 'center', width: '50px', minWidth: '50px', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'flex', justifyContent: 'center', gap: '5px' }}>
+                          <button 
+                            className="btn btn-icon btn-sm"
+                            onClick={() => handleEdit(assinatura.id_assinatura)}
+                            title="Editar"
+                          >
+                            <FaEdit />
+                          </button>
+                          <button 
+                            className="btn btn-icon btn-sm btn-danger"
+                            onClick={() => setShowDeleteConfirm(assinatura.id_assinatura)}
+                            title="Excluir"
+                          >
+                            <FaRegTrashAlt />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {/* Modal for editing Assinatura */}
