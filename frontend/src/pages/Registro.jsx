@@ -25,7 +25,7 @@ function Registro() {
 
         try {
             await criarUsuario({ nome, email, senha });
-            navigate('/login', { state: { message: 'Registro realizado com sucesso! Faça login para continuar.' } });
+            navigate('/', { state: { message: 'Registro realizado com sucesso! Faça login para continuar.' } });
         } catch (error) {
             setErro('Erro ao registrar usuário. Tente novamente.');
         } finally {
