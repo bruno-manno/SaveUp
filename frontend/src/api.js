@@ -202,13 +202,15 @@ export const atualizarAssinatura = async (id, dados) => {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
+                'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
             },
             body: JSON.stringify(dados)
         });
 
         if (!response.ok) {
-            throw new Error('Erro ao atualizar assinatura');
+            // Read the error details from the response body
+            const errorDetails = await response.json().catch(() => ({ message: response.statusText }));
+            throw new Error(`Erro ao atualizar assinatura: ${response.status} - ${errorDetails.message || JSON.stringify(errorDetails)}`);
         }
 
         return await response.json();
