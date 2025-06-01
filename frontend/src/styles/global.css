@@ -75,6 +75,11 @@ body {
     cursor: pointer;
     font-weight: 500;
     transition: all 0.2s;
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+    opacity: 1;
 }
 
 .btn-primary {
@@ -82,9 +87,37 @@ body {
     color: white;
 }
 
+.btn-primary:hover {
+    background-color: #444;
+    transform: translateY(-1px);
+}
+
+.btn-primary.success {
+    background-color: var(--success-color);
+}
+
+.btn-primary.success:hover {
+    background-color: var(--success-color-dark);
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    transform: none;
+    opacity: 0.7;
+    background-color: var(--border-color);
+}
+
+.btn:disabled:hover {
+    opacity: 0.7; /* Explicitly keep opacity on hover when disabled */
+}
+
 .btn-secondary {
     background-color: var(--border-color);
     color: var(--primary-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--background-color-hover);
 }
 
 .btn-danger {
@@ -95,6 +128,52 @@ body {
 
 .btn-danger:hover {
     background-color: var(--error-color-dark);
+}
+
+/* Tooltip styles */
+.btn[data-tooltip]:not([data-tooltip=""]) {
+    position: relative;
+}
+
+.btn[data-tooltip]:not([data-tooltip=""])::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--text-color);
+    color: white;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.btn[data-tooltip]:not([data-tooltip=""])::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--text-color) transparent transparent transparent;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.btn[data-tooltip]:not([data-tooltip=""]):hover::after,
+.btn[data-tooltip]:not([data-tooltip=""]):hover::before {
+    opacity: 1;
+    visibility: visible;
 }
 
 /* Global form styles */

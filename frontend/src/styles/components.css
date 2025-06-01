@@ -176,9 +176,62 @@
     font-size: var(--font-size-small);
 }
 
+.error-message .error-link {
+    color: var(--primary-color);
+    text-decoration: underline;
+    font-weight: 500;
+    margin: 0 4px;
+}
+
+.error-message .error-link:hover {
+    color: var(--primary-color-dark);
+}
+
 .date-range-error {
     color: var(--error-color);
     font-size: var(--font-size-small);
     margin-top: 0;
     text-align: left;
+}
+
+.password-requirements {
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-xs);
+    background: var(--background-color-light);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-small);
+}
+
+.requirements-title {
+    color: var(--text-color-light);
+    margin-bottom: var(--spacing-xs);
+    font-weight: 500;
+}
+
+.requirements-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.requirements-list li {
+    color: var(--text-color-light);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.requirements-list li::before {
+    content: "•";
+    margin-right: 8px;
+    color: var(--error-color);
+}
+
+.requirements-list li.met {
+    color: var(--success-color);
+}
+
+.requirements-list li.met::before {
+    content: "✓";
+    color: var(--success-color);
 }
