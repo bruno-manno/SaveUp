@@ -235,3 +235,35 @@
     content: "✓";
     color: var(--success-color);
 }
+
+.assinaturas-table {
+    width: 100%;
+    table-layout: fixed;
+    min-width: 0;
+}
+
+.assinaturas-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9; /* Light gray background for even rows */
+}
+
+.assinaturas-table tbody tr {
+    border-bottom: 1px solid #e0e0e0; /* Slightly lighter border */
+}
+
+.assinaturas-table td, .assinaturas-table th {
+    padding: var(--spacing-xs); /* Reduced padding to make columns shorter */
+    text-align: center; /* Center all text */
+}
+
+.btn-sm {
+    padding: var(--spacing-extra-small); /* Further reduced padding */
+    font-size: var(--font-size-small); /* Keep font size small for icons */
+}
+
+.btn-sm svg {
+    color: #555; /* Dark grey color for icons */
+}
+
+.btn-sm.btn-danger svg {
+    color: var(--error-color); /* Make trash icon red for danger button */
+}

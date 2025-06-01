@@ -1,7 +1,25 @@
 import React, { useEffect, useState, forwardRef, useImperativeHandle } from 'react';
 import { listarAssinaturas, deletarAssinatura } from '../api';
-import { FaEdit, FaTrash, FaTimes } from 'react-icons/fa';
+import { FaEdit, FaTimes, FaRegTrashAlt } from 'react-icons/fa';
 import AssinaturaForm from './AssinaturaForm';
+
+// Helper function to format text capitalization
+const formatText = (text, isSubscriptionName = false) => {
+  if (!text) return '';
+  if (isSubscriptionName) return text; // Keep subscription names as is
+  const lower = text.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+};
+
+// Helper function to format date as dd/mm/yy
+const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+  const year = String(date.getFullYear()).slice(-2);
+  return `${day}/${month}/${year}`;
+};
 
 export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
   const [assinaturas, setAssinaturas] = useState([]);
@@ -75,14 +93,14 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
         <table className="assinaturas-table">
           <thead>
             <tr>
-              <th>Nome</th>
-              <th>Valor</th>
-              <th>Vencimento</th>
-              <th>Método</th>
-              <th>Frequência</th>
-              <th>Tipo</th>
-              <th>Dependentes</th>
-              <th>Ações</th>
+              <th style={{ width: '15%', textAlign: 'left' }}>Nome</th>
+              <th style={{ width: '10%' }}>Valor</th>
+              <th style={{ width: '13%' }}>Vencimento</th>
+              <th style={{ width: '14%' }}>Método</th>
+              <th style={{ width: '14%' }}>Frequência</th>
+              <th style={{ width: '10%' }}>Tipo</th>
+              <th style={{ width: '9%' }}>Dependentes</th>
+              <th style={{ width: '50px' }}></th>
             </tr>
           </thead>
           <tbody>
@@ -92,35 +110,37 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                   null
                 ) : (
                   <tr>
-                    <td>{assinatura.nome_assinatura}</td>
+                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', textAlign: 'left' }}>{formatText(assinatura.nome_assinatura, true)}</td>
                     <td>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
-                    <td>{new Date(assinatura.vencimento).toLocaleDateString()}</td>
-                    <td>{assinatura.metodo_pagamento}</td>
-                    <td>
-                      {assinatura.frequencia}
+                    <td>{formatDate(assinatura.vencimento)}</td>
+                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{formatText(assinatura.metodo_pagamento)}</td>
+                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      {formatText(assinatura.frequencia)}
                       {assinatura.frequencia === 'PERSONALIZADO' && assinatura.data_inicial && assinatura.data_final && (
                         <span>
                           ({Math.ceil(Math.abs(new Date(assinatura.data_final) - new Date(assinatura.data_inicial)) / (1000 * 60 * 60 * 24))} dias)
                         </span>
                       )}
                     </td>
-                    <td>{assinatura.tipo}</td>
+                    <td style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{formatText(assinatura.tipo)}</td>
                     <td>{assinatura.dependentes}</td>
-                    <td>
-                      <button 
-                        className="btn btn-icon"
-                        onClick={() => handleEdit(assinatura.id_assinatura)}
-                        title="Editar"
-                      >
-                        <FaEdit />
-                      </button>
-                      <button 
-                        className="btn btn-icon"
-                        onClick={() => setShowDeleteConfirm(assinatura.id_assinatura)}
-                        title="Excluir"
-                      >
-                        <FaTrash />
-                      </button>
+                    <td style={{ textAlign: 'center' }}>
+                      <div style={{ display: 'flex', justifyContent: 'center', gap: '5px' }}>
+                        <button 
+                          className="btn btn-icon btn-sm"
+                          onClick={() => handleEdit(assinatura.id_assinatura)}
+                          title="Editar"
+                        >
+                          <FaEdit />
+                        </button>
+                        <button 
+                          className="btn btn-icon btn-sm btn-danger"
+                          onClick={() => setShowDeleteConfirm(assinatura.id_assinatura)}
+                          title="Excluir"
+                        >
+                          <FaRegTrashAlt />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 )}
