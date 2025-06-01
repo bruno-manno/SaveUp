@@ -7,6 +7,21 @@ const validarEmail = (email) => {
     return emailRegex.test(email);
 };
 
+const validarSenha = (senha) => {
+    const requirements = {
+        length: senha.length >= 8,
+        uppercase: /[A-Z]/.test(senha),
+        lowercase: /[a-z]/.test(senha),
+        number: /[0-9]/.test(senha),
+        special: /[!@#$%^&*(),.?":{}|<>]/.test(senha)
+    };
+
+    return {
+        valido: Object.values(requirements).every(req => req === true),
+        requirements
+    };
+};
+
 // Função para gerar tokens
 const generateTokens = (userId) => {
     const accessToken = jwt.sign(
@@ -40,9 +55,10 @@ exports.register = (req, res) => {
         });
     }
 
-    if (senha.length < 8) {
+    const validacaoSenha = validarSenha(senha);
+    if (!validacaoSenha.valido) {
         return res.status(400).json({ 
-            message: 'A senha deve ter pelo menos 8 caracteres.' 
+            message: 'A senha não atende aos requisitos mínimos de segurança.' 
         });
     }
 
