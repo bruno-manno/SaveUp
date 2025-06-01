@@ -1,39 +1,134 @@
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getRelatorioTotal } from '../api';
+import AssinaturaList from '../components/AssinaturaList';
 import AssinaturaForm from '../components/AssinaturaForm';
-import { listarAssinaturas, getRelatorioTotal } from '../api';
+import { FaPlus, FaTimes } from 'react-icons/fa';
 
-function Home() {
-    const [assinaturas, setAssinaturas] = useState([]);
-    const [total, setTotal] = useState(0);
+/**
+ * Componente principal da página inicial
+ * Exibe o dashboard com total de gastos e lista de assinaturas
+ */
+export default function Home() {
+    // Estados para gerenciar o total de gastos, visibilidade de formulários e mensagens
+    const [totalGasto, setTotalGasto] = useState(0);
+    const [showNewForm, setShowNewForm] = useState(false);
+    const [showExitConfirm, setShowExitConfirm] = useState(false);
+    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-    const carregarDados = async () => {
-        const lista = await listarAssinaturas();
-        setAssinaturas(lista);
-
-        const totalGasto = await getRelatorioTotal();
-        setTotal(totalGasto);
+    // Carrega o total de gastos ao montar o componente
+    const carregarTotal = async () => {
+        try {
+            const total = await getRelatorioTotal();
+            setTotalGasto(total);
+        } catch (error) {
+            console.error('Erro ao carregar total:', error);
+        }
     };
 
+    // Lida com o sucesso ao adicionar/atualizar uma nova assinatura
+    const handleNewSuccess = () => {
+        setShowNewForm(false);
+        setShowSuccessMessage(true);
+        carregarTotal(); // Recarrega o total após salvar
+        setTimeout(() => setShowSuccessMessage(false), 3000); // Esconde a mensagem após 3 segundos
+    };
+
+    // Lida com a tentativa de fechar o formulário de nova assinatura
+    const handleCloseForm = () => {
+        setShowExitConfirm(true); // Mostra o modal de confirmação de saída
+    };
+
+    // Lida com a confirmação de saída sem salvar
+    const handleConfirmClose = () => {
+        setShowExitConfirm(false);
+        setShowNewForm(false);
+    };
+
+    // Lida com o cancelamento da saída
+    const handleCancelClose = () => {
+        setShowExitConfirm(false);
+    };
+
+    // Efeito para carregar o total de gastos na montagem do componente
     useEffect(() => {
-        carregarDados();
+        carregarTotal();
     }, []);
 
     return (
-        <div>
-            <h1>Dashboard</h1>
-            <h2>Total Assinaturas: R$ {total}</h2>
+        <div className="home-container">
+            <div className="dashboard-header">
+                <h1>Dashboard</h1>
+                <div className="total-gasto">
+                    <span>Total Gasto: </span>
+                    <strong>R$ {totalGasto.toFixed(2)}</strong>
+                </div>
+            </div>
 
-            <AssinaturaForm onSuccess={carregarDados} />
+            <div className="assinaturas-container">
+                <AssinaturaList onUpdate={carregarTotal} />
+            </div>
 
-            <ul>
-                {assinaturas.map(a => (
-                    <li key={a.id_assinatura}>
-                        {a.nome_assinatura} - R$ {a.valor} - Vence em {a.vencimento}
-                    </li>
-                ))}
-            </ul>
+            {/* Botão de Ação Flutuante */}
+            <button 
+                className="fab"
+                onClick={() => setShowNewForm(true)}
+                title="Nova Assinatura"
+            >
+                <FaPlus />
+            </button>
+
+            {/* Modal para Nova Assinatura */}
+            {showNewForm && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        {/* Botão para fechar o modal */}
+                        <button 
+                            className="modal-close"
+                            onClick={handleCloseForm}
+                            title="Fechar"
+                        >
+                            <FaTimes />
+                        </button>
+                        <div className="modal-body">
+                            <h2>Nova Assinatura</h2>
+                            <AssinaturaForm onSuccess={handleNewSuccess} />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal de Confirmação de Saída */}
+            {showExitConfirm && (
+                <div className="modal-overlay">
+                    <div className="modal-content modal-confirm-exit">
+                        <h2>Confirmar Saída</h2>
+                        <p>
+                            Tem certeza que deseja sair?<br />As alterações não salvas serão perdidas.
+                        </p>
+                        <div className="modal-actions">
+                            <button 
+                                className="btn btn-secondary"
+                                onClick={handleCancelClose}
+                            >
+                                Cancelar
+                            </button>
+                            <button 
+                                className="btn btn-danger"
+                                onClick={handleConfirmClose}
+                            >
+                                Sair sem Salvar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Mensagem de Sucesso */}
+            {showSuccessMessage && (
+                <div className="toast-message success">
+                    Assinatura salva com sucesso!
+                </div>
+            )}
         </div>
     );
 }
-
-export default Home;

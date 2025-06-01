@@ -1,0 +1,92 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FaHome, FaChartBar, FaBell, FaHistory, FaCog, FaSignOutAlt } from 'react-icons/fa';
+import logo from '../assets/logo.png';
+
+function Navigation() {
+    const navigate = useNavigate();
+    const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+
+    const handleLogout = () => {
+        // Remove both tokens and user info
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('usuario');
+        navigate('/'); // Redirect to login page
+    };
+
+    const openConfirmDialog = () => {
+        setShowConfirmDialog(true);
+    };
+
+    const closeConfirmDialog = () => {
+        setShowConfirmDialog(false);
+    };
+
+    return (
+        <>
+            <nav className="sidebar">
+                <div className="sidebar-brand">
+                    <img src={logo} alt="SaveUp Logo" className="sidebar-logo" />
+                    <h1>SaveUp</h1>
+                </div>
+                <ul className="sidebar-links">
+                    <li>
+                        <Link to="/home" className="sidebar-link">
+                            <FaHome className="sidebar-icon" />
+                            <span>Dashboard</span>
+                        </Link>
+                    </li>
+                    <li>
+                        <Link to="/relatorios" className="sidebar-link">
+                            <FaChartBar className="sidebar-icon" />
+                            <span>Relatórios</span>
+                        </Link>
+                    </li>
+                    <li>
+                        <Link to="/notificacoes" className="sidebar-link">
+                            <FaBell className="sidebar-icon" />
+                            <span>Notificações</span>
+                        </Link>
+                    </li>
+                    <li>
+                        <Link to="/logs" className="sidebar-link">
+                            <FaHistory className="sidebar-icon" />
+                            <span>Histórico</span>
+                        </Link>
+                    </li>
+                    <li>
+                        <Link to="/configuracoes" className="sidebar-link">
+                            <FaCog className="sidebar-icon" />
+                            <span>Configurações</span>
+                        </Link>
+                    </li>
+                </ul>
+                <button className="sidebar-logout" onClick={openConfirmDialog}>
+                    <FaSignOutAlt className="sidebar-icon" />
+                    <span>Sair</span>
+                </button>
+            </nav>
+
+            {/* Confirmation Dialog */}
+            {showConfirmDialog && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <h2>Confirmar Saída</h2>
+                        <p>Tem certeza que deseja sair da aplicação?</p>
+                        <div className="modal-actions">
+                            <button className="btn btn-secondary" onClick={closeConfirmDialog}>
+                                Cancelar
+                            </button>
+                            <button className="btn btn-danger" onClick={handleLogout}>
+                                Sair
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+}
+
+export default Navigation; 

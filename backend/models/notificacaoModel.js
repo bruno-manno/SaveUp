@@ -11,6 +11,16 @@ const Notificacao = {
         db.query('SELECT * FROM notificacao WHERE id_usuario = ?', [id_usuario], callback);
     },
 
+    verificarPropriedade: (id_notificacao, id_usuario, callback) => {
+        db.query('SELECT 1 FROM notificacao WHERE id_notificacao = ? AND id_usuario = ?',
+            [id_notificacao, id_usuario],
+            (err, results) => {
+                if (err) return callback(err);
+                callback(null, results.length > 0);
+            }
+        );
+    },
+
     atualizar: (id, notificacao, callback) => {
         const { tipo, metodo_envio } = notificacao;
         db.query('UPDATE notificacao SET tipo_notificacao = ?, metodo_envio = ? WHERE id_notificacao = ?',

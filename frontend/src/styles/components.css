@@ -1,0 +1,184 @@
+/* Status badges */
+.status-badge {
+    padding: 4px 8px;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+}
+
+.status-badge.ativo {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-badge.pendente {
+    background-color: #fff3e0;
+    color: var(--warning-color);
+}
+
+.status-badge.cancelado {
+    background-color: #ffebee;
+    color: var(--error-color);
+}
+
+.status-badge.concluido {
+    background-color: #e3f2fd;
+    color: var(--info-color);
+}
+
+/* Notifications styles */
+.notificacoes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.notificacao-item {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+    background-color: white;
+}
+
+.notificacao-item:last-child {
+    border-bottom: none;
+}
+
+.notificacao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.notificacao-header h3 {
+    color: var(--primary-color);
+    font-size: var(--font-size-large);
+    margin: 0;
+}
+
+.notificacao-data {
+    color: var(--secondary-color);
+    font-size: var(--font-size-small);
+}
+
+.notificacao-item p {
+    color: var(--secondary-color);
+    margin: var(--spacing-xs) 0;
+    line-height: 1.5;
+}
+
+.notificacao-alerta {
+    background-color: #fff3e0;
+    border-left: 4px solid var(--warning-color);
+    padding: var(--spacing-xs);
+    margin-top: var(--spacing-xs);
+    border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+}
+
+.notificacao-alerta strong {
+    color: var(--warning-color);
+}
+
+/* Reports styles */
+.sugestoes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sugestao-item {
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--primary-color);
+    font-size: var(--font-size-small);
+    line-height: 1.5;
+}
+
+.sugestao-item:last-child {
+    border-bottom: none;
+}
+
+.sugestao-item:hover {
+    background-color: var(--background-color);
+}
+
+/* Chart container styles */
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+    margin: var(--spacing-md) 0;
+}
+
+/* Responsive grid for charts */
+@media (min-width: 768px) {
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-md);
+    }
+
+    .charts-grid .card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Subscription form styles */
+.assinatura-form {
+    background: var(--background-color);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow-sm);
+}
+
+.assinatura-form .form-group {
+    margin-bottom: var(--spacing-sm);
+}
+
+.assinatura-form .form-label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-color-light);
+    font-weight: 500;
+    font-size: var(--font-size-small);
+}
+
+.assinatura-form .form-input {
+    width: 100%;
+    padding: var(--spacing-xs);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    background: var(--background-color-light);
+    color: var(--text-color);
+    font-size: var(--font-size-md);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.assinatura-form .form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 1px var(--primary-color-light);
+}
+
+.assinatura-form .form-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: flex-end;
+    margin-top: var(--spacing-md);
+}
+
+.assinatura-form .error-message {
+    color: var(--error-color);
+    margin-bottom: var(--spacing-sm);
+    padding: var(--spacing-xs);
+    background: var(--error-background);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-small);
+}
+
+.date-range-error {
+    color: var(--error-color);
+    font-size: var(--font-size-small);
+    margin-top: 0;
+    text-align: left;
+}

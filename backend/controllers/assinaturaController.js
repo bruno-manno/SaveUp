@@ -1,4 +1,6 @@
 const assinaturaModel = require('../models/assinaturaModel');
+const LogAssinatura = require('../models/logAssinaturaModel');
+const { calcularProximoVencimento, validarPeriodo } = require('../utils/dateUtils');
 
 exports.getAll = (req, res) => {
   const id_usuario = req.user.id;
@@ -6,27 +8,83 @@ exports.getAll = (req, res) => {
   assinaturaModel.getByUser(id_usuario, (err, results) => {
     if (err) {
       console.error('Erro ao buscar assinaturas:', err);
-      return res.status(500).send('Erro ao buscar assinaturas');
+      return res.status(500).json({ 
+        message: 'Erro ao buscar assinaturas.' 
+      });
     }
     res.json(results);
   });
 };
 
 exports.create = (req, res) => {
-  const { nome_assinatura, valor, vencimento, metodo_pagamento } = req.body;
+  const { 
+    nome_assinatura, 
+    valor, 
+    vencimento, 
+    metodo_pagamento, 
+    frequencia, 
+    tipo,
+    data_inicial,
+    data_final 
+  } = req.body;
 
-  if (!nome_assinatura || !valor || !vencimento || !metodo_pagamento) {
-    return res.status(400).send('Todos os campos obrigatórios devem ser preenchidos.');
+  if (!nome_assinatura || !valor || !vencimento || !metodo_pagamento || !frequencia || !tipo) {
+    return res.status(400).json({ 
+      message: 'Todos os campos obrigatórios devem ser preenchidos.' 
+    });
   }
 
-  const nova = { ...req.body, id_usuario: req.user.id };
+  if (valor <= 0) {
+    return res.status(400).json({ 
+      message: 'O valor deve ser maior que zero.' 
+    });
+  }
 
-  assinaturaModel.create(nova, (err) => {
+  const dataVencimento = new Date(vencimento);
+  if (isNaN(dataVencimento.getTime())) {
+    return res.status(400).json({ 
+      message: 'Data de vencimento inválida.' 
+    });
+  }
+
+  // Validação específica para frequência personalizada
+  if (frequencia === 'PERSONALIZADO') {
+    const validacao = validarPeriodo(data_inicial, data_final);
+    if (!validacao.valido) {
+      return res.status(400).json({ 
+        message: validacao.erro 
+      });
+    }
+  }
+
+  const nova = { 
+    ...req.body, 
+    id_usuario: req.user.id,
+    valor: parseFloat(valor)
+  };
+
+  assinaturaModel.create(nova, (err, result) => {
     if (err) {
       console.error('Erro ao criar assinatura:', err);
-      return res.status(500).send('Erro ao criar assinatura');
+      return res.status(500).json({ 
+        message: 'Erro ao criar assinatura.' 
+      });
     }
-    res.status(201).send('Assinatura criada com sucesso');
+
+    // Registra o log de criação
+    const id_assinatura = result.insertId;
+    const detalhes = `Criada assinatura "${nome_assinatura}" com valor R$ ${valor}`;
+    LogAssinatura.registrar(id_assinatura, 'CRIAR', detalhes, (logErr) => {
+      if (logErr) {
+        console.error('Erro ao registrar log de criação:', logErr);
+        // Não falha a operação se o log falhar
+      }
+    });
+
+    res.status(201).json({ 
+      message: 'Assinatura criada com sucesso.',
+      id: id_assinatura
+    });
   });
 };
 
@@ -34,26 +92,119 @@ exports.update = (req, res) => {
   const id = req.params.id;
 
   if (!req.body || Object.keys(req.body).length === 0) {
-    return res.status(400).send('Dados para atualização não informados.');
+    return res.status(400).json({ 
+      message: 'Dados para atualização não informados.' 
+    });
   }
 
-  assinaturaModel.update(id, req.body, (err) => {
-    if (err) {
-      console.error('Erro ao atualizar assinatura:', err);
-      return res.status(500).send('Erro ao atualizar assinatura');
+  if (req.body.valor !== undefined && req.body.valor <= 0) {
+    return res.status(400).json({ 
+      message: 'O valor deve ser maior que zero.' 
+    });
+  }
+
+  if (req.body.vencimento) {
+    const dataVencimento = new Date(req.body.vencimento);
+    if (isNaN(dataVencimento.getTime())) {
+      return res.status(400).json({ 
+        message: 'Data de vencimento inválida.' 
+      });
     }
-    res.send('Assinatura atualizada com sucesso');
+  }
+
+  // Primeiro, busca a assinatura atual para comparar mudanças
+  assinaturaModel.getById(id, (err, results) => {
+    if (err) {
+      console.error('Erro ao buscar assinatura:', err);
+      return res.status(500).json({ 
+        message: 'Erro ao buscar assinatura.' 
+      });
+    }
+
+    if (results.length === 0) {
+      return res.status(404).json({ 
+        message: 'Assinatura não encontrada.' 
+      });
+    }
+
+    const assinaturaAtual = results[0];
+    const mudancas = [];
+
+    // Compara os campos alterados
+    Object.keys(req.body).forEach(campo => {
+      if (req.body[campo] !== assinaturaAtual[campo]) {
+        mudancas.push(`${campo}: ${assinaturaAtual[campo]} -> ${req.body[campo]}`);
+      }
+    });
+
+    // Atualiza a assinatura
+    assinaturaModel.update(id, req.body, (err) => {
+      if (err) {
+        console.error('Erro ao atualizar assinatura:', err);
+        return res.status(500).json({ 
+          message: 'Erro ao atualizar assinatura.' 
+        });
+      }
+
+      // Registra o log de atualização
+      const detalhes = mudancas.length > 0 
+        ? `Alterações: ${mudancas.join(', ')}`
+        : 'Atualização realizada';
+      LogAssinatura.registrar(id, 'ATUALIZAR', detalhes, (logErr) => {
+        if (logErr) {
+          console.error('Erro ao registrar log de atualização:', logErr);
+          // Não falha a operação se o log falhar
+        }
+      });
+
+      res.json({ 
+        message: 'Assinatura atualizada com sucesso.' 
+      });
+    });
   });
 };
 
 exports.remove = (req, res) => {
   const id = req.params.id;
 
-  assinaturaModel.remove(id, (err) => {
+  // Primeiro, busca a assinatura para registrar detalhes no log
+  assinaturaModel.getById(id, (err, results) => {
     if (err) {
-      console.error('Erro ao excluir assinatura:', err);
-      return res.status(500).send('Erro ao excluir assinatura');
+      console.error('Erro ao buscar assinatura:', err);
+      return res.status(500).json({ 
+        message: 'Erro ao buscar assinatura.' 
+      });
     }
-    res.send('Assinatura removida com sucesso');
+
+    if (results.length === 0) {
+      return res.status(404).json({ 
+        message: 'Assinatura não encontrada.' 
+      });
+    }
+
+    const assinatura = results[0];
+
+    // Remove a assinatura
+    assinaturaModel.remove(id, (err) => {
+      if (err) {
+        console.error('Erro ao excluir assinatura:', err);
+        return res.status(500).json({ 
+          message: 'Erro ao excluir assinatura.' 
+        });
+      }
+
+      // Registra o log de remoção
+      const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
+      LogAssinatura.registrar(id, 'REMOVER', detalhes, (logErr) => {
+        if (logErr) {
+          console.error('Erro ao registrar log de remoção:', logErr);
+          // Não falha a operação se o log falhar
+        }
+      });
+
+      res.json({ 
+        message: 'Assinatura removida com sucesso.' 
+      });
+    });
   });
 };
