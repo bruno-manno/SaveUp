@@ -40,16 +40,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             // Mapping from potential old values/text to database ENUM values
             const frequencyMap = {
                 'MENSAL': 'MENSAL',
-                'MENS': 'MENSAL',
                 'ANUAL': 'ANUAL',
-                'ANUA': 'ANUAL',
                 'SEMANAL': 'SEMANAL',
-                'SEMESTRAL': 'PERSONALIZADO', // Map frontend "Semestral" to DB value
-                'SEME': 'PERSONALIZADO',
                 'PERSONALIZADO': 'PERSONALIZADO',
-                'PERS': 'PERSONALIZADO',
-                'TRIMESTRAL': 'PERSONALIZADO', // Map frontend "Trimestral" to DB value
-                'TRIM': 'PERSONALIZADO',
             };
             // Mapping from potential old values/text to database ENUM values
             const subscriptionTypeMap = {
@@ -322,9 +315,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     required
                 >
                     <option value="MENSAL">Mensal</option>
-                    <option value="PERSONALIZADO">Trimestral</option>
                     <option value="SEMANAL">Semanal</option>
-                    <option value="PERSONALIZADO">Semestral</option>
                     <option value="ANUAL">Anual</option>
                     <option value="PERSONALIZADO">Personalizado</option>
                 </select>
