@@ -232,6 +232,12 @@ body {
     font-size: var(--font-size-small);
 }
 
+.error-message-inline {
+    color: var(--error-color);
+    font-size: var(--font-size-small);
+    margin-top: var(--spacing-xs);
+}
+
 /* Global table styles */
 .table-container {
     overflow-x: auto;

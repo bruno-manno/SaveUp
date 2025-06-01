@@ -18,6 +18,8 @@ function Registro() {
         number: false,
         special: false
     });
+    const [emailTouched, setEmailTouched] = useState(false);
+    const [passwordTouched, setPasswordTouched] = useState(false);
 
     // Valida os requisitos da senha
     useEffect(() => {
@@ -30,12 +32,30 @@ function Registro() {
         });
     }, [senha]);
 
+    const handleEmailChange = (e) => {
+        setEmail(e.target.value);
+    };
+
+    const handleEmailBlur = () => {
+        setEmailTouched(true);
+    };
+
+    const handlePasswordBlur = () => {
+        setPasswordTouched(true);
+    };
+
+    const isEmailValid = (email) => {
+        // Basic regex for email validation
+        const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i;
+        return emailRegex.test(email);
+    };
+
     const isPasswordValid = () => {
         return Object.values(passwordRequirements).every(req => req === true);
     };
 
     const isFormValid = () => {
-        return isPasswordValid() && senha === confirmarSenha && nome && email;
+        return isEmailValid(email) && isPasswordValid() && senha === confirmarSenha && nome;
     };
 
     const getMissingRequirements = () => {
@@ -43,12 +63,10 @@ function Registro() {
         
         if (!nome) missing.push('Nome');
         if (!email) missing.push('Email');
+        else if (!isEmailValid(email)) missing.push('Formato de Email inválido');
+
         if (!isPasswordValid()) {
-            if (!passwordRequirements.length) missing.push('Senha com 8+ caracteres');
-            if (!passwordRequirements.uppercase) missing.push('Letra maiúscula');
-            if (!passwordRequirements.lowercase) missing.push('Letra minúscula');
-            if (!passwordRequirements.number) missing.push('Número');
-            if (!passwordRequirements.special) missing.push('Caractere especial');
+            missing.push('Senha não atende aos requisitos');
         }
         if (senha !== confirmarSenha) missing.push('Senhas não coincidem');
 
@@ -58,6 +76,11 @@ function Registro() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErro('');
+
+        if (!isEmailValid(email)) {
+            setErro('Formato de email inválido.');
+            return;
+        }
 
         if (!isPasswordValid()) {
             setErro('A senha não atende aos requisitos mínimos de segurança.');
@@ -121,11 +144,15 @@ function Registro() {
                         <label className="form-label">Email</label>
                         <input
                             type="email"
-                            className="form-input"
+                            className={`form-input ${emailTouched && !isEmailValid(email) ? 'input-error' : ''}`}
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={handleEmailChange}
+                            onBlur={handleEmailBlur}
                             required
                         />
+                        {emailTouched && !isEmailValid(email) && (
+                            <div className="error-message-inline">Formato de email inválido.</div>
+                        )}
                     </div>
 
                     <div className="form-group">
@@ -135,28 +162,31 @@ function Registro() {
                             className="form-input"
                             value={senha}
                             onChange={(e) => setSenha(e.target.value)}
+                            onBlur={handlePasswordBlur}
                             required
                         />
-                        <div className="password-requirements">
-                            <p className="requirements-title">A senha deve conter:</p>
-                            <ul className="requirements-list">
-                                <li className={passwordRequirements.length ? 'met' : ''}>
-                                    Pelo menos 8 caracteres
-                                </li>
-                                <li className={passwordRequirements.uppercase ? 'met' : ''}>
-                                    Uma letra maiúscula
-                                </li>
-                                <li className={passwordRequirements.lowercase ? 'met' : ''}>
-                                    Uma letra minúscula
-                                </li>
-                                <li className={passwordRequirements.number ? 'met' : ''}>
-                                    Um número
-                                </li>
-                                <li className={passwordRequirements.special ? 'met' : ''}>
-                                    Um caractere especial (!@#$%^&*(),.?":{'{'}|&lt;&gt;)
-                                </li>
-                            </ul>
-                        </div>
+                        {passwordTouched && (
+                            <div className="password-requirements">
+                                <p className="requirements-title">A senha deve conter:</p>
+                                <ul className="requirements-list">
+                                    <li className={passwordRequirements.length ? 'met' : ''}>
+                                        Pelo menos 8 caracteres
+                                    </li>
+                                    <li className={passwordRequirements.uppercase ? 'met' : ''}>
+                                        Uma letra maiúscula
+                                    </li>
+                                    <li className={passwordRequirements.lowercase ? 'met' : ''}>
+                                        Uma letra minúscula
+                                    </li>
+                                    <li className={passwordRequirements.number ? 'met' : ''}>
+                                        Um número
+                                    </li>
+                                    <li className={passwordRequirements.special ? 'met' : ''}>
+                                        Um caractere especial (!@#$%^&*(),.?":{'{'}|&lt;&gt;)
+                                    </li>
+                                </ul>
+                            </div>
+                        )}
                     </div>
 
                     <div className="form-group">
