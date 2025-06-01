@@ -274,4 +274,108 @@ body {
     .container {
         padding: var(--spacing-xs);
     }
+}
+
+/* Login and Registro page specific styles */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 0;
+    margin: 0;
+    background-color: var(--background-color);
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.login-card {
+    width: 400px;
+    background: white;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: var(--spacing-lg);
+    margin: 0;
+    border: none;
+    flex-shrink: 0;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+}
+
+.login-logo {
+    width: 80px;
+    height: auto;
+    margin-bottom: var(--spacing-sm);
+}
+
+.login-title {
+    font-size: var(--font-size-xxlarge);
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-xs);
+}
+
+.login-subtitle {
+    color: var(--text-color-light);
+    font-size: var(--font-size-normal);
+}
+
+.login-form {
+    margin-bottom: var(--spacing-md);
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: var(--spacing-md);
+    color: var(--text-color-light);
+}
+
+.login-footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Password requirements styling */
+.password-requirements {
+    margin-top: var(--spacing-xs);
+    font-size: var(--font-size-small);
+    color: var(--text-color-light);
+}
+
+.requirements-title {
+    margin-bottom: var(--spacing-xs);
+}
+
+.requirements-list {
+    list-style: none;
+    padding-left: var(--spacing-xs);
+}
+
+.requirements-list li {
+    margin-bottom: var(--spacing-xs);
+    position: relative;
+    padding-left: var(--spacing-md);
+}
+
+.requirements-list li::before {
+    content: '×';
+    position: absolute;
+    left: 0;
+    color: var(--error-color);
+}
+
+.requirements-list li.met::before {
+    content: '✓';
+    color: var(--success-color);
 } 
