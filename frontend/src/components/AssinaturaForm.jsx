@@ -13,7 +13,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         vencimento: null,
         metodo_pagamento: 'CARTAO',
         frequencia: 'MENSAL',
-        tipo: 'ENTRETENIMENTO',
+        tipo: 'PESSOAL',
         dependentes: 0,
         data_inicial: null,
         data_final: null
@@ -26,8 +26,53 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     // Efeito para carregar os dados da assinatura ao entrar no modo de edição
     useEffect(() => {
         if (assinatura) {
+            // Mapping from potential old values/text to database ENUM values
+            const paymentMethodMap = {
+                'CARTAO': 'CARTAO',
+                'CRT': 'CARTAO',
+                'PIX': 'PIX',
+                'BOLETO': 'BOLETO',
+                'BOL': 'BOLETO',
+                'TRANSFERENCIA': 'TRANSFERENCIA',
+                'DEBITO': 'TRANSFERENCIA', // Map frontend text "Débito Automático" to DB value
+                'DBT': 'TRANSFERENCIA',
+            };
+            // Mapping from potential old values/text to database ENUM values
+            const frequencyMap = {
+                'MENSAL': 'MENSAL',
+                'MENS': 'MENSAL',
+                'ANUAL': 'ANUAL',
+                'ANUA': 'ANUAL',
+                'SEMANAL': 'SEMANAL',
+                'SEMESTRAL': 'PERSONALIZADO', // Map frontend "Semestral" to DB value
+                'SEME': 'PERSONALIZADO',
+                'PERSONALIZADO': 'PERSONALIZADO',
+                'PERS': 'PERSONALIZADO',
+                'TRIMESTRAL': 'PERSONALIZADO', // Map frontend "Trimestral" to DB value
+                'TRIM': 'PERSONALIZADO',
+            };
+            // Mapping from potential old values/text to database ENUM values
+            const subscriptionTypeMap = {
+                'PESSOAL': 'PESSOAL',
+                'FAMILIAR': 'FAMILIAR',
+                'ENTRETENIMENTO': 'PESSOAL', // Map frontend options to PESSOAL as they are not in DB ENUM
+                'ENTE': 'PESSOAL',
+                'ENTR': 'PESSOAL',
+                'PRODUTIVIDADE': 'PESSOAL',
+                'PROD': 'PESSOAL',
+                'EDUCACAO': 'PESSOAL',
+                'EDUC': 'PESSOAL',
+                'SAUDE': 'PESSOAL',
+                'SAUD': 'PESSOAL',
+                'OUTROS': 'PESSOAL',
+                'OUTR': 'PESSOAL',
+            };
+
             setFormData({
                 ...assinatura,
+                metodo_pagamento: paymentMethodMap[assinatura.metodo_pagamento] || 'CARTAO', // Default to a valid ENUM value
+                frequencia: frequencyMap[assinatura.frequencia] || 'MENSAL', // Default to a valid ENUM value
+                tipo: subscriptionTypeMap[assinatura.tipo] || 'PESSOAL', // Default to a valid ENUM value
                 vencimento: assinatura.vencimento ? new Date(assinatura.vencimento) : null,
                 data_inicial: assinatura.data_inicial ? new Date(assinatura.data_inicial) : null,
                 data_final: assinatura.data_final ? new Date(assinatura.data_final) : null
@@ -38,9 +83,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 nome_assinatura: '',
                 valor: '',
                 vencimento: null,
-                metodo_pagamento: 'CARTAO',
-                frequencia: 'MENSAL',
-                tipo: 'ENTRETENIMENTO',
+                metodo_pagamento: 'CARTAO', // Use database ENUM value
+                frequencia: 'MENSAL', // Use database ENUM value
+                tipo: 'PESSOAL', // Use database ENUM value
                 dependentes: 0,
                 data_inicial: null,
                 data_final: null
@@ -74,10 +119,35 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+        
+        if (name === 'valor') {
+            // Replace comma with dot for internal storage
+            let numericValue = value.replace(',', '.');
+            
+            // Remove any non-numeric characters except decimal point
+            numericValue = numericValue.replace(/[^\d.]/g, '');
+            
+            // Ensure only one decimal point
+            const parts = numericValue.split('.');
+            if (parts.length > 2) {
+                numericValue = parts[0] + '.' + parts.slice(1).join('');
+            }
+            
+            // Limit to two decimal places
+            if (parts.length === 2 && parts[1].length > 2) {
+                numericValue = parts[0] + '.' + parts[1].substring(0, 2);
+            }
+            
+            setFormData(prev => ({
+                ...prev,
+                [name]: numericValue
+            }));
+        } else {
+            setFormData(prev => ({
+                ...prev,
+                [name]: value
+            }));
+        }
     };
 
     // Lida com as mudanças de data separadamente, pois o DatePicker passa objetos Date
@@ -136,9 +206,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             // Garante que as datas sejam convertidas para strings ISO apenas se forem objetos Date válidos
             valor: parseFloat(formData.valor), // Garante que o valor seja um número
             dependentes: parseInt(formData.dependentes, 10), // Garante que dependentes seja um número inteiro
-            vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : '',
-            data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : '',
-            data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : ''
+            vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : null,
+            data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : null,
+            data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : null
         };
 
         try {
@@ -153,9 +223,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     nome_assinatura: '',
                     valor: '',
                     vencimento: null,
-                    metodo_pagamento: 'CARTAO',
-                    frequencia: 'MENSAL',
-                    tipo: 'ENTRETENIMENTO',
+                    metodo_pagamento: 'CARTAO', // Use database ENUM value
+                    frequencia: 'MENSAL', // Use database ENUM value
+                    tipo: 'PESSOAL', // Use database ENUM value
                     dependentes: 0,
                     data_inicial: null,
                     data_final: null
@@ -196,13 +266,14 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             <div className="form-group">
                 <label className="form-label">Valor</label>
                 <input
-                    type="number"
+                    type="text"
                     name="valor"
                     value={formData.valor}
                     onChange={handleChange}
                     className="form-input"
-                    step="0.01"
-                    min="0"
+                    placeholder="0,00"
+                    pattern="^\d*[,.]?\d{0,2}$"
+                    inputMode="decimal"
                     onWheel={(e) => e.target.blur()}
                     required
                 />
@@ -235,7 +306,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     required
                 >
                     <option value="CARTAO">Cartão de Crédito</option>
-                    <option value="DEBITO">Débito Automático</option>
+                    <option value="TRANSFERENCIA">Débito Automático</option>
                     <option value="BOLETO">Boleto</option>
                     <option value="PIX">PIX</option>
                 </select>
@@ -251,8 +322,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     required
                 >
                     <option value="MENSAL">Mensal</option>
-                    <option value="TRIMESTRAL">Trimestral</option>
-                    <option value="SEMESTRAL">Semestral</option>
+                    <option value="PERSONALIZADO">Trimestral</option>
+                    <option value="SEMANAL">Semanal</option>
+                    <option value="PERSONALIZADO">Semestral</option>
                     <option value="ANUAL">Anual</option>
                     <option value="PERSONALIZADO">Personalizado</option>
                 </select>
@@ -306,11 +378,12 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     className="form-input"
                     required
                 >
-                    <option value="ENTRETENIMENTO">Entretenimento</option>
-                    <option value="PRODUTIVIDADE">Produtividade</option>
-                    <option value="EDUCACAO">Educação</option>
-                    <option value="SAUDE">Saúde</option>
-                    <option value="OUTROS">Outros</option>
+                    <option value="PESSOAL">Entretenimento</option>
+                    <option value="PESSOAL">Produtividade</option>
+                    <option value="PESSOAL">Educação</option>
+                    <option value="PESSOAL">Saúde</option>
+                    <option value="PESSOAL">Outros</option>
+                    <option value="FAMILIAR">Familiar</option>
                 </select>
             </div>
 

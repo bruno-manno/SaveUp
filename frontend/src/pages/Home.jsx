@@ -60,7 +60,7 @@ export default function Home() {
                 <h1>Dashboard</h1>
                 <div className="total-gasto">
                     <span>Total Gasto: </span>
-                    <strong>R$ {totalGasto.toFixed(2)}</strong>
+                    <strong>R$ {parseFloat(totalGasto || 0).toFixed(2)}</strong>
                 </div>
             </div>
 
