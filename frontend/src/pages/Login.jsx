@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { loginUsuario } from '../api';
+import { GoogleLogin } from '@react-oauth/google';
+import { loginUsuario, loginWithGoogle } from '../api';
 import logo from '../assets/logo.png';
 
 function Login() {
@@ -26,6 +27,22 @@ function Login() {
         } finally {
             setIsLoading(false);
         }
+    };
+
+    const handleGoogleSuccess = async (credentialResponse) => {
+        try {
+            const response = await loginWithGoogle(credentialResponse.credential);
+            localStorage.setItem('accessToken', response.accessToken);
+            localStorage.setItem('refreshToken', response.refreshToken);
+            localStorage.setItem('usuario', JSON.stringify(response.usuario));
+            navigate('/home');
+        } catch (error) {
+            setErro('Erro ao fazer login com Google');
+        }
+    };
+
+    const handleGoogleError = () => {
+        setErro('Erro ao fazer login com Google');
     };
 
     const handleTestLogin = () => {
@@ -89,6 +106,18 @@ function Login() {
                         {isLoading ? 'Entrando...' : 'Entrar'}
                     </button>
                 </form>
+
+                <div className="divider">
+                    <span>ou</span>
+                </div>
+
+                <div className="google-login-container">
+                    <GoogleLogin
+                        onSuccess={handleGoogleSuccess}
+                        onError={handleGoogleError}
+                        useOneTap
+                    />
+                </div>
 
                 <button 
                     className="btn btn-secondary"

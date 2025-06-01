@@ -1,6 +1,9 @@
 const Usuario = require('../models/usuarioModel');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
+const { OAuth2Client } = require('google-auth-library');
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const validarEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -149,5 +152,107 @@ exports.refreshToken = (req, res) => {
         });
     } catch (error) {
         return res.status(401).json({ message: 'Refresh token inválido ou expirado' });
+    }
+};
+
+exports.googleAuth = async (req, res) => {
+    const { credential } = req.body;
+
+    try {
+        const ticket = await client.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+
+        const payload = ticket.getPayload();
+        const { email, name, picture } = payload;
+
+        // Check if user exists
+        Usuario.buscarPorEmail(email, (err, results) => {
+            if (err) {
+                console.error('Erro ao buscar usuário:', err);
+                return res.status(500).json({ message: 'Erro no servidor.' });
+            }
+
+            let userId;
+            let usuario;
+
+            if (results.length === 0) {
+                // Create new user if doesn't exist
+                const randomPassword = Math.random().toString(36).slice(-8);
+                const senhaHash = bcrypt.hashSync(randomPassword, 10);
+
+                Usuario.criar({ 
+                    nome: name, 
+                    email, 
+                    senha: senhaHash,
+                    foto: picture
+                }, (err, insertResult) => {
+                    if (err) {
+                        console.error('Erro ao criar usuário:', err);
+                        return res.status(500).json({ message: 'Erro ao criar usuário.' });
+                    }
+                    // Assuming insertResult has insertId for MySQL
+                    userId = insertResult.insertId;
+
+                    // After creating, fetch the complete user object including senha_hash
+                    Usuario.buscarPorId(userId, (err, userResults) => {
+                        if (err) {
+                            console.error('Erro ao buscar usuário recém-criado:', err);
+                            return res.status(500).json({ message: 'Erro ao buscar dados do usuário.' });
+                        }
+                        
+                        usuario = userResults[0];
+
+                        if (!usuario) {
+                             console.error('Erro: Usuário recém-criado não encontrado.');
+                             return res.status(500).json({ message: 'Erro ao obter dados do usuário.' });
+                        }
+
+                        const { senha_hash, ...usuarioSemSenha } = usuario;
+
+                        const { accessToken, refreshToken } = generateTokens(usuario.id_usuario);
+
+                        res.json({
+                            accessToken,
+                            refreshToken,
+                            usuario: usuarioSemSenha
+                        });
+                    });
+                });
+            } else {
+                usuario = results[0];
+                userId = usuario.id_usuario;
+
+                // Fetch user again by ID to ensure we have the correct object structure
+                // (This might be redundant if buscarPorEmail returns the full object, but safer)
+                 Usuario.buscarPorId(userId, (err, userResults) => {
+                    if (err) {
+                        console.error('Erro ao buscar usuário existente por ID:', err);
+                        return res.status(500).json({ message: 'Erro ao buscar dados do usuário existente.' });
+                    }
+                    
+                    usuario = userResults[0];
+
+                     if (!usuario) {
+                         console.error('Erro: Usuário existente não encontrado após busca por ID.');
+                         return res.status(500).json({ message: 'Erro ao obter dados do usuário existente.' });
+                     }
+
+                    const { senha_hash, ...usuarioSemSenha } = usuario;
+
+                    const { accessToken, refreshToken } = generateTokens(usuario.id_usuario);
+
+                    res.json({
+                        accessToken,
+                        refreshToken,
+                        usuario: usuarioSemSenha
+                    });
+                 });
+            }
+        });
+    } catch (error) {
+        console.error('Erro geral na autenticação Google:', error);
+        res.status(401).json({ message: 'Token inválido ou erro na autenticação.' });
     }
 };

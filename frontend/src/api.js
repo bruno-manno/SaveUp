@@ -129,6 +129,33 @@ export const loginUsuario = async (email, senha) => {
     return data;
 };
 
+/**
+ * Realiza o login do usuário com Google
+ * @param {string} credential - Credencial do Google
+ * @returns {Promise<Object>} Dados do usuário e tokens
+ */
+export const loginWithGoogle = async (credential) => {
+    try {
+        const response = await fetch(`${API_URL}/auth/google`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ credential }),
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Erro ao fazer login com Google');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Erro na autenticação Google:', error);
+        throw error;
+    }
+};
+
 // === ASSINATURAS ===
 /**
  * Lista todas as assinaturas do usuário

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { criarUsuario } from '../api';
+import { GoogleLogin } from '@react-oauth/google';
+import { criarUsuario, loginWithGoogle } from '../api';
 import logo from '../assets/logo.png';
 
 function Registro() {
@@ -117,6 +118,22 @@ function Registro() {
         }
     };
 
+    const handleGoogleSuccess = async (credentialResponse) => {
+        try {
+            const response = await loginWithGoogle(credentialResponse.credential);
+            localStorage.setItem('accessToken', response.accessToken);
+            localStorage.setItem('refreshToken', response.refreshToken);
+            localStorage.setItem('usuario', JSON.stringify(response.usuario));
+            navigate('/home');
+        } catch (error) {
+            setErro('Erro ao fazer login com Google');
+        }
+    };
+
+    const handleGoogleError = () => {
+        setErro('Erro ao fazer login com Google');
+    };
+
     return (
         <div className="login-container">
             <div className="card login-card">
@@ -210,6 +227,18 @@ function Registro() {
                         {isLoading ? 'Registrando...' : 'Registrar'}
                     </button>
                 </form>
+
+                <div className="divider">
+                    <span>ou</span>
+                </div>
+
+                <div className="google-login-container">
+                    <GoogleLogin
+                        onSuccess={handleGoogleSuccess}
+                        onError={handleGoogleError}
+                        useOneTap
+                    />
+                </div>
 
                 <div className="login-footer">
                     <p>
