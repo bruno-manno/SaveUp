@@ -2,7 +2,24 @@ const db = require('../db');
 
 const Relatorio = {
   gerarTotalPorUsuario: (id_usuario, callback) => {
-    const sql = 'SELECT SUM(valor) AS total FROM assinatura WHERE id_usuario = ?';
+    const sql = `
+      SELECT SUM(valor) AS total 
+      FROM assinatura 
+      WHERE id_usuario = ? 
+      AND (
+        -- Mensal: conta todo mês
+        (frequencia = 'MENSAL')
+        OR
+        -- Anual: conta no mês do vencimento
+        (frequencia = 'ANUAL' AND MONTH(vencimento) = MONTH(CURRENT_DATE))
+        OR
+        -- Semanal: conta no mês do vencimento
+        (frequencia = 'SEMANAL' AND MONTH(vencimento) = MONTH(CURRENT_DATE))
+        OR
+        -- Personalizado: conta no mês do vencimento
+        (frequencia = 'PERSONALIZADO' AND MONTH(vencimento) = MONTH(CURRENT_DATE))
+      )
+    `;
     db.query(sql, [id_usuario], callback);
   },
 
