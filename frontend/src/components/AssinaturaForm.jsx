@@ -230,7 +230,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     };
 
     return (
-        <form ref={formRef} onSubmit={handleSubmit} className="assinatura-form">
+        <form ref={formRef} id="assinatura-form" onSubmit={handleSubmit} className="assinatura-form">
             {erro && <div className="error-message">{erro}</div>}
             
             <div className="form-group">
@@ -325,7 +325,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                             showMonthDropdown
                             showYearDropdown
                             dropdownMode="select"
-                             placeholderText="dd/mm/aaaa"
+                            placeholderText="dd/mm/aaaa"
                         />
                     </div>
 
@@ -342,7 +342,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                             showMonthDropdown
                             showYearDropdown
                             dropdownMode="select"
-                             placeholderText="dd/mm/aaaa"
+                            placeholderText="dd/mm/aaaa"
                         />
                         {dateRangeError && <div className="date-range-error">{dateRangeError}</div>}
                     </div>
@@ -375,26 +375,6 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     min="0"
                     required
                 />
-            </div>
-
-            <div className="form-actions">
-                {onCancel && (
-                    <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={onCancel}
-                        disabled={isLoading}
-                    >
-                        Cancelar
-                    </button>
-                )}
-                <button
-                    type="submit"
-                    className={`btn btn-primary ${ (erro || dateRangeError) && 'btn-validation-error' }`}
-                    disabled={isLoading}
-                >
-                    {isLoading ? 'Salvando...' : assinatura ? 'Atualizar' : 'Adicionar'}
-                </button>
             </div>
         </form>
     );

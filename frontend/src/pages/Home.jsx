@@ -88,17 +88,33 @@ export default function Home() {
             {showNewForm && (
                 <div className="modal-overlay">
                     <div className="modal-content">
-                        {/* Botão para fechar o modal */}
-                        <button 
-                            className="modal-close"
-                            onClick={handleCloseForm}
-                            title="Fechar"
-                        >
-                            <FaTimes />
-                        </button>
-                        <div className="modal-body">
+                        <div className="modal-header">
                             <h2>Nova Assinatura</h2>
+                            <button 
+                                className="modal-close"
+                                onClick={handleCloseForm}
+                                title="Fechar"
+                            >
+                                <FaTimes />
+                            </button>
+                        </div>
+                        <div className="modal-body">
                             <AssinaturaForm onSuccess={handleNewSuccess} />
+                        </div>
+                        <div className="modal-actions">
+                            <button 
+                                className="btn btn-secondary"
+                                onClick={handleCloseForm}
+                            >
+                                Cancelar
+                            </button>
+                            <button 
+                                type="submit"
+                                form="assinatura-form"
+                                className="btn btn-primary"
+                            >
+                                Adicionar
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -108,10 +124,14 @@ export default function Home() {
             {showExitConfirm && (
                 <div className="modal-overlay">
                     <div className="modal-content modal-confirm-exit">
-                        <h2>Confirmar Saída</h2>
-                        <p>
-                            Tem certeza que deseja sair?<br />As alterações não salvas serão perdidas.
-                        </p>
+                        <div className="modal-header">
+                            <h2>Confirmar Saída</h2>
+                        </div>
+                        <div className="modal-body">
+                            <p>
+                                Tem certeza que deseja sair?<br />As alterações não salvas serão perdidas.
+                            </p>
+                        </div>
                         <div className="modal-actions">
                             <button 
                                 className="btn btn-secondary"
