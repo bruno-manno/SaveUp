@@ -183,13 +183,19 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             // Spread only the fields we want to send
             nome_assinatura: formData.nome_assinatura,
             valor: parseFloat(formData.valor), // Garante que o valor seja um número
-            vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : null,
+            vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) 
+                ? `${formData.vencimento.getFullYear()}-${(formData.vencimento.getMonth() + 1).toString().padStart(2, '0')}-${formData.vencimento.getDate().toString().padStart(2, '0')}` 
+                : null,
             metodo_pagamento: formData.metodo_pagamento,
             frequencia: formData.frequencia,
             tipo: formData.tipo,
             dependentes: parseInt(formData.dependentes, 10), // Garante que dependentes seja um número inteiro
-            data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : null,
-            data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : null
+            data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) 
+                ? `${formData.data_inicial.getFullYear()}-${(formData.data_inicial.getMonth() + 1).toString().padStart(2, '0')}-${formData.data_inicial.getDate().toString().padStart(2, '0')}` 
+                : null,
+            data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) 
+                ? `${formData.data_final.getFullYear()}-${(formData.data_final.getMonth() + 1).toString().padStart(2, '0')}-${formData.data_final.getDate().toString().padStart(2, '0')}` 
+                : null
             // Exclude fields that should not be updated (like created_at, user_id, id)
         };
 

@@ -246,7 +246,7 @@
 }
 
 .assinaturas-table tbody tr {
-    border-bottom: 1px solid #e0e0e0; /* Slightly lighter border */
+    border-bottom: 1px solid #eeeeee; /* Lighter border for a smoother look */
 }
 
 .assinaturas-table td {
@@ -284,4 +284,13 @@
 /* Responsive table container */
 .table-responsive-container {
     overflow-x: auto;
+}
+
+/* Highlight subscriptions */
+.assinaturas-table tbody tr.assinatura-vencida {
+  background-color: rgba(255, 0, 0, 0.1); /* Subtle red background for past due */
+}
+
+.assinaturas-table tbody tr.assinatura-mes-atual {
+  background-color: rgba(255, 255, 0, 0.1); /* Subtle yellow background for this month */
 }

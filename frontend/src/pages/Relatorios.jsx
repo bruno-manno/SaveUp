@@ -45,6 +45,20 @@ function Relatorios() {
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
+    // Helper function to get all months of current year
+    const getMonthsOfCurrentYear = () => {
+        const currentYear = new Date().getFullYear();
+        const months = [];
+        for (let month = 0; month < 12; month++) {
+            const date = new Date(currentYear, month);
+            months.push({
+                mes: `${currentYear}-${String(month + 1).padStart(2, '0')}`,
+                total: 0
+            });
+        }
+        return months;
+    };
+
     const carregarDados = async () => {
         setErro('');
         setIsLoading(true);
@@ -54,6 +68,18 @@ function Relatorios() {
                 getSugestoesIA()
             ]);
             
+            // Get all months of current year with zero values
+            const allMonths = getMonthsOfCurrentYear();
+            
+            // Merge actual data with all months
+            const processedTendenciaMensal = allMonths.map(month => {
+                const existingData = relatorioData.tendenciaMensal.find(item => item.mes === month.mes);
+                return {
+                    ...month,
+                    total: existingData ? parseFloat(existingData.total) || 0 : 0
+                };
+            });
+            
             // Convert string numbers to actual numbers for charting
             const processedRelatorioData = {
                 total: parseFloat(relatorioData.total) || 0,
@@ -61,10 +87,7 @@ function Relatorios() {
                     ...item,
                     total: parseFloat(item.total) || 0,
                 })),
-                tendenciaMensal: relatorioData.tendenciaMensal.map(item => ({
-                    ...item,
-                    total: parseFloat(item.total) || 0,
-                })),
+                tendenciaMensal: processedTendenciaMensal,
                 comparativoAnual: relatorioData.comparativoAnual.map(item => ({
                     ...item,
                     total: parseFloat(item.total) || 0,
@@ -157,11 +180,15 @@ function Relatorios() {
                 <div style={{ height: '300px' }}>
                     <Line
                         data={{
-                            labels: dados.tendenciaMensal.map(item => item.mes),
+                            labels: dados.tendenciaMensal.map(item => {
+                                const [year, month] = item.mes.split('-');
+                                const date = new Date(year, month - 1);
+                                return date.toLocaleString('pt-BR', { month: 'short' });
+                            }),
                             datasets: [{
                                 label: 'Gastos Mensais',
                                 data: dados.tendenciaMensal.map(item => item.total),
-                                borderColor: '#36A2EB',
+                                borderColor: 'rgba(54, 162, 235, 0.7)',
                                 tension: 0.1
                             }]
                         }}
@@ -198,7 +225,10 @@ function Relatorios() {
                             datasets: [{
                                 label: 'Gastos Anuais',
                                 data: dados.comparativoAnual.map(item => item.total),
-                                backgroundColor: '#4BC0C0'
+                                backgroundColor: dados.comparativoAnual.map(item => {
+                                    const currentYear = new Date().getFullYear();
+                                    return item.ano <= currentYear ? '#4BC0C0' : 'rgba(75, 192, 192, 0.5)';
+                                }),
                             }]
                         }}
                         options={{

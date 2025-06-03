@@ -9,10 +9,11 @@ const gerarRelatorio = (req, res) => {
 
   // Get all report data in parallel
   Promise.all([
-    new Promise((resolve, reject) => {
-      Relatorio.gerarTotalPorUsuario(id_usuario, (err, results) => {
+    // Fetch total for current month (for dashboard) and other reports
+     new Promise((resolve, reject) => {
+      Relatorio.gerarTotalMesAtual(id_usuario, (err, results) => {
         if (err) reject(err);
-        else resolve(results[0]?.total || 0);
+        else resolve(results);
       });
     }),
     new Promise((resolve, reject) => {
@@ -34,9 +35,11 @@ const gerarRelatorio = (req, res) => {
       });
     })
   ])
-  .then(([total, porTipo, tendenciaMensal, comparativoAnual]) => {
+  .then(([totalMesAtualResult, porTipo, tendenciaMensal, comparativoAnual]) => {
+    const total = totalMesAtualResult[0]?.total || 0; // Use the total from gerarTotalMesAtual
+
     res.json({
-      total,
+      total: total, // This is the current calendar month total for the dashboard
       porTipo,
       tendenciaMensal,
       comparativoAnual
