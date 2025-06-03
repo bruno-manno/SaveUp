@@ -263,6 +263,10 @@
 .btn-sm {
     padding: var(--spacing-extra-small); /* Further reduced padding */
     font-size: var(--font-size-small); /* Keep font size small for icons */
+    background: none; /* Remove background color */
+    border: none; /* Remove border */
+    border-radius: var(--border-radius-sm); /* Add rounded corners */
+    transition: background-color 0.2s; /* Smooth transition for hover effect */
 }
 
 .btn-sm svg {
@@ -271,6 +275,10 @@
 
 .btn-sm.btn-danger svg {
     color: var(--error-color); /* Make trash icon red for danger button */
+}
+
+.btn-sm.btn-danger:hover {
+    background-color: rgba(220, 53, 69, 0.1); /* Light red background on hover */
 }
 
 /* Responsive table container */
