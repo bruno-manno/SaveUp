@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { 
     getRelatorioCompleto, 
     getSugestoesIA 
@@ -84,6 +84,13 @@ function Relatorios() {
         carregarDados();
     }, []);
 
+    // Calculate current month's total from tendenciaMensal
+    const currentMonthTotal = useMemo(() => {
+        const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
+        const monthData = dados.tendenciaMensal.find(item => item.mes === currentMonth);
+        return monthData?.total || 0;
+    }, [dados.tendenciaMensal]);
+
     if (isLoading) {
         return (
             <div className="container">
@@ -100,8 +107,8 @@ function Relatorios() {
             {erro && <div className="error-message">{erro}</div>}
 
             <div className="card">
-                <h2 className="card-header">Total de Gastos</h2>
-                <h3 className="card-subheader">R$ {parseFloat(dados.total || 0).toFixed(2)}</h3>
+                <h2 className="card-header">Total de Gastos (Mês Atual)</h2>
+                <h3 className="card-subheader">R$ {parseFloat(currentMonthTotal).toFixed(2)}</h3>
             </div>
 
             <div className="card">

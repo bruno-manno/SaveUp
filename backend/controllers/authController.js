@@ -196,29 +196,31 @@ exports.googleAuth = async (req, res) => {
                     userId = insertResult.insertId;
 
                     // After creating, fetch the complete user object including senha_hash
-                    Usuario.buscarPorId(userId, (err, userResults) => {
-                        if (err) {
-                            console.error('Erro ao buscar usuário recém-criado:', err);
-                            return res.status(500).json({ message: 'Erro ao buscar dados do usuário.' });
-                        }
-                        
-                        usuario = userResults[0];
+                    setTimeout(() => {
+                        Usuario.buscarPorId(userId, (err, userResults) => {
+                            if (err) {
+                                console.error('Erro ao buscar usuário recém-criado:', err);
+                                return res.status(500).json({ message: 'Erro ao buscar dados do usuário.' });
+                            }
+                            
+                            usuario = userResults[0];
 
-                        if (!usuario) {
-                             console.error('Erro: Usuário recém-criado não encontrado.');
-                             return res.status(500).json({ message: 'Erro ao obter dados do usuário.' });
-                        }
+                            if (!usuario) {
+                                 console.error('Erro: Usuário recém-criado não encontrado.');
+                                 return res.status(500).json({ message: 'Erro ao obter dados do usuário.' });
+                            }
 
-                        const { senha_hash, ...usuarioSemSenha } = usuario;
+                            const { senha_hash, ...usuarioSemSenha } = usuario;
 
-                        const { accessToken, refreshToken } = generateTokens(usuario.id_usuario);
+                            const { accessToken, refreshToken } = generateTokens(usuario.id_usuario);
 
-                        res.json({
-                            accessToken,
-                            refreshToken,
-                            usuario: usuarioSemSenha
+                            res.json({
+                                accessToken,
+                                refreshToken,
+                                usuario: usuarioSemSenha
+                            });
                         });
-                    });
+                    }, 100);
                 });
             } else {
                 usuario = results[0];
