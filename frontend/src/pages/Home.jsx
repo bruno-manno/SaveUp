@@ -15,6 +15,9 @@ export default function Home() {
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
+    // Ref to the AssinaturaList component
+    const assinaturaListRef = React.useRef(null);
+
     // Carrega o total de gastos ao montar o componente
     const carregarTotal = async () => {
         try {
@@ -30,6 +33,10 @@ export default function Home() {
         setShowNewForm(false);
         setShowSuccessMessage(true);
         carregarTotal(); // Recarrega o total após salvar
+        // Refresh the subscription list
+        if (assinaturaListRef.current) {
+            assinaturaListRef.current.refreshList();
+        }
         setTimeout(() => setShowSuccessMessage(false), 3000); // Esconde a mensagem após 3 segundos
     };
 
@@ -60,12 +67,12 @@ export default function Home() {
                 <h1>Dashboard</h1>
                 <div className="total-gasto">
                     <span>Total Gasto: </span>
-                    <strong>R$ {totalGasto.toFixed(2)}</strong>
+                    <strong>R$ {parseFloat(totalGasto || 0).toFixed(2)}</strong>
                 </div>
             </div>
 
             <div className="assinaturas-container">
-                <AssinaturaList onUpdate={carregarTotal} />
+                <AssinaturaList ref={assinaturaListRef} onUpdate={carregarTotal} />
             </div>
 
             {/* Botão de Ação Flutuante */}

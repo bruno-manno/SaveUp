@@ -75,6 +75,11 @@ body {
     cursor: pointer;
     font-weight: 500;
     transition: all 0.2s;
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+    opacity: 1;
 }
 
 .btn-primary {
@@ -82,9 +87,37 @@ body {
     color: white;
 }
 
+.btn-primary:hover {
+    background-color: #444;
+    transform: translateY(-1px);
+}
+
+.btn-primary.success {
+    background-color: var(--success-color);
+}
+
+.btn-primary.success:hover {
+    background-color: var(--success-color-dark);
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    transform: none;
+    opacity: 0.7;
+    background-color: var(--border-color);
+}
+
+.btn:disabled:hover {
+    opacity: 0.7; /* Explicitly keep opacity on hover when disabled */
+}
+
 .btn-secondary {
     background-color: var(--border-color);
     color: var(--primary-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--background-color-hover);
 }
 
 .btn-danger {
@@ -95,6 +128,52 @@ body {
 
 .btn-danger:hover {
     background-color: var(--error-color-dark);
+}
+
+/* Tooltip styles */
+.btn[data-tooltip]:not([data-tooltip=""]) {
+    position: relative;
+}
+
+.btn[data-tooltip]:not([data-tooltip=""])::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--text-color);
+    color: white;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.btn[data-tooltip]:not([data-tooltip=""])::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--text-color) transparent transparent transparent;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.btn[data-tooltip]:not([data-tooltip=""]):hover::after,
+.btn[data-tooltip]:not([data-tooltip=""]):hover::before {
+    opacity: 1;
+    visibility: visible;
 }
 
 /* Global form styles */
@@ -153,6 +232,12 @@ body {
     font-size: var(--font-size-small);
 }
 
+.error-message-inline {
+    color: var(--error-color);
+    font-size: var(--font-size-small);
+    margin-top: var(--spacing-xs);
+}
+
 /* Global table styles */
 .table-container {
     overflow-x: auto;
@@ -189,4 +274,128 @@ body {
     .container {
         padding: var(--spacing-xs);
     }
+}
+
+/* Login and Registro page specific styles */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: var(--spacing-md);
+    background-color: var(--background-color);
+    width: 100%;
+}
+
+.login-card {
+    width: 400px;
+    background: white;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: var(--spacing-lg);
+    margin: 0;
+    border: none;
+    flex-shrink: 0;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+}
+
+.login-logo {
+    width: 80px;
+    height: auto;
+    margin-bottom: var(--spacing-sm);
+}
+
+.login-title {
+    font-size: var(--font-size-xxlarge);
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-xs);
+}
+
+.login-subtitle {
+    color: var(--text-color-light);
+    font-size: var(--font-size-normal);
+}
+
+.login-form {
+    margin-bottom: var(--spacing-md);
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: var(--spacing-md);
+    color: var(--text-color-light);
+}
+
+.login-footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Password requirements styling */
+.password-requirements {
+    margin-top: var(--spacing-xs);
+    font-size: var(--font-size-small);
+    color: var(--text-color-light);
+}
+
+.requirements-title {
+    margin-bottom: var(--spacing-xs);
+}
+
+.requirements-list {
+    list-style: none;
+    padding-left: var(--spacing-xs);
+}
+
+.requirements-list li {
+    margin-bottom: var(--spacing-xs);
+    position: relative;
+    padding-left: var(--spacing-md);
+}
+
+.requirements-list li::before {
+    content: '×';
+    position: absolute;
+    left: 0;
+    color: var(--error-color);
+}
+
+.requirements-list li.met::before {
+    content: '✓';
+    color: var(--success-color);
+}
+
+/* Google Sign-In styles */
+.google-login-container {
+    display: flex;
+    justify-content: center;
+    margin: var(--spacing-md) 0;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: var(--spacing-md) 0;
+    color: var(--text-color-light);
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.divider span {
+    padding: 0 var(--spacing-sm);
 } 

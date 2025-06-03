@@ -32,6 +32,10 @@ const Usuario = {
         db.query('SELECT * FROM usuario WHERE email = ?', [email], callback);
     },
 
+    buscarPorId: (id, callback) => {
+        db.query('SELECT * FROM usuario WHERE id_usuario = ?', [id], callback);
+    },
+
     atualizar: (id, usuario, callback) => {
         const { nome, email, senha } = usuario;
         

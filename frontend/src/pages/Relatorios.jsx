@@ -53,7 +53,25 @@ function Relatorios() {
                 getRelatorioCompleto(),
                 getSugestoesIA()
             ]);
-            setDados(relatorioData);
+            
+            // Convert string numbers to actual numbers for charting
+            const processedRelatorioData = {
+                total: parseFloat(relatorioData.total) || 0,
+                porTipo: relatorioData.porTipo.map(item => ({
+                    ...item,
+                    total: parseFloat(item.total) || 0,
+                })),
+                tendenciaMensal: relatorioData.tendenciaMensal.map(item => ({
+                    ...item,
+                    total: parseFloat(item.total) || 0,
+                })),
+                comparativoAnual: relatorioData.comparativoAnual.map(item => ({
+                    ...item,
+                    total: parseFloat(item.total) || 0,
+                })),
+            };
+
+            setDados(processedRelatorioData);
             setSugestoes(sugestoesData);
         } catch (error) {
             setErro('Erro ao carregar dados. Tente novamente.');
@@ -83,7 +101,7 @@ function Relatorios() {
 
             <div className="card">
                 <h2 className="card-header">Total de Gastos</h2>
-                <h3 className="card-subheader">R$ {dados.total.toFixed(2)}</h3>
+                <h3 className="card-subheader">R$ {parseFloat(dados.total || 0).toFixed(2)}</h3>
             </div>
 
             <div className="card">
@@ -91,9 +109,9 @@ function Relatorios() {
                 <div style={{ height: '300px' }}>
                     <Pie
                         data={{
-                            labels: dados.porTipo.map(item => item.categoria),
+                            labels: dados.porTipo.map(item => item.tipo),
                             datasets: [{
-                                data: dados.porTipo.map(item => item.valor),
+                                data: dados.porTipo.map(item => item.total),
                                 backgroundColor: [
                                     '#FF6384',
                                     '#36A2EB',
@@ -105,7 +123,23 @@ function Relatorios() {
                         }}
                         options={{
                             responsive: true,
-                            maintainAspectRatio: false
+                            maintainAspectRatio: false,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.label || '';
+                                            if (label) {
+                                                label += ': ';
+                                            }
+                                            if (context.raw !== null) {
+                                                label += 'R$ ' + parseFloat(context.raw).toFixed(2);
+                                            }
+                                            return label;
+                                        }
+                                    }
+                                }
+                            }
                         }}
                     />
                 </div>
@@ -119,14 +153,30 @@ function Relatorios() {
                             labels: dados.tendenciaMensal.map(item => item.mes),
                             datasets: [{
                                 label: 'Gastos Mensais',
-                                data: dados.tendenciaMensal.map(item => item.valor),
+                                data: dados.tendenciaMensal.map(item => item.total),
                                 borderColor: '#36A2EB',
                                 tension: 0.1
                             }]
                         }}
                         options={{
                             responsive: true,
-                            maintainAspectRatio: false
+                            maintainAspectRatio: false,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.dataset.label || '';
+                                            if (label) {
+                                                label += ': ';
+                                            }
+                                            if (context.raw !== null) {
+                                                label += 'R$ ' + parseFloat(context.raw).toFixed(2);
+                                            }
+                                            return label;
+                                        }
+                                    }
+                                }
+                            }
                         }}
                     />
                 </div>
@@ -140,13 +190,29 @@ function Relatorios() {
                             labels: dados.comparativoAnual.map(item => item.ano),
                             datasets: [{
                                 label: 'Gastos Anuais',
-                                data: dados.comparativoAnual.map(item => item.valor),
+                                data: dados.comparativoAnual.map(item => item.total),
                                 backgroundColor: '#4BC0C0'
                             }]
                         }}
                         options={{
                             responsive: true,
-                            maintainAspectRatio: false
+                            maintainAspectRatio: false,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.dataset.label || '';
+                                            if (label) {
+                                                label += ': ';
+                                            }
+                                            if (context.raw !== null) {
+                                                label += 'R$ ' + parseFloat(context.raw).toFixed(2);
+                                            }
+                                            return label;
+                                        }
+                                    }
+                                }
+                            }
                         }}
                     />
                 </div>
