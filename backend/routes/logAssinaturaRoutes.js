@@ -7,7 +7,7 @@ const auth = require('../middleware/authMiddleware');
 router.use(auth);
 
 // Coloque a rota mais específica primeiro
-router.get('/log-assinatura', logAssinaturaController.getAllAssinaturaLogs);
+router.get('/', logAssinaturaController.getAllAssinaturaLogs);
 router.get('/:id_assinatura', logAssinaturaController.listarLogs);
 
 module.exports = router;

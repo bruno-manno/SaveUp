@@ -83,13 +83,13 @@ exports.create = (req, res) => {
 
     res.status(201).json({ 
       message: 'Assinatura criada com sucesso.',
-      id: id_assinatura
+      id_assinatura: id_assinatura
     });
   });
 };
 
 exports.update = (req, res) => {
-  const id = req.params.id;
+  const id_assinatura = req.params.id;
 
   if (!req.body || Object.keys(req.body).length === 0) {
     return res.status(400).json({ 
@@ -113,7 +113,7 @@ exports.update = (req, res) => {
   }
 
   // Primeiro, busca a assinatura atual para comparar mudanças
-  assinaturaModel.getById(id, (err, results) => {
+  assinaturaModel.getById(id_assinatura, (err, results) => {
     if (err) {
       console.error('Erro ao buscar assinatura:', err);
       return res.status(500).json({ 
@@ -138,7 +138,7 @@ exports.update = (req, res) => {
     });
 
     // Atualiza a assinatura
-    assinaturaModel.update(id, req.body, (err) => {
+    assinaturaModel.update(id_assinatura, req.body, (err) => {
       if (err) {
         console.error('Erro ao atualizar assinatura:', err);
         return res.status(500).json({ 
@@ -150,7 +150,7 @@ exports.update = (req, res) => {
       const detalhes = mudancas.length > 0 
         ? `Alterações: ${mudancas.join(', ')}`
         : 'Atualização realizada';
-      LogAssinatura.registrar(id, 'ATUALIZAR', detalhes, (logErr) => {
+      LogAssinatura.registrar(id_assinatura, 'ATUALIZAR', detalhes, (logErr) => {
         if (logErr) {
           console.error('Erro ao registrar log de atualização:', logErr);
           // Não falha a operação se o log falhar
@@ -165,10 +165,10 @@ exports.update = (req, res) => {
 };
 
 exports.remove = (req, res) => {
-  const id = req.params.id;
+  const id_assinatura = req.params.id;
 
   // Primeiro, busca a assinatura para registrar detalhes no log
-  assinaturaModel.getById(id, (err, results) => {
+  assinaturaModel.getById(id_assinatura, (err, results) => {
     if (err) {
       console.error('Erro ao buscar assinatura:', err);
       return res.status(500).json({ 
@@ -185,7 +185,7 @@ exports.remove = (req, res) => {
     const assinatura = results[0];
 
     // Remove a assinatura
-    assinaturaModel.remove(id, (err) => {
+    assinaturaModel.remove(id_assinatura, (err) => {
       if (err) {
         console.error('Erro ao excluir assinatura:', err);
         return res.status(500).json({ 
@@ -195,7 +195,7 @@ exports.remove = (req, res) => {
 
       // Registra o log de remoção
       const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
-      LogAssinatura.registrar(id, 'REMOVER', detalhes, (logErr) => {
+      LogAssinatura.registrar(id_assinatura, 'REMOVER', detalhes, (logErr) => {
         if (logErr) {
           console.error('Erro ao registrar log de remoção:', logErr);
           // Não falha a operação se o log falhar

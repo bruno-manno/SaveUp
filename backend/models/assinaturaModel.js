@@ -4,8 +4,8 @@ exports.getByUser = (id_usuario, callback) => {
   db.query('SELECT * FROM assinatura WHERE id_usuario = ?', [id_usuario], callback);
 };
 
-exports.getById = (id, callback) => {
-  db.query('SELECT * FROM assinatura WHERE id_assinatura = ?', [id], callback);
+exports.getById = (id_assinatura, callback) => {
+  db.query('SELECT * FROM assinatura WHERE id_assinatura = ?', [id_assinatura], callback);
 };
 
 exports.create = (assinatura, callback) => {
@@ -19,32 +19,36 @@ exports.create = (assinatura, callback) => {
     tipo, 
     dependentes,
     data_inicial,
-    data_final
+    data_final,
+    descricao,
+    categoria
   } = assinatura;
   
   db.query(
     `INSERT INTO assinatura 
      (id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, 
-      frequencia, tipo, dependentes, data_inicial, data_final) 
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      frequencia, tipo, dependentes, data_inicial, data_final,
+      descricao, categoria) 
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, 
-     frequencia, tipo, dependentes, data_inicial, data_final],
+     frequencia, tipo, dependentes, data_inicial, data_final,
+     descricao, categoria],
     callback
   );
 };
 
-exports.update = (id, assinatura, callback) => {
-  db.query('UPDATE assinatura SET ? WHERE id_assinatura = ?', [assinatura, id], callback);
+exports.update = (id_assinatura, assinatura, callback) => {
+  db.query('UPDATE assinatura SET ? WHERE id_assinatura = ?', [assinatura, id_assinatura], callback);
 };
 
-exports.remove = (id, callback) => {
-  db.query('DELETE FROM assinatura WHERE id_assinatura = ?', [id], callback);
+exports.remove = (id_assinatura, callback) => {
+  db.query('DELETE FROM assinatura WHERE id_assinatura = ?', [id_assinatura], callback);
 };
 
-exports.atualizarVencimento = (id, novaData, callback) => {
+exports.atualizarVencimento = (id_assinatura, novaData, callback) => {
   db.query(
     'UPDATE assinatura SET vencimento = ? WHERE id_assinatura = ?',
-    [novaData, id],
+    [novaData, id_assinatura],
     callback
   );
 };
