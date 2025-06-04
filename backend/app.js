@@ -27,8 +27,13 @@ app.use('/assinaturas', assinaturaRoutes);
 app.use('/notificacoes', notificacaoRoutes);
 app.use('/relatorios', relatorioRoutes);
 app.use('/configuracoes', configuracaoRoutes);
-app.use('/logs-assinatura', logAssinaturaRoutes);
+app.use('/', logAssinaturaRoutes);
 app.use('/sugestoes-ia', sugestaoIaRoutes);
+
+app.use((req, res, next) => {
+  console.log('Request received:', req.method, req.originalUrl);
+  next();
+});
 
 // Inicia o servidor
 const PORT = 3001;

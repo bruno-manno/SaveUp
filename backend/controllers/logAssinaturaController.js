@@ -1,3 +1,4 @@
+const db = require('../db');
 const LogAssinatura = require('../models/logAssinaturaModel');
 const Assinatura = require('../models/assinaturaModel');
 
@@ -13,5 +14,14 @@ exports.listarLogs = (req, res) => {
             if (err) res.status(500).json(err);
             else res.json(results);
         });
+    });
+};
+
+exports.getAllAssinaturaLogs = (req, res) => {
+    // Replace with your actual DB/model logic
+    // Example: LogModel.getAllAssinaturaLogs((err, logs) => { ... });
+    db.query('SELECT * FROM log_assinatura', (err, results) => {
+        if (err) return res.status(500).json({ message: 'Erro ao buscar logs de assinaturas.' });
+        res.json(results);
     });
 };

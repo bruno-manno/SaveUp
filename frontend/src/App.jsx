@@ -6,7 +6,7 @@ import Login from './pages/Login';
 import Registro from './pages/Registro';
 import Relatorios from "./pages/Relatorios";
 import Notificacoes from "./pages/Notificacoes";
-import LogsAssinatura from "./pages/LogsAssinatura";
+import LogAssinatura from "./pages/Logs";
 import Configuracoes from "./pages/Configuracoes";
 import ProtectedRoute from './components/ProtectedRoute';
 import './styles/global.css';
@@ -21,33 +21,12 @@ function App() {
                 <Routes>
                     <Route path="/" element={<Login />} />
                     <Route path="/registro" element={<Registro />} />
-
-                    {/* Protected Routes */}
-                    <Route path="/home" element={
-                        <ProtectedRoute>
-                            <Home />
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/relatorios" element={
-                        <ProtectedRoute>
-                            <Relatorios />
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/notificacoes" element={
-                        <ProtectedRoute>
-                            <Notificacoes />
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/logs" element={
-                        <ProtectedRoute>
-                            <LogsAssinatura />
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/configuracoes" element={
-                        <ProtectedRoute>
-                            <Configuracoes />
-                        </ProtectedRoute>
-                    } />
+                    <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+                    <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
+                    <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />
+                    <Route path="/logs" element={<ProtectedRoute><LogAssinatura /></ProtectedRoute>} />
+                    <Route path="/configuracoes" element={<ProtectedRoute><Configuracoes /></ProtectedRoute>} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </Router>
         </GoogleOAuthProvider>

@@ -339,8 +339,8 @@ export const getSugestoesIA = async () => {
  * Obtém o histórico completo de assinaturas
  * @returns {Promise<Array>} Lista de logs de todas as assinaturas
  */
-export const getLogsAssinaturas = async () => {
-    const res = await fetchWithRetry(`${API_URL}/logs-assinaturas`);
+export const getLogAssinatura = async () => {
+    const res = await fetchWithRetry(`${API_URL}/log-assinatura`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar histórico de assinaturas');
@@ -355,7 +355,7 @@ export const getLogsAssinaturas = async () => {
  * @returns {Promise<Array>} Lista de logs
  */
 export const getLogsAssinatura = async (idAssinatura) => {
-    const res = await fetchWithRetry(`${API_URL}/logs-assinaturas/${idAssinatura}`);
+    const res = await fetchWithRetry(`${API_URL}/log-assinatura/${idAssinatura}`);
     
     if (!res.ok) {
         throw new Error('Erro ao carregar logs da assinatura');
