@@ -58,6 +58,10 @@ const refreshToken = async () => {
  */
 const fetchWithRetry = async (url, options = {}) => {
     const token = getToken();
+    if (!token) {
+        throw new Error('No access token available');
+    }
+
     const headers = {
         ...options.headers,
         Authorization: `Bearer ${token}`,
@@ -68,15 +72,33 @@ const fetchWithRetry = async (url, options = {}) => {
         
         if (response.status === 401) {
             // Token expirado, tenta refresh
-            const tokens = await refreshToken();
-            headers.Authorization = `Bearer ${tokens.accessToken}`;
-            
-            // Retenta a requisição original com o novo token
-            return fetch(url, { ...options, headers });
+            try {
+                const tokens = await refreshToken();
+                if (!tokens || !tokens.accessToken) {
+                    throw new Error('Failed to refresh token');
+                }
+                
+                // Atualiza o token no localStorage
+                updateTokens(tokens);
+                
+                // Atualiza o header com o novo token
+                headers.Authorization = `Bearer ${tokens.accessToken}`;
+                
+                // Retenta a requisição original com o novo token
+                const retryResponse = await fetch(url, { ...options, headers });
+                if (!retryResponse.ok) {
+                    throw new Error(`Request failed after token refresh: ${retryResponse.status}`);
+                }
+                return retryResponse;
+            } catch (refreshError) {
+                console.error('Error refreshing token:', refreshError);
+                throw new Error('Failed to refresh token');
+            }
         }
         
         return response;
     } catch (error) {
+        console.error('Request error:', error);
         throw error;
     }
 };
@@ -332,6 +354,33 @@ export const getSugestoesIA = async () => {
     }
     
     return res.json();
+};
+
+/**
+ * Gera sugestões dinâmicas usando LLM baseadas nos dados do usuário
+ * @param {Object} userData - Dados do usuário para análise (assinaturas, gastos, etc)
+ * @returns {Promise<Array>} Lista de sugestões geradas
+ */
+export const generateDynamicSuggestions = async (userData) => {
+    try {
+        const response = await fetch(`${API_URL}/sugestoes-ia/generate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${getToken()}`
+            },
+            body: JSON.stringify(userData)
+        });
+
+        if (!response.ok) {
+            throw new Error('Erro ao gerar sugestões');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Erro ao gerar sugestões:', error);
+        throw error;
+    }
 };
 
 // === LOGS DE ASSINATURAS ===

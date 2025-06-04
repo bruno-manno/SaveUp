@@ -27,7 +27,7 @@ app.use('/assinaturas', assinaturaRoutes);
 app.use('/notificacoes', notificacaoRoutes);
 app.use('/relatorios', relatorioRoutes);
 app.use('/configuracoes', configuracaoRoutes);
-app.use('/', logAssinaturaRoutes);
+app.use('/log-assinatura', logAssinaturaRoutes);
 app.use('/sugestoes-ia', sugestaoIaRoutes);
 
 app.use((req, res, next) => {
