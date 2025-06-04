@@ -15,7 +15,8 @@ exports.criarSugestao = (req, res) => {
         id_usuario: req.user.id // Usa o ID do usuário do token
     };
     
-    SugestaoIa.criar(sugestao, (err) => {
+    // Assuming the frontend sends only the description for simple creation
+    SugestaoIa.criar(sugestao.id_usuario, sugestao.descricao, (err) => {
         if (err) res.status(500).json(err);
         else res.status(201).send('Sugestão registrada');
     });
@@ -29,7 +30,7 @@ exports.listarSugestoes = (req, res) => {
     });
 };
 
-// Função auxiliar para salvar sugestões no banco de dados
+// Função auxiliar para salvar sugestões no banco de dados (only saves description now)
 const salvarSugestoes = async (sugestoes, id_usuario) => {
     const resultados = [];
     const erros = [];
@@ -37,20 +38,19 @@ const salvarSugestoes = async (sugestoes, id_usuario) => {
     for (const sugestao of sugestoes) {
         try {
             await new Promise((resolve, reject) => {
-                SugestaoIa.criar({
-                    id_usuario,
-                    titulo: sugestao.titulo,
-                    descricao: sugestao.descricao,
-                    economia_potencial: sugestao.economia_potencial,
-                    acao_recomendada: sugestao.acao_recomendada,
-                    fonte: 'ai', // Marca a sugestão como gerada por IA
-                    data_geracao: new Date()
-                }, (err) => {
+                // Extract only the necessary data for the database
+                const dataToSave = {
+                    id_usuario: id_usuario,
+                    descricao: sugestao.descricao // Assuming the DB only stores the description string
+                };
+
+                SugestaoIa.criar(dataToSave.id_usuario, dataToSave.descricao, (err) => {
                     if (err) {
                         console.error('Erro ao salvar sugestão:', err);
                         erros.push({ sugestao, erro: err.message });
                         reject(err);
                     } else {
+                        // If saving is successful, add the original suggestion (with all details) to results
                         resultados.push(sugestao);
                         resolve();
                     }
@@ -67,7 +67,7 @@ const salvarSugestoes = async (sugestoes, id_usuario) => {
 
 exports.gerarSugestoesDinamicas = async (req, res) => {
     try {
-        // Se o recurso estiver desabilitado, retorna sugestões estáticas
+        // Se o recurso estiver desabilitado, retorna sugestões estáticas sem salvar no DB
         if (!ENABLE_AI_SUGGESTIONS) {
             const sugestoesEstaticas = [
                 {
@@ -89,15 +89,8 @@ exports.gerarSugestoesDinamicas = async (req, res) => {
                     acao_recomendada: "Antes de assinar um novo serviço, verifique se há período de teste disponível."
                 }
             ];
-
-            // Salva as sugestões estáticas também
-            const { resultados, erros } = await salvarSugestoes(sugestoesEstaticas, req.user.id);
-            
-            if (erros.length > 0) {
-                console.warn('Algumas sugestões estáticas não foram salvas:', erros);
-            }
-
-            return res.json(resultados);
+            // Directly return static suggestions without saving
+            return res.json(sugestoesEstaticas);
         }
 
         const userData = req.body;

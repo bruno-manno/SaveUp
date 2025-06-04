@@ -1,7 +1,8 @@
 import { useEffect, useState, useMemo } from "react";
 import { 
-    getRelatorioCompleto, 
-    getSugestoesIA 
+    getRelatorioCompleto
+    // Removed getSugestoesIA import as it's no longer used
+    // getSugestoesIA 
 } from "../api";
 import {
     Chart as ChartJS,
@@ -41,7 +42,8 @@ function Relatorios() {
         tendenciaMensal: [],
         comparativoAnual: []
     });
-    const [sugestoes, setSugestoes] = useState([]);
+    // Removed the suggestions state as they are no longer displayed here
+    // const [sugestoes, setSugestoes] = useState([]);
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
@@ -96,14 +98,15 @@ function Relatorios() {
             console.log('Dados processados:', processedRelatorioData);
             setDados(processedRelatorioData);
 
-            // Try to load suggestions separately
-            try {
-                const sugestoesData = await getSugestoesIA();
-                setSugestoes(sugestoesData);
-            } catch (sugestoesError) {
-                console.error('Erro ao carregar sugestões:', sugestoesError);
-                setSugestoes([]); // Set empty array if suggestions fail to load
-            }
+            // Removed the suggestion loading logic from here
+            // try {
+            //     const sugestoesData = await getSugestoesIA();
+            //     setSugestoes(sugestoesData);
+            // } catch (sugestoesError) {
+            //     console.error('Erro ao carregar sugestões:', sugestoesError);
+            //     setSugestoes([]); // Set empty array if suggestions fail to load
+            // }
+        
         } catch (error) {
             console.error('Erro detalhado ao carregar dados:', error);
             setErro('Erro ao carregar dados. Tente novamente.');
@@ -167,7 +170,7 @@ function Relatorios() {
                                 tooltip: {
                                     callbacks: {
                                         label: function(context) {
-                                            let label = context.label || '';
+                                            let label = context.dataset.label || '';
                                             if (label) {
                                                 label += ': ';
                                             }
@@ -263,19 +266,6 @@ function Relatorios() {
                     />
                 </div>
             </div>
-
-            {sugestoes.length > 0 && (
-                <div className="card">
-                    <h2 className="card-header">Sugestões de Economia</h2>
-                    <ul className="sugestoes-list">
-                        {sugestoes.map((sugestao, index) => (
-                            <li key={index} className="sugestao-item">
-                                {sugestao}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
         </div>
     );
 }
