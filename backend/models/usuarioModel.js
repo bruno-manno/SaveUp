@@ -37,20 +37,20 @@ const Usuario = {
     },
 
     atualizar: (id, usuario, callback) => {
-        const { nome, email, senha } = usuario;
+        const { nome, email, senha, receber_notificacoes, dias_antecedencia_notificacao } = usuario;
         
         // Se houver nova senha, cria o hash
         if (senha) {
             const hash = bcrypt.hashSync(senha, 10);
             db.query(
-                'UPDATE usuario SET nome = ?, email = ?, senha_hash = ? WHERE id_usuario = ?',
-                [nome, email, hash, id],
+                'UPDATE usuario SET nome = ?, email = ?, senha_hash = ?, receber_notificacoes = ?, dias_antecedencia_notificacao = ? WHERE id_usuario = ?',
+                [nome, email, hash, receber_notificacoes, dias_antecedencia_notificacao, id],
                 callback
             );
         } else {
             db.query(
-                'UPDATE usuario SET nome = ?, email = ? WHERE id_usuario = ?',
-                [nome, email, id],
+                'UPDATE usuario SET nome = ?, email = ?, receber_notificacoes = ?, dias_antecedencia_notificacao = ? WHERE id_usuario = ?',
+                [nome, email, receber_notificacoes, dias_antecedencia_notificacao, id],
                 callback
             );
         }

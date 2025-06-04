@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { getConfiguracoes, updateConfiguracao } from '../api';
+import { getNotificationSettings, updateNotificationSettings } from '../api';
 
 /**
  * Componente de Configurações
- * Permite visualizar e editar as configurações globais do sistema
+ * Permite visualizar e editar as configurações do usuário
  */
 function Configuracoes() {
     const [configuracoes, setConfiguracoes] = useState({
-        notificacoes: true,
+        receber_notificacoes: true,
+        dias_antecedencia_notificacao: 7,
         tema: 'claro',
-        idioma: 'pt-BR',
-        email: '',
-        telefone: ''
+        idioma: 'pt-BR'
     });
     const [erro, setErro] = useState('');
     const [sucesso, setSucesso] = useState('');
@@ -21,8 +20,11 @@ function Configuracoes() {
         setErro('');
         setIsLoading(true);
         try {
-            const data = await getConfiguracoes();
-            setConfiguracoes(data);
+            const data = await getNotificationSettings();
+            setConfiguracoes(prevConfig => ({
+                ...prevConfig,
+                ...data
+            }));
         } catch (error) {
             setErro('Erro ao carregar configurações. Tente novamente.');
         } finally {
@@ -36,10 +38,10 @@ function Configuracoes() {
         setSucesso('');
         setIsLoading(true);
         try {
-            // Update each configuration individually
-            for (const [chave, valor] of Object.entries(configuracoes)) {
-                await updateConfiguracao(chave, valor);
-            }
+            await updateNotificationSettings({
+                receber_notificacoes: configuracoes.receber_notificacoes,
+                dias_antecedencia_notificacao: configuracoes.dias_antecedencia_notificacao
+            });
             setSucesso('Configurações atualizadas com sucesso!');
         } catch (error) {
             setErro('Erro ao salvar configurações. Tente novamente.');
@@ -77,13 +79,30 @@ function Configuracoes() {
                             <label className="form-label">
                                 <input
                                     type="checkbox"
-                                    checked={configuracoes.notificacoes}
+                                    checked={configuracoes.receber_notificacoes}
                                     onChange={(e) => setConfiguracoes({
                                         ...configuracoes,
-                                        notificacoes: e.target.checked
+                                        receber_notificacoes: e.target.checked
                                     })}
                                 />
-                                Receber notificações por email
+                                Receber notificações
+                            </label>
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">
+                                Dias de antecedência para notificação
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="30"
+                                    className="form-input"
+                                    value={configuracoes.dias_antecedencia_notificacao}
+                                    onChange={(e) => setConfiguracoes({
+                                        ...configuracoes,
+                                        dias_antecedencia_notificacao: parseInt(e.target.value) || 0
+                                    })}
+                                    disabled={!configuracoes.receber_notificacoes}
+                                />
                             </label>
                         </div>
                     </div>
@@ -103,34 +122,6 @@ function Configuracoes() {
                                 <option value="claro">Claro</option>
                                 <option value="escuro">Escuro</option>
                             </select>
-                        </div>
-                    </div>
-
-                    <div className="form-section">
-                        <h3 className="form-section-title">Contato</h3>
-                        <div className="form-group">
-                            <label className="form-label">Email</label>
-                            <input
-                                type="email"
-                                className="form-input"
-                                value={configuracoes.email}
-                                onChange={(e) => setConfiguracoes({
-                                    ...configuracoes,
-                                    email: e.target.value
-                                })}
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label className="form-label">Telefone</label>
-                            <input
-                                type="tel"
-                                className="form-input"
-                                value={configuracoes.telefone}
-                                onChange={(e) => setConfiguracoes({
-                                    ...configuracoes,
-                                    telefone: e.target.value
-                                })}
-                            />
                         </div>
                     </div>
 

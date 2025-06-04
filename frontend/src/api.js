@@ -288,30 +288,77 @@ export const getRelatorioComparativoAnual = async () => {
 
 // === NOTIFICAÇÕES ===
 /**
- * Lista todas as notificações do usuário
- * @returns {Promise<Array>} Lista de notificações
+ * Obtém as configurações de notificação do usuário
+ * @returns {Promise<Object>} Configurações de notificação
  */
-export const getNotificacoes = async () => {
-    const res = await fetchWithRetry(`${API_URL}/notificacoes`);
+export const getNotificationSettings = async () => {
+    const res = await fetchWithRetry(`${API_URL}/usuarios/settings/notifications`);
     
     if (!res.ok) {
-        throw new Error('Erro ao carregar notificações');
+        throw new Error('Erro ao carregar configurações de notificação');
     }
     
     return res.json();
 };
 
-// === LOGS ===
 /**
- * Obtém o histórico de alterações de uma assinatura
+ * Atualiza as configurações de notificação do usuário
+ * @param {Object} settings - Configurações de notificação (receber_notificacoes, dias_antecedencia_notificacao)
+ * @returns {Promise<Object>} Configurações atualizadas
+ */
+export const updateNotificationSettings = async (settings) => {
+    const res = await fetchWithRetry(`${API_URL}/usuarios/settings/notifications`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+    });
+    
+    if (!res.ok) {
+        throw new Error('Erro ao atualizar configurações de notificação');
+    }
+    
+    return res.json();
+};
+
+/**
+ * Lista todas as sugestões de IA para o usuário
+ * @returns {Promise<Array>} Lista de sugestões
+ */
+export const getSugestoesIA = async () => {
+    const res = await fetchWithRetry(`${API_URL}/sugestoes-ia`);
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar sugestões');
+    }
+    
+    return res.json();
+};
+
+// === LOGS DE ASSINATURAS ===
+/**
+ * Obtém o histórico completo de assinaturas
+ * @returns {Promise<Array>} Lista de logs de todas as assinaturas
+ */
+export const getLogsAssinaturas = async () => {
+    const res = await fetchWithRetry(`${API_URL}/logs-assinaturas`);
+    
+    if (!res.ok) {
+        throw new Error('Erro ao carregar histórico de assinaturas');
+    }
+    
+    return res.json();
+};
+
+/**
+ * Obtém o histórico de alterações de uma assinatura específica
  * @param {number} idAssinatura - ID da assinatura
  * @returns {Promise<Array>} Lista de logs
  */
 export const getLogsAssinatura = async (idAssinatura) => {
-    const res = await fetchWithRetry(`${API_URL}/logs-assinatura/${idAssinatura}`);
+    const res = await fetchWithRetry(`${API_URL}/logs-assinaturas/${idAssinatura}`);
     
     if (!res.ok) {
-        throw new Error('Erro ao carregar logs');
+        throw new Error('Erro ao carregar logs da assinatura');
     }
     
     return res.json();
@@ -347,21 +394,6 @@ export const updateConfiguracao = async (chave, valor) => {
     
     if (!res.ok) {
         throw new Error('Erro ao atualizar configuração');
-    }
-    
-    return res.json();
-};
-
-// === SUGESTÕES ===
-/**
- * Obtém sugestões de economia baseadas em IA
- * @returns {Promise<Array>} Lista de sugestões
- */
-export const getSugestoesIA = async () => {
-    const res = await fetchWithRetry(`${API_URL}/sugestoes-ia`);
-    
-    if (!res.ok) {
-        throw new Error('Erro ao carregar sugestões');
     }
     
     return res.json();
