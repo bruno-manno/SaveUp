@@ -18,9 +18,13 @@ exports.listarLogs = (req, res) => {
 };
 
 exports.getAllAssinaturaLogs = (req, res) => {
-    // Replace with your actual DB/model logic
-    // Example: LogModel.getAllAssinaturaLogs((err, logs) => { ... });
-    db.query('SELECT * FROM log_assinatura', (err, results) => {
+    // Join with assinatura table to get the subscription name
+    db.query(`
+        SELECT l.*, a.nome_assinatura 
+        FROM log_assinatura l
+        LEFT JOIN assinatura a ON l.id_assinatura = a.id_assinatura
+        ORDER BY l.data_log DESC
+    `, (err, results) => {
         if (err) return res.status(500).json({ message: 'Erro ao buscar logs de assinaturas.' });
         res.json(results);
     });
