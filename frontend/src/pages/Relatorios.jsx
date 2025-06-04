@@ -63,10 +63,9 @@ function Relatorios() {
         setErro('');
         setIsLoading(true);
         try {
-            const [relatorioData, sugestoesData] = await Promise.all([
-                getRelatorioCompleto(),
-                getSugestoesIA()
-            ]);
+            // Load report data first
+            const relatorioData = await getRelatorioCompleto();
+            console.log('Relatório data recebida:', relatorioData);
             
             // Get all months of current year with zero values
             const allMonths = getMonthsOfCurrentYear();
@@ -94,9 +93,19 @@ function Relatorios() {
                 })),
             };
 
+            console.log('Dados processados:', processedRelatorioData);
             setDados(processedRelatorioData);
-            setSugestoes(sugestoesData);
+
+            // Try to load suggestions separately
+            try {
+                const sugestoesData = await getSugestoesIA();
+                setSugestoes(sugestoesData);
+            } catch (sugestoesError) {
+                console.error('Erro ao carregar sugestões:', sugestoesError);
+                setSugestoes([]); // Set empty array if suggestions fail to load
+            }
         } catch (error) {
+            console.error('Erro detalhado ao carregar dados:', error);
             setErro('Erro ao carregar dados. Tente novamente.');
         } finally {
             setIsLoading(false);
