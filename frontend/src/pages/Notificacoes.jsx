@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getSugestoesIA } from '../api';
+import { getSugestoesIA, generateDynamicSuggestions, getRelatorioCompleto } from '../api';
 
 /**
  * Componente de Sugestões de IA
@@ -9,17 +9,31 @@ function Notificacoes() {
     const [sugestoes, setSugestoes] = useState([]);
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
 
     const carregarSugestoes = async () => {
         setErro('');
         setIsLoading(true);
         try {
-            const data = await getSugestoesIA();
-            setSugestoes(data);
+            // Primeiro, obtém os dados do relatório para análise
+            const relatorioData = await getRelatorioCompleto();
+            
+            // Gera sugestões dinâmicas baseadas nos dados
+            setIsGenerating(true);
+            const novasSugestoes = await generateDynamicSuggestions({
+                totalGasto: relatorioData.total,
+                assinaturas: relatorioData.porTipo,
+                tendenciaMensal: relatorioData.tendenciaMensal,
+                comparativoAnual: relatorioData.comparativoAnual
+            });
+            
+            setSugestoes(novasSugestoes);
         } catch (error) {
             setErro('Erro ao carregar sugestões. Tente novamente.');
+            console.error('Erro:', error);
         } finally {
             setIsLoading(false);
+            setIsGenerating(false);
         }
     };
 
@@ -31,7 +45,18 @@ function Notificacoes() {
         return (
             <div className="container">
                 <div className="card">
-                    <h2 className="card-header">Carregando sugestões...</h2>
+                    <h2 className="card-header">Carregando dados...</h2>
+                </div>
+            </div>
+        );
+    }
+
+    if (isGenerating) {
+        return (
+            <div className="container">
+                <div className="card">
+                    <h2 className="card-header">Gerando sugestões personalizadas...</h2>
+                    <p className="card-subheader">Analisando seus dados para criar recomendações úteis.</p>
                 </div>
             </div>
         );
@@ -48,13 +73,15 @@ function Notificacoes() {
                     <p className="card-subheader">Nenhuma sugestão disponível no momento.</p>
                 ) : (
                     <ul className="sugestoes-list">
-                        {sugestoes.map((sugestao) => (
-                            <li key={sugestao.id} className="sugestao-item">
+                        {sugestoes.map((sugestao, index) => (
+                            <li key={index} className="sugestao-item">
                                 <div className="sugestao-header">
                                     <h3>{sugestao.titulo}</h3>
-                                    <span className="sugestao-potencial">
-                                        Economia potencial: R$ {parseFloat(sugestao.economia_potencial).toFixed(2)}
-                                    </span>
+                                    {sugestao.economia_potencial && (
+                                        <span className="sugestao-potencial">
+                                            Economia potencial: R$ {parseFloat(sugestao.economia_potencial).toFixed(2)}
+                                        </span>
+                                    )}
                                 </div>
                                 <p>{sugestao.descricao}</p>
                                 {sugestao.acao_recomendada && (
@@ -66,6 +93,13 @@ function Notificacoes() {
                         ))}
                     </ul>
                 )}
+                <button 
+                    className="btn btn-primary" 
+                    onClick={carregarSugestoes}
+                    style={{ marginTop: '1rem' }}
+                >
+                    Atualizar Sugestões
+                </button>
             </div>
         </div>
     );
