@@ -106,7 +106,7 @@ const fetchWithRetry = async (url, options = {}) => {
                 }
                 return retryResponse;
             } catch (refreshError) {
-                console.error('Error refreshing token:', refreshError);
+                // console.error('Error refreshing token:', refreshError);
                 // Limpa os tokens inválidos
                 localStorage.removeItem('accessToken');
                 localStorage.removeItem('refreshToken');
@@ -116,7 +116,7 @@ const fetchWithRetry = async (url, options = {}) => {
         
         return response;
     } catch (error) {
-        console.error('Request error:', error);
+        // console.error('Request error:', error);
         throw error;
     }
 };

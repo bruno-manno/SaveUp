@@ -67,7 +67,6 @@ function Relatorios() {
         try {
             // Load report data first
             const relatorioData = await getRelatorioCompleto();
-            console.log('Relatório data recebida:', relatorioData);
             
             // Get all months of current year with zero values
             const allMonths = getMonthsOfCurrentYear();
@@ -95,7 +94,6 @@ function Relatorios() {
                 })),
             };
 
-            console.log('Dados processados:', processedRelatorioData);
             setDados(processedRelatorioData);
 
             // Removed the suggestion loading logic from here

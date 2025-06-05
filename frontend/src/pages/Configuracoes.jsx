@@ -29,7 +29,7 @@ function Configuracoes() {
                 dias_antecedencia_notificacao: parseInt(data.dias_antecedencia_notificacao) || 0
             }));
         } catch (error) {
-            console.error('Erro ao carregar configurações:', error);
+            // console.error('Erro ao carregar configurações:', error);
             setErro('Erro ao carregar configurações. Tente novamente.');
         } finally {
             setIsLoading(false);
@@ -47,7 +47,7 @@ function Configuracoes() {
             dias_antecedencia_notificacao: parseInt(configuracoes.dias_antecedencia_notificacao) // Ensure integer before sending
         };
 
-        console.log('Sending settings to backend:', settingsToSave);
+        // console.log('Sending settings to backend:', settingsToSave);
 
         try {
             await updateNotificationSettings(settingsToSave);
@@ -55,7 +55,7 @@ function Configuracoes() {
             // Auto-hide success message after 3 seconds
             setTimeout(() => setSucesso(''), 3000);
         } catch (error) {
-            console.error('Erro ao salvar configurações:', error);
+            // console.error('Erro ao salvar configurações:', error);
             // Attempt to parse error message from backend if available
             const errorMessage = error.message || 'Erro desconhecido ao salvar configurações.';
             setErro(`Erro ao salvar configurações: ${errorMessage}`);

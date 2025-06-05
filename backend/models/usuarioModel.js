@@ -56,7 +56,7 @@ const Usuario = {
                 return callback(err);
             }
             if (result.affectedRows === 0) {
-                 console.warn(`Attempted to update user with id ${id} but no rows were affected (data might be the same or user not found).`);
+                 // console.warn(`Attempted to update user with id ${id} but no rows were affected (data might be the same or user not found).`);
             }
             callback(null);
         });

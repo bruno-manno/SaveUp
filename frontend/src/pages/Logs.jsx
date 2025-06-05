@@ -19,7 +19,6 @@ function LogAssinatura() {
         setIsLoading(true);
         try {
             const data = await getLogAssinatura();
-            console.log('API Response:', data);
             setLogs(data);
         } catch (error) {
             setErro('Erro ao carregar histórico de assinaturas. Tente novamente.');
@@ -37,14 +36,10 @@ function LogAssinatura() {
     const formatDate = (dateString) => {
         if (!dateString) return 'Data inválida';
         
-        console.log('Raw date string:', dateString);
-        
         try {
             const date = new Date(dateString);
-            console.log('Parsed date:', date);
             
             if (isNaN(date.getTime())) {
-                console.log('Invalid date detected');
                 return 'Data inválida';
             }
             
@@ -56,7 +51,6 @@ function LogAssinatura() {
                 minute: '2-digit'
             });
             
-            console.log('Formatted date:', formattedDate);
             return formattedDate;
         } catch (error) {
             console.error('Error formatting date:', error);
