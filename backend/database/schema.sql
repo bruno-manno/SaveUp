@@ -1,180 +1,165 @@
--- Criação do banco de dados
-CREATE DATABASE IF NOT EXISTS database_saveup
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+-- 1) Create the database (if it does not already exist) and switch to it
+CREATE DATABASE IF NOT EXISTS `database_saveup` 
+  DEFAULT CHARACTER SET = utf8mb4 
+  DEFAULT COLLATE = utf8mb4_unicode_ci;
+USE `database_saveup`;
 
-USE database_saveup;
+-- 2) Create `usuario` first, since many other tables reference it
+CREATE TABLE `usuario` (
+  `id_usuario` INT AUTO_INCREMENT PRIMARY KEY,
+  `nome` VARCHAR(255),
+  `email` VARCHAR(255),
+  `senha_hash` VARCHAR(255),
+  `config_notificacoes` TINYINT(1),
+  `premium` TINYINT(1),
+  `criado_em` TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
+  `receber_notificacoes` TINYINT(1),
+  `dias_antecedencia_notificacao` INT
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- Tabela de usuários
-CREATE TABLE IF NOT EXISTS usuario (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    nome VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    senha VARCHAR(255) NOT NULL,
-    config_notificacoes BOOLEAN NOT NULL DEFAULT FALSE,
-    premium BOOLEAN NOT NULL DEFAULT FALSE,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    ultimo_login DATETIME,
-    status ENUM('ativo', 'inativo', 'bloqueado') DEFAULT 'ativo',
-    INDEX idx_usuario_email (email),
-    INDEX idx_usuario_status (status)
-) COMMENT 'Tabela de usuários do sistema';
 
--- Tabela de configurações de notificação do usuário
-CREATE TABLE IF NOT EXISTS configuracao_notificacao (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    receber_notificacoes BOOLEAN DEFAULT TRUE,
-    dias_antecedencia_notificacao INT DEFAULT 7,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_config_notificacao_usuario (id_usuario)
-) COMMENT 'Configurações de notificação por usuário';
+-- 3) Create `assinatura`
+CREATE TABLE `assinatura` (
+  `id_assinatura` INT AUTO_INCREMENT PRIMARY KEY,
+  `id_usuario`      INT,
+  `nome_assinatura` VARCHAR(255),
+  `valor`           DECIMAL(10,2),
+  `vencimento`      DATE,
+  `metodo_pagamento` 
+      ENUM('CARTAO','PIX','BOLETO','TRANSFERENCIA'),
+  `frequencia` 
+      ENUM('MENSAL','ANUAL','SEMANAL','PERSONALIZADO'),
+  `tipo` 
+      ENUM('PESSOAL','FAMILIAR','PROFISSIONAL'),
+  `dependentes`     INT,
+  `criado_em`       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `data_inicial`    DATE,
+  `data_final`      DATE,
+  INDEX (`id_usuario`),
+  CONSTRAINT `fk_assinatura_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- Tabela de assinaturas
-CREATE TABLE IF NOT EXISTS assinatura (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    nome VARCHAR(255) NOT NULL,
-    descricao TEXT,
-    valor DECIMAL(10,2) NOT NULL,
-    vencimento DATE NOT NULL,
-    metodo_pagamento ENUM('CARTAO', 'PIX', 'BOLETO', 'TRANSFERENCIA') NOT NULL,
-    frequencia ENUM('MENSAL', 'ANUAL', 'SEMANAL', 'PERSONALIZADO') NOT NULL,
-    tipo ENUM('PESSOAL', 'FAMILIAR') DEFAULT 'PESSOAL',
-    dependentes INT DEFAULT 0,
-    data_inicial DATE NULL,
-    data_final DATE NULL,
-    categoria VARCHAR(50),
-    status ENUM('ativo', 'cancelado', 'suspenso') DEFAULT 'ativo',
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_assinatura_usuario (id_usuario),
-    INDEX idx_assinatura_status (status),
-    INDEX idx_assinatura_vencimento (vencimento)
-) COMMENT 'Tabela de assinaturas dos usuários';
 
--- Tabela de notificações
-CREATE TABLE IF NOT EXISTS notificacao (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    tipo_notificacao ENUM('VENCIMENTO', 'CANCELAMENTO', 'OUTRO') NOT NULL,
-    metodo_envio ENUM('EMAIL', 'PUSH', 'SMS') NOT NULL,
-    frequencia ENUM('DIARIO', 'SEMANAL', 'MENSAL') NOT NULL,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_notificacao_usuario (id_usuario)
-) COMMENT 'Configurações de notificação por usuário';
+-- 4) Create `configuracao`
+CREATE TABLE `configuracao` (
+  `chave` VARCHAR(50) PRIMARY KEY,
+  `valor` VARCHAR(255)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- Tabela de períodos de prova
-CREATE TABLE IF NOT EXISTS periodo_prova (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    nome_prova VARCHAR(255) NOT NULL,
-    valor DECIMAL(10,2),
-    vencimento_prova DATE NOT NULL,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_periodo_prova_usuario (id_usuario)
-) COMMENT 'Períodos de prova gratuita de assinaturas';
 
--- Tabela de relatórios financeiros
-CREATE TABLE IF NOT EXISTS relatorio_financeiro (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    mes INT NOT NULL,
-    ano INT NOT NULL,
-    gastos_totais DECIMAL(10,2) NOT NULL,
-    gastos_por_tipo JSON DEFAULT NULL,
-    sugestoes TEXT DEFAULT NULL,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_relatorio_usuario (id_usuario),
-    INDEX idx_relatorio_periodo (mes, ano)
-) COMMENT 'Relatórios financeiros mensais';
+-- 5) Create `log_assinatura`
+CREATE TABLE `log_assinatura` (
+  `id_log`       INT AUTO_INCREMENT PRIMARY KEY,
+  `id_assinatura` INT,
+  `acao`         VARCHAR(50),
+  `data_log`     TIMESTAMP       DEFAULT CURRENT_TIMESTAMP,
+  `detalhes`     TEXT,
+  INDEX (`id_assinatura`),
+  CONSTRAINT `fk_logassinatura_assinatura`
+    FOREIGN KEY (`id_assinatura`) REFERENCES `assinatura`(`id_assinatura`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- Tabela de integração com APIs
-CREATE TABLE IF NOT EXISTS api_conector (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    api_base_url VARCHAR(255) NOT NULL,
-    api_key VARCHAR(255) NOT NULL,
-    id_usuario INT NOT NULL,
-    timeout INT NOT NULL DEFAULT 30,
-    status VARCHAR(50) DEFAULT 'ATIVO',
-    ultima_sincronizacao DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_api_usuario (id_usuario),
-    INDEX idx_api_status (status)
-) COMMENT 'Configurações de integração com APIs externas';
 
--- Tabela de logs de assinaturas
-CREATE TABLE IF NOT EXISTS log_assinatura (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_assinatura INT NOT NULL,
-    id_usuario INT NOT NULL,
-    tipo_acao ENUM('criacao', 'atualizacao', 'cancelamento', 'reativacao') NOT NULL,
-    dados_anteriores JSON,
-    dados_novos JSON,
-    data_acao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_assinatura) REFERENCES assinatura(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_log_assinatura_assinatura (id_assinatura),
-    INDEX idx_log_assinatura_usuario (id_usuario),
-    INDEX idx_log_assinatura_data (data_acao)
-) COMMENT 'Log de alterações nas assinaturas';
+-- 6) Create `notificacao`
+CREATE TABLE `notificacao` (
+  `id_notificacao`    INT AUTO_INCREMENT PRIMARY KEY,
+  `id_usuario`        INT,
+  `tipo_notificacao`  ENUM('VENCIMENTO','CANCELAMENTO','OUTRO'),
+  `metodo_envio`      ENUM('EMAIL','PUSH','SMS'),
+  `frequencia`        ENUM('DIARIO','SEMANAL','MENSAL'),
+  `criado_em`         TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`id_usuario`),
+  CONSTRAINT `fk_notificacao_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- Tabela de sugestões de IA
-CREATE TABLE IF NOT EXISTS sugestao_ia (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    titulo VARCHAR(200) NOT NULL,
-    descricao TEXT NOT NULL,
-    economia_potencial DECIMAL(10,2),
-    acao_recomendada TEXT,
-    fonte VARCHAR(50) DEFAULT 'manual' COMMENT 'Fonte da sugestão (manual, ai, etc)',
-    data_geracao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(20) DEFAULT 'ativo',
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_sugestao_ia_usuario (id_usuario),
-    INDEX idx_sugestao_ia_fonte (fonte),
-    INDEX idx_sugestao_ia_data_geracao (data_geracao),
-    INDEX idx_sugestao_ia_status (status)
-) COMMENT 'Tabela de sugestões de economia geradas por IA ou manualmente';
 
--- Tabela de tokens de autenticação
-CREATE TABLE IF NOT EXISTS token_autenticacao (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    id_usuario INT NOT NULL,
-    access_token VARCHAR(255) NOT NULL,
-    refresh_token VARCHAR(255) NOT NULL,
-    data_expiracao DATETIME NOT NULL,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id) ON DELETE CASCADE,
-    INDEX idx_token_usuario (id_usuario),
-    INDEX idx_token_expiracao (data_expiracao)
-) COMMENT 'Tabela de tokens de autenticação';
+-- 7) Create `periodo_prova`
+CREATE TABLE `periodo_prova` (
+  `id_periodo_prova`  INT AUTO_INCREMENT PRIMARY KEY,
+  `id_usuario`        INT,
+  `nome_prova`        VARCHAR(255),
+  `valor`             DECIMAL(10,2),
+  `vencimento_prova`  DATE,
+  `criado_em`         TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`id_usuario`),
+  CONSTRAINT `fk_periodoprova_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- Tabela de configurações do sistema
-CREATE TABLE IF NOT EXISTS configuracao_sistema (
-    chave VARCHAR(255) PRIMARY KEY,
-    valor TEXT NOT NULL,
-    descricao TEXT,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_config_chave (chave)
-) COMMENT 'Configurações globais do sistema';
 
--- Inserir algumas configurações padrão do sistema
-INSERT INTO configuracao_sistema (chave, valor, descricao) VALUES
-('ENABLE_AI_SUGGESTIONS', 'false', 'Habilita/desabilita sugestões geradas por IA'),
-('DIAS_NOTIFICACAO_PADRAO', '7', 'Número padrão de dias para notificação de vencimento'),
-('VERSION', '1.0.0', 'Versão atual do sistema')
-ON DUPLICATE KEY UPDATE
-    valor = VALUES(valor),
-    descricao = VALUES(descricao); 
+-- 8) Create `relatorio_financeiro`
+CREATE TABLE `relatorio_financeiro` (
+  `id_relatorio`   INT AUTO_INCREMENT PRIMARY KEY,
+  `id_usuario`     INT,
+  `mes`            INT,
+  `ano`            INT,
+  `gastos_totais`  DECIMAL(10,2),
+  `gastos_por_tipo` JSON,
+  `sugestoes`      TEXT,
+  `criado_em`      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`id_usuario`),
+  CONSTRAINT `fk_relatorio_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+
+-- 9) Create `sugestao_ia`
+CREATE TABLE `sugestao_ia` (
+  `id_sugestao`  INT AUTO_INCREMENT PRIMARY KEY,
+  `id_usuario`   INT,
+  `descricao`    TEXT,
+  `criada_em`    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`id_usuario`),
+  CONSTRAINT `fk_sugestaoia_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+
+-- 10) Finally, create `api_conector`
+CREATE TABLE `api_conector` (
+  `id_api`               INT AUTO_INCREMENT PRIMARY KEY,
+  `api_base_url`         VARCHAR(255),
+  `api_key`              VARCHAR(255),
+  `id_usuario`           INT,
+  `timeout`              INT,
+  `status`               VARCHAR(50),
+  `ultima_sincronizacao` TIMESTAMP,
+  `criado_em`            TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`id_usuario`),
+  CONSTRAINT `fk_apiconector_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
