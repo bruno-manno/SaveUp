@@ -223,19 +223,21 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                       <td>{formatText(assinatura.frequencia)}</td>
                       <td>{formatText(assinatura.tipo)}</td>
                       <td>{assinatura.dependentes}</td>
-                      <td className="actions">
-                        {editingId === assinatura.id_assinatura ? (
-                          <button className="btn btn-sm btn-success" onClick={() => handleEditSuccess()} title="Salvar"><FaCheck /></button>
-                        ) : (
-                          <button className="btn btn-sm btn-primary" onClick={() => handleEdit(assinatura.id_assinatura)} title="Editar"><FaEdit /></button>
-                        )}
+                      <td className="text-center">
                         <button
-                          className="btn btn-sm btn-warning" 
+                          className="btn btn-sm btn-success"
                           onClick={() => handleMarkAsPaid(assinatura)}
-                          disabled={isUpdating}
+                          disabled={updatingId === assinatura.id_assinatura}
                           title="Marcar como Pago"
                         >
-                          {isUpdating ? '...' : <FaCheck />}
+                          <FaCheck />
+                        </button>
+                        <button
+                          className="btn btn-sm btn-primary"
+                          onClick={() => handleEdit(assinatura.id_assinatura)}
+                          title="Editar"
+                        >
+                          <FaEdit />
                         </button>
                         <button
                           className="btn btn-sm btn-danger"

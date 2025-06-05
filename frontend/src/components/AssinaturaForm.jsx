@@ -16,9 +16,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         tipo: 'PESSOAL',
         dependentes: 0,
         data_inicial: null,
-        data_final: null,
-        descricao: '',
-        categoria: ''
+        data_final: null
     });
     const [erro, setErro] = useState('');
     const [dateRangeError, setDateRangeError] = useState('');
@@ -67,9 +65,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 tipo: 'PESSOAL',
                 dependentes: 0,
                 data_inicial: null,
-                data_final: null,
-                descricao: '',
-                categoria: ''
+                data_final: null
             });
         }
         // Limpa qualquer erro de intervalo de datas ao alternar entre editar/novo ou carregar dados iniciais
@@ -176,9 +172,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     tipo: 'PESSOAL',
                     dependentes: 0,
                     data_inicial: null,
-                    data_final: null,
-                    descricao: '',
-                    categoria: ''
+                    data_final: null
                 });
             }
             if (onSuccess) onSuccess();
@@ -345,28 +339,6 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     )}
                 </>
             )}
-
-            <div className="form-group">
-                <label className="form-label">Descrição</label>
-                <textarea
-                    name="descricao"
-                    value={formData.descricao}
-                    onChange={handleChange}
-                    className="form-input"
-                    rows="3"
-                />
-            </div>
-
-            <div className="form-group">
-                <label className="form-label">Categoria</label>
-                <input
-                    type="text"
-                    name="categoria"
-                    value={formData.categoria}
-                    onChange={handleChange}
-                    className="form-input"
-                />
-            </div>
         </form>
     );
 }

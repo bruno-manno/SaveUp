@@ -206,7 +206,7 @@
 }
 
 .modal-body {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-sm);
     overflow-y: auto;
     flex: 1;
 }
