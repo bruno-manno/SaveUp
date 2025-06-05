@@ -73,12 +73,27 @@ const fetchWithRetry = async (url, options = {}) => {
         if (response.status === 401) {
             // Token expirado, tenta refresh
             try {
-                const tokens = await refreshToken();
-                if (!tokens || !tokens.accessToken) {
+                const refreshToken = getRefreshToken();
+                if (!refreshToken) {
+                    throw new Error('No refresh token available');
+                }
+
+                const refreshResponse = await fetch(`${API_URL}/auth/refresh-token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refreshToken }),
+                });
+
+                if (!refreshResponse.ok) {
                     throw new Error('Failed to refresh token');
                 }
-                
-                // Atualiza o token no localStorage
+
+                const tokens = await refreshResponse.json();
+                if (!tokens || !tokens.accessToken) {
+                    throw new Error('Invalid token response');
+                }
+
+                // Atualiza os tokens no localStorage
                 updateTokens(tokens);
                 
                 // Atualiza o header com o novo token
@@ -92,6 +107,9 @@ const fetchWithRetry = async (url, options = {}) => {
                 return retryResponse;
             } catch (refreshError) {
                 console.error('Error refreshing token:', refreshError);
+                // Limpa os tokens inválidos
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
                 throw new Error('Failed to refresh token');
             }
         }
@@ -447,3 +465,4 @@ export const updateConfiguracao = async (chave, valor) => {
     
     return res.json();
 };
+

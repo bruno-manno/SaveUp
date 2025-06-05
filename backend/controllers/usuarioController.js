@@ -1,5 +1,6 @@
 const Usuario = require('../models/usuarioModel');
 const auth = require('../middleware/authMiddleware');
+const db = require('../db');
 
 exports.criarUsuario = (req, res) => {
     // Verifica se o usuário tem permissão de admin
@@ -80,20 +81,32 @@ exports.deletarUsuario = (req, res) => {
 exports.getNotificationSettings = (req, res) => {
     const id_usuario = req.user.id;
 
-    Usuario.buscarPorId(id_usuario, (err, results) => {
-        if (err) {
-            console.error('Erro ao buscar configurações de notificação:', err);
-            return res.status(500).json({ message: 'Erro ao buscar configurações de notificação.' });
+    db.query(
+        'SELECT receber_notificacoes, dias_antecedencia_notificacao FROM usuario WHERE id_usuario = ?',
+        [id_usuario],
+        (err, results) => {
+            if (err) {
+                console.error('Erro ao buscar configurações de notificação:', err);
+                return res.status(500).json({ message: 'Erro ao buscar configurações de notificação.' });
+            }
+
+            // If no settings exist (shouldn't happen if user exists, but as a fallback)
+            if (!results || results.length === 0) {
+                 // This case should ideally not be reached if user exists, but providing default.
+                console.warn(`No notification settings found for user id ${id_usuario}. Returning defaults.`);
+                return res.json({
+                    receber_notificacoes: true,
+                    dias_antecedencia_notificacao: 7
+                });
+            }
+
+            // Return the settings from the user table
+            res.json({
+                receber_notificacoes: results[0].receber_notificacoes,
+                dias_antecedencia_notificacao: results[0].dias_antecedencia_notificacao
+            });
         }
-        if (!results || results.length === 0) {
-            return res.status(404).json({ message: 'Usuário não encontrado.' });
-        }
-        const userSettings = results[0];
-        res.json({
-            receber_notificacoes: userSettings.receber_notificacoes,
-            dias_antecedencia_notificacao: userSettings.dias_antecedencia_notificacao
-        });
-    });
+    );
 };
 
 exports.updateNotificationSettings = (req, res) => {
@@ -114,6 +127,7 @@ exports.updateNotificationSettings = (req, res) => {
             console.error('Erro ao atualizar configurações de notificação:', err);
             return res.status(500).json({ message: 'Erro ao atualizar configurações de notificação.' });
         }
-        res.send('Configurações de notificação atualizadas com sucesso.');
+        // Send a JSON response on success
+        res.json({ message: 'Configurações de notificação atualizadas com sucesso.' });
     });
 };

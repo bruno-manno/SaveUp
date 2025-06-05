@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getNotificationSettings, updateNotificationSettings } from '../api';
+import { FaBell, FaPalette, FaLanguage } from 'react-icons/fa';
 
 /**
  * Componente de Configurações
@@ -23,9 +24,12 @@ function Configuracoes() {
             const data = await getNotificationSettings();
             setConfiguracoes(prevConfig => ({
                 ...prevConfig,
-                ...data
+                // Ensure boolean for receber_notificacoes from backend
+                receber_notificacoes: data.receber_notificacoes === 1 || data.receber_notificacoes === true,
+                dias_antecedencia_notificacao: parseInt(data.dias_antecedencia_notificacao) || 0
             }));
         } catch (error) {
+            console.error('Erro ao carregar configurações:', error);
             setErro('Erro ao carregar configurações. Tente novamente.');
         } finally {
             setIsLoading(false);
@@ -37,14 +41,24 @@ function Configuracoes() {
         setErro('');
         setSucesso('');
         setIsLoading(true);
+
+        const settingsToSave = {
+            receber_notificacoes: configuracoes.receber_notificacoes,
+            dias_antecedencia_notificacao: parseInt(configuracoes.dias_antecedencia_notificacao) // Ensure integer before sending
+        };
+
+        console.log('Sending settings to backend:', settingsToSave);
+
         try {
-            await updateNotificationSettings({
-                receber_notificacoes: configuracoes.receber_notificacoes,
-                dias_antecedencia_notificacao: configuracoes.dias_antecedencia_notificacao
-            });
+            await updateNotificationSettings(settingsToSave);
             setSucesso('Configurações atualizadas com sucesso!');
+            // Auto-hide success message after 3 seconds
+            setTimeout(() => setSucesso(''), 3000);
         } catch (error) {
-            setErro('Erro ao salvar configurações. Tente novamente.');
+            console.error('Erro ao salvar configurações:', error);
+            // Attempt to parse error message from backend if available
+            const errorMessage = error.message || 'Erro desconhecido ao salvar configurações.';
+            setErro(`Erro ao salvar configurações: ${errorMessage}`);
         } finally {
             setIsLoading(false);
         }
@@ -56,27 +70,29 @@ function Configuracoes() {
 
     if (isLoading) {
         return (
-            <div className="container">
-                <div className="card">
-                    <h2 className="card-header">Carregando configurações...</h2>
+            <div className="settings-container">
+                <div className="settings-section">
+                    <h2 className="settings-section-title">Carregando configurações...</h2>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="container">
+        <div className="settings-container">
             <h1 className="page-title">Configurações</h1>
-            {erro && <div className="error-message">{erro}</div>}
-            {sucesso && <div className="success-message">{sucesso}</div>}
+            
+            {erro && <div className="settings-message error">{erro}</div>}
+            {sucesso && <div className="settings-message success">{sucesso}</div>}
 
-            <div className="card">
-                <h2 className="card-header">Preferências do Usuário</h2>
-                <form onSubmit={salvarConfiguracoes}>
-                    <div className="form-section">
-                        <h3 className="form-section-title">Notificações</h3>
-                        <div className="form-group">
-                            <label className="form-label">
+            <form onSubmit={salvarConfiguracoes}>
+                <div className="settings-section">
+                    <h2 className="settings-section-title">
+                        <FaBell className="settings-icon" /> Notificações
+                    </h2>
+                    <div className="settings-group">
+                        <div className="settings-option">
+                            <label>
                                 <input
                                     type="checkbox"
                                     checked={configuracoes.receber_notificacoes}
@@ -88,14 +104,13 @@ function Configuracoes() {
                                 Receber notificações
                             </label>
                         </div>
-                        <div className="form-group">
-                            <label className="form-label">
+                        <div className="settings-option">
+                            <label>
                                 Dias de antecedência para notificação
                                 <input
                                     type="number"
                                     min="0"
                                     max="30"
-                                    className="form-input"
                                     value={configuracoes.dias_antecedencia_notificacao}
                                     onChange={(e) => setConfiguracoes({
                                         ...configuracoes,
@@ -106,25 +121,56 @@ function Configuracoes() {
                             </label>
                         </div>
                     </div>
+                </div>
 
-                    <div className="form-section">
-                        <h3 className="form-section-title">Aparência</h3>
-                        <div className="form-group">
-                            <label className="form-label">Tema</label>
-                            <select
-                                className="form-input"
-                                value={configuracoes.tema}
-                                onChange={(e) => setConfiguracoes({
-                                    ...configuracoes,
-                                    tema: e.target.value
-                                })}
-                            >
-                                <option value="claro">Claro</option>
-                                <option value="escuro">Escuro</option>
-                            </select>
+                <div className="settings-section">
+                    <h2 className="settings-section-title">
+                        <FaPalette className="settings-icon" /> Aparência
+                    </h2>
+                    <div className="settings-group">
+                        <div className="settings-option">
+                            <label>
+                                Tema
+                                <select
+                                    value={configuracoes.tema}
+                                    onChange={(e) => setConfiguracoes({
+                                        ...configuracoes,
+                                        tema: e.target.value
+                                    })}
+                                >
+                                    <option value="claro">Claro</option>
+                                    <option value="escuro">Escuro</option>
+                                </select>
+                            </label>
                         </div>
                     </div>
+                </div>
 
+                <div className="settings-section">
+                    <h2 className="settings-section-title">
+                        <FaLanguage className="settings-icon" /> Idioma
+                    </h2>
+                    <div className="settings-group">
+                        <div className="settings-option">
+                            <label>
+                                Idioma do sistema
+                                <select
+                                    value={configuracoes.idioma}
+                                    onChange={(e) => setConfiguracoes({
+                                        ...configuracoes,
+                                        idioma: e.target.value
+                                    })}
+                                >
+                                    <option value="pt-BR">Português (Brasil)</option>
+                                    <option value="en-US">English (US)</option>
+                                    <option value="es">Español</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="settings-actions">
                     <button
                         type="submit"
                         className="btn btn-primary"
@@ -132,8 +178,8 @@ function Configuracoes() {
                     >
                         {isLoading ? 'Salvando...' : 'Salvar Configurações'}
                     </button>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
     );
 }
