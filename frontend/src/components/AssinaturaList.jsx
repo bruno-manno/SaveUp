@@ -215,58 +215,38 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                   const isUpdating = updatingId === assinatura.id_assinatura;
 
                   return (
-                    <React.Fragment key={assinatura.id_assinatura}>
-                      {editingId === assinatura.id_assinatura ? (
-                        null
-                      ) : (
-                        <tr className={rowClassName}> {/* Apply class based on due date status */}
-                          <td style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>{formatText(assinatura.nome_assinatura, true)}</td>
-                          <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
-                          <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatDate(assinatura.vencimento)}</td>
-                          <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatText(assinatura.metodo_pagamento)}</td>
-                          <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {formatText(assinatura.frequencia)}
-                            {assinatura.frequencia === 'PERSONALIZADO' && assinatura.data_inicial && assinatura.data_final && (
-                              <span>
-                                ({Math.ceil(Math.abs(new Date(assinatura.data_final) - new Date(assinatura.data_inicial)) / (1000 * 60 * 60 * 24))} dias)
-                              </span>
-                            )}
-                          </td>
-                          <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{formatText(assinatura.tipo)}</td>
-                          <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{assinatura.dependentes}</td>
-                          <td style={{ textAlign: 'center', width: '80px', minWidth: '80px', whiteSpace: 'nowrap' }}>
-                            <div style={{ display: 'flex', justifyContent: 'center', gap: '5px' }}>
-                              {/* Mark as Paid Button (visible only if due date is today or in the past) */}
-                              {(isPastDue || vencimentoDateMidnight.toDateString() === today.toDateString()) && (
-                                <button 
-                                  className="btn btn-icon btn-sm"
-                                  onClick={() => handleMarkAsPaid(assinatura)}
-                                  title="Marcar como Pago"
-                                  disabled={isUpdating}
-                                >
-                                  <FaCheck />
-                                </button>
-                              )}
-                              <button 
-                                className="btn btn-icon btn-sm"
-                                onClick={() => handleEdit(assinatura.id_assinatura)}
-                                title="Editar"
-                              >
-                                <FaEdit />
-                              </button>
-                              <button 
-                                className="btn btn-icon btn-sm btn-danger"
-                                onClick={() => setShowDeleteConfirm(assinatura.id_assinatura)}
-                                title="Excluir"
-                                disabled={isUpdating}
-                              >
-                                <FaRegTrashAlt />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
+                    <tr key={assinatura.id_assinatura} className={rowClassName}>
+                      <td>{formatText(assinatura.nome_assinatura, true)}</td>
+                      <td>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
+                      <td>{formatDate(assinatura.vencimento)}</td>
+                      <td>{formatText(assinatura.metodo_pagamento)}</td>
+                      <td>{formatText(assinatura.frequencia)}</td>
+                      <td>{formatText(assinatura.tipo)}</td>
+                      <td>{assinatura.dependentes}</td>
+                      <td className="actions">
+                        {editingId === assinatura.id_assinatura ? (
+                          <button className="btn btn-sm btn-success" onClick={() => handleEditSuccess()} title="Salvar"><FaCheck /></button>
+                        ) : (
+                          <button className="btn btn-sm btn-primary" onClick={() => handleEdit(assinatura.id_assinatura)} title="Editar"><FaEdit /></button>
+                        )}
+                        <button
+                          className="btn btn-sm btn-warning" 
+                          onClick={() => handleMarkAsPaid(assinatura)}
+                          disabled={isUpdating}
+                          title="Marcar como Pago"
+                        >
+                          {isUpdating ? '...' : <FaCheck />}
+                        </button>
+                        <button
+                          className="btn btn-sm btn-danger"
+                          onClick={() => setShowDeleteConfirm(assinatura.id_assinatura)}
+                          disabled={isDeleting}
+                          title="Remover"
+                        >
+                          <FaRegTrashAlt />
+                        </button>
+                      </td>
+                    </tr>
                   );
                 })}
             </tbody>
