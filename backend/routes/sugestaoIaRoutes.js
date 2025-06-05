@@ -8,5 +8,6 @@ router.use(auth);
 
 router.get('/', sugestaoIaController.listarSugestoes);
 router.post('/', sugestaoIaController.criarSugestao);
+router.post('/generate', sugestaoIaController.gerarSugestoesDinamicas);
 
 module.exports = router;

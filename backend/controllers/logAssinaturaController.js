@@ -1,3 +1,4 @@
+const db = require('../db');
 const LogAssinatura = require('../models/logAssinaturaModel');
 const Assinatura = require('../models/assinaturaModel');
 
@@ -13,5 +14,18 @@ exports.listarLogs = (req, res) => {
             if (err) res.status(500).json(err);
             else res.json(results);
         });
+    });
+};
+
+exports.getAllAssinaturaLogs = (req, res) => {
+    // Join with assinatura table to get the subscription name
+    db.query(`
+        SELECT l.*, a.nome_assinatura 
+        FROM log_assinatura l
+        LEFT JOIN assinatura a ON l.id_assinatura = a.id_assinatura
+        ORDER BY l.data_log DESC
+    `, (err, results) => {
+        if (err) return res.status(500).json({ message: 'Erro ao buscar logs de assinaturas.' });
+        res.json(results);
     });
 };

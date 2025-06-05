@@ -1,43 +1,62 @@
 import React, { useState, useEffect } from 'react';
-import { getNotificacoes } from '../api';
+import { getSugestoesIA, generateDynamicSuggestions, getRelatorioCompleto } from '../api';
 
 /**
- * Componente de Notificações
- * Exibe todas as notificações do usuário com seus detalhes
+ * Componente de Sugestões de IA
+ * Exibe sugestões inteligentes para economia baseadas nos dados do usuário
  */
 function Notificacoes() {
-    // Estados para gerenciar notificações, erros e carregamento
-    const [notificacoes, setNotificacoes] = useState([]);
+    const [sugestoes, setSugestoes] = useState([]);
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
 
-    /**
-     * Carrega as notificações do usuário
-     * Atualiza o estado com as notificações ou exibe erro em caso de falha
-     */
-    const carregarNotificacoes = async () => {
+    const carregarSugestoes = async () => {
         setErro('');
         setIsLoading(true);
         try {
-            const data = await getNotificacoes();
-            setNotificacoes(data);
+            // Primeiro, obtém os dados do relatório para análise
+            const relatorioData = await getRelatorioCompleto();
+            
+            // Gera sugestões dinâmicas baseadas nos dados
+            setIsGenerating(true);
+            const novasSugestoes = await generateDynamicSuggestions({
+                totalGasto: relatorioData.total,
+                assinaturas: relatorioData.porTipo,
+                tendenciaMensal: relatorioData.tendenciaMensal,
+                comparativoAnual: relatorioData.comparativoAnual
+            });
+            
+            setSugestoes(novasSugestoes);
         } catch (error) {
-            setErro('Erro ao carregar notificações. Tente novamente.');
+            setErro('Erro ao carregar sugestões. Tente novamente.');
+            console.error('Erro:', error);
         } finally {
             setIsLoading(false);
+            setIsGenerating(false);
         }
     };
 
-    // Carrega as notificações ao montar o componente
     useEffect(() => {
-        carregarNotificacoes();
+        carregarSugestoes();
     }, []);
 
     if (isLoading) {
         return (
             <div className="container">
                 <div className="card">
-                    <h2 className="card-header">Carregando notificações...</h2>
+                    <h2 className="card-header">Carregando dados...</h2>
+                </div>
+            </div>
+        );
+    }
+
+    if (isGenerating) {
+        return (
+            <div className="container">
+                <div className="card">
+                    <h2 className="card-header">Gerando sugestões personalizadas...</h2>
+                    <p className="card-subheader">Analisando seus dados para criar recomendações úteis.</p>
                 </div>
             </div>
         );
@@ -45,33 +64,42 @@ function Notificacoes() {
 
     return (
         <div className="container">
-            <h1 className="page-title">Notificações</h1>
+            <h1 className="page-title">Sugestões Inteligentes</h1>
             {erro && <div className="error-message">{erro}</div>}
 
             <div className="card">
-                <h2 className="card-header">Suas Notificações</h2>
-                {notificacoes.length === 0 ? (
-                    <p className="card-subheader">Nenhuma notificação no momento.</p>
+                <h2 className="card-header">Sugestões para Economia</h2>
+                {sugestoes.length === 0 ? (
+                    <p className="card-subheader">Nenhuma sugestão disponível no momento.</p>
                 ) : (
-                    <ul className="notificacoes-list">
-                        {notificacoes.map((notificacao) => (
-                            <li key={notificacao.id} className="notificacao-item">
-                                <div className="notificacao-header">
-                                    <h3>{notificacao.titulo}</h3>
-                                    <span className="notificacao-data">
-                                        {new Date(notificacao.data).toLocaleDateString('pt-BR')}
-                                    </span>
+                    <ul className="sugestoes-list">
+                        {sugestoes.map((sugestao, index) => (
+                            <li key={index} className="sugestao-item">
+                                <div className="sugestao-header">
+                                    <h3>{sugestao.titulo}</h3>
+                                    {sugestao.economia_potencial && (
+                                        <span className="sugestao-potencial">
+                                            Economia potencial: R$ {parseFloat(sugestao.economia_potencial).toFixed(2)}
+                                        </span>
+                                    )}
                                 </div>
-                                <p>{notificacao.mensagem}</p>
-                                {notificacao.tipo === 'alerta' && (
-                                    <div className="notificacao-alerta">
-                                        <strong>Alerta:</strong> {notificacao.detalhes}
+                                <p>{sugestao.descricao}</p>
+                                {sugestao.acao_recomendada && (
+                                    <div className="sugestao-acao">
+                                        <strong>Ação Recomendada:</strong> {sugestao.acao_recomendada}
                                     </div>
                                 )}
                             </li>
                         ))}
                     </ul>
                 )}
+                <button 
+                    className="btn btn-primary" 
+                    onClick={carregarSugestoes}
+                    style={{ marginTop: '1rem' }}
+                >
+                    Atualizar Sugestões
+                </button>
             </div>
         </div>
     );

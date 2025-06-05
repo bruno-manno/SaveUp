@@ -44,13 +44,12 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 'SEMANAL': 'SEMANAL',
                 'PERSONALIZADO': 'PERSONALIZADO',
             };
-            // Removing subscriptionTypeMap as we will use correct values in select options
             
             setFormData({
                 ...assinatura,
-                metodo_pagamento: paymentMethodMap[assinatura.metodo_pagamento] || 'CARTAO', // Default to a valid ENUM value
-                frequencia: frequencyMap[assinatura.frequencia] || 'MENSAL', // Default to a valid ENUM value
-                tipo: assinatura.tipo || 'PESSOAL', // Use the actual type from data or default to PESSOAL
+                metodo_pagamento: paymentMethodMap[assinatura.metodo_pagamento] || 'CARTAO',
+                frequencia: frequencyMap[assinatura.frequencia] || 'MENSAL',
+                tipo: assinatura.tipo || 'PESSOAL',
                 vencimento: assinatura.vencimento ? new Date(assinatura.vencimento) : null,
                 data_inicial: assinatura.data_inicial ? new Date(assinatura.data_inicial) : null,
                 data_final: assinatura.data_final ? new Date(assinatura.data_final) : null
@@ -61,8 +60,8 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 nome_assinatura: '',
                 valor: '',
                 vencimento: null,
-                metodo_pagamento: 'CARTAO', // Use database ENUM value
-                frequencia: 'MENSAL', // Use database ENUM value
+                metodo_pagamento: 'CARTAO',
+                frequencia: 'MENSAL',
                 tipo: 'PESSOAL',
                 dependentes: 0,
                 data_inicial: null,
@@ -71,7 +70,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         }
         // Limpa qualquer erro de intervalo de datas ao alternar entre editar/novo ou carregar dados iniciais
         setDateRangeError('');
-        setErro(''); // Também limpa o erro geral
+        setErro('');
     }, [assinatura]);
 
     // Valida o intervalo de datas sempre que data_inicial ou data_final mudar
@@ -94,54 +93,25 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         }
     }, [formData.data_inicial, formData.data_final, formData.frequencia]);
 
-
     const handleChange = (e) => {
         const { name, value } = e.target;
-        
-        if (name === 'valor') {
-            // Replace comma with dot for internal storage
-            let numericValue = value.replace(',', '.');
-            
-            // Remove any non-numeric characters except decimal point
-            numericValue = numericValue.replace(/[^\d.]/g, '');
-            
-            // Ensure only one decimal point
-            const parts = numericValue.split('.');
-            if (parts.length > 2) {
-                numericValue = parts[0] + '.' + parts.slice(1).join('');
-            }
-            
-            // Limit to two decimal places
-            if (parts.length === 2 && parts[1].length > 2) {
-                numericValue = parts[0] + '.' + parts[1].substring(0, 2);
-            }
-            
-            setFormData(prev => ({
-                ...prev,
-                [name]: numericValue
-            }));
-        } else {
-            setFormData(prev => ({
-                ...prev,
-                [name]: value
-            }));
-        }
+        setFormData({
+            ...formData,
+            [name]: value
+        });
     };
 
-    // Lida com as mudanças de data separadamente, pois o DatePicker passa objetos Date
     const handleDateChange = (date, name) => {
-        setFormData(prev => ({
-            ...prev, 
+        setFormData({
+            ...formData,
             [name]: date
-        }));
-        // A lógica de validação agora está no useEffect acima
+        });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setErro(''); // Limpa o erro geral no início do envio
-        setDateRangeError(''); // Limpa o erro de intervalo de datas no início do envio
         setIsLoading(true);
+        setErro('');
 
         // --- Validação do Lado do Cliente ---
         let isValid = true;
@@ -156,41 +126,33 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         // Validação específica para frequência PERSONALIZADO
         if (formData.frequencia === 'PERSONALIZADO') {
             if (!formData.data_inicial || !formData.data_final) {
-                 generalErrorMessage = 'Para frequência personalizada, preencha as datas inicial e final.';
-                 isValid = false;
+                generalErrorMessage = 'Para frequência personalizada, preencha as datas inicial e final.';
+                isValid = false;
             } else if (formData.data_inicial > formData.data_final) {
                 generalErrorMessage = 'Erro de Data: A Data Inicial não pode ser posterior à Data Final.';
                 isValid = false;
             }
         }
 
-         if (!isValid) {
-             setErro(generalErrorMessage);
-             setIsLoading(false);
-             // Rola para o topo do formulário
-             if (formRef.current) {
-                 formRef.current.scrollTo({
-                     top: 0,
-                     behavior: 'smooth'
-                 });
-             }
-             return; // Impede o envio se a validação falhar
-         }
-        // --- Fim da Validação do Lado do Cliente ---
+        if (!isValid) {
+            setErro(generalErrorMessage);
+            setIsLoading(false);
+            if (formRef.current) {
+                formRef.current.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+            return;
+        }
 
-
+        // Prepara os dados para envio
         const dataToSend = {
-            // Spread only the fields we want to send
-            nome_assinatura: formData.nome_assinatura,
-            valor: parseFloat(formData.valor), // Garante que o valor seja um número
-            vencimento: formData.vencimento instanceof Date && !isNaN(formData.vencimento) ? formData.vencimento.toISOString().split('T')[0] : null,
-            metodo_pagamento: formData.metodo_pagamento,
-            frequencia: formData.frequencia,
-            tipo: formData.tipo,
-            dependentes: parseInt(formData.dependentes, 10), // Garante que dependentes seja um número inteiro
-            data_inicial: formData.data_inicial instanceof Date && !isNaN(formData.data_inicial) ? formData.data_inicial.toISOString().split('T')[0] : null,
-            data_final: formData.data_final instanceof Date && !isNaN(formData.data_final) ? formData.data_final.toISOString().split('T')[0] : null
-            // Exclude fields that should not be updated (like created_at, user_id, id)
+            ...formData,
+            valor: parseFloat(formData.valor.replace(',', '.')),
+            vencimento: formData.vencimento.toISOString().split('T')[0],
+            data_inicial: formData.data_inicial ? formData.data_inicial.toISOString().split('T')[0] : null,
+            data_final: formData.data_final ? formData.data_final.toISOString().split('T')[0] : null
         };
 
         try {
@@ -205,9 +167,9 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     nome_assinatura: '',
                     valor: '',
                     vencimento: null,
-                    metodo_pagamento: 'CARTAO', // Use database ENUM value
-                    frequencia: 'MENSAL', // Use database ENUM value
-                    tipo: 'PESSOAL', // Use database ENUM value
+                    metodo_pagamento: 'CARTAO',
+                    frequencia: 'MENSAL',
+                    tipo: 'PESSOAL',
                     dependentes: 0,
                     data_inicial: null,
                     data_final: null
@@ -219,18 +181,17 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
             setErro('Erro ao salvar assinatura. Verifique os dados e tente novamente.');
         } finally {
             setIsLoading(false);
-             // Rola para o topo do formulário em caso de erro da API também
-             if (erro && formRef.current) {
-                 formRef.current.scrollTo({
-                     top: 0,
-                     behavior: 'smooth'
-                 });
-             }
+            if (erro && formRef.current) {
+                formRef.current.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
         }
     };
 
     return (
-        <form ref={formRef} onSubmit={handleSubmit} className="assinatura-form">
+        <form ref={formRef} id="assinatura-form" onSubmit={handleSubmit} className="assinatura-form">
             {erro && <div className="error-message">{erro}</div>}
             
             <div className="form-group">
@@ -310,45 +271,6 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 </select>
             </div>
 
-            {formData.frequencia === 'PERSONALIZADO' && (
-                <>
-                    <div className="form-group">
-                        <label className="form-label">Data Inicial</label>
-                        <DatePicker
-                            selected={formData.data_inicial}
-                            onChange={(date) => handleDateChange(date, 'data_inicial')}
-                            dateFormat="dd/MM/yyyy"
-                            locale="pt-BR"
-                            className="form-input"
-                            required
-                            peekNextMonth
-                            showMonthDropdown
-                            showYearDropdown
-                            dropdownMode="select"
-                             placeholderText="dd/mm/aaaa"
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label className="form-label">Data Final</label>
-                        <DatePicker
-                            selected={formData.data_final}
-                            onChange={(date) => handleDateChange(date, 'data_final')}
-                            dateFormat="dd/MM/yyyy"
-                            locale="pt-BR"
-                            className="form-input"
-                            required
-                            peekNextMonth
-                            showMonthDropdown
-                            showYearDropdown
-                            dropdownMode="select"
-                             placeholderText="dd/mm/aaaa"
-                        />
-                        {dateRangeError && <div className="date-range-error">{dateRangeError}</div>}
-                    </div>
-                </>
-            )}
-
             <div className="form-group">
                 <label className="form-label">Tipo</label>
                 <select
@@ -360,7 +282,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 >
                     <option value="PESSOAL">Pessoal</option>
                     <option value="FAMILIAR">Familiar</option>
-                    <option value="PROFISSIONAL">Profissional</option>
+                    <option value="EMPRESARIAL">Empresarial</option>
                 </select>
             </div>
 
@@ -377,25 +299,46 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 />
             </div>
 
-            <div className="form-actions">
-                {onCancel && (
-                    <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={onCancel}
-                        disabled={isLoading}
-                    >
-                        Cancelar
-                    </button>
-                )}
-                <button
-                    type="submit"
-                    className={`btn btn-primary ${ (erro || dateRangeError) && 'btn-validation-error' }`}
-                    disabled={isLoading}
-                >
-                    {isLoading ? 'Salvando...' : assinatura ? 'Atualizar' : 'Adicionar'}
-                </button>
-            </div>
+            {formData.frequencia === 'PERSONALIZADO' && (
+                <>
+                    <div className="form-group">
+                        <label className="form-label">Data Inicial</label>
+                        <DatePicker
+                            selected={formData.data_inicial}
+                            onChange={(date) => handleDateChange(date, 'data_inicial')}
+                            dateFormat="dd/MM/yyyy"
+                            locale="pt-BR"
+                            className="form-input"
+                            required
+                            peekNextMonth
+                            showMonthDropdown
+                            showYearDropdown
+                            dropdownMode="select"
+                            placeholderText="dd/mm/aaaa"
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Data Final</label>
+                        <DatePicker
+                            selected={formData.data_final}
+                            onChange={(date) => handleDateChange(date, 'data_final')}
+                            dateFormat="dd/MM/yyyy"
+                            locale="pt-BR"
+                            className="form-input"
+                            required
+                            peekNextMonth
+                            showMonthDropdown
+                            showYearDropdown
+                            dropdownMode="select"
+                            placeholderText="dd/mm/aaaa"
+                        />
+                    </div>
+                    {dateRangeError && (
+                        <div className="error-message">{dateRangeError}</div>
+                    )}
+                </>
+            )}
         </form>
     );
 }

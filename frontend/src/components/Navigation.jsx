@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaHome, FaChartBar, FaBell, FaHistory, FaCog, FaSignOutAlt } from 'react-icons/fa';
+import { FaHome, FaChartBar, FaRocketchat, FaHistory, FaCog, FaSignOutAlt } from 'react-icons/fa';
 import logo from '../assets/logo.png';
 
 function Navigation() {
@@ -45,8 +45,8 @@ function Navigation() {
                     </li>
                     <li>
                         <Link to="/notificacoes" className="sidebar-link">
-                            <FaBell className="sidebar-icon" />
-                            <span>Notificações</span>
+                            <FaRocketchat className="sidebar-icon" />
+                            <span>Sugestões IA</span>
                         </Link>
                     </li>
                     <li>

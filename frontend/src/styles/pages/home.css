@@ -162,41 +162,36 @@
     max-width: 600px;
     max-height: 90vh;
     position: relative;
-    padding: var(--spacing-lg);
+    padding: 0;
     display: flex;
     flex-direction: column;
 }
 
-.modal-content.modal-confirm-exit {
-    max-width: 400px;
-    padding: var(--spacing-md);
-    text-align: center;
+.modal-header {
+    position: sticky;
+    top: 0;
+    background: var(--background-color);
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 24px 24px 0 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-.modal-content.modal-confirm-exit h2 {
-    margin-bottom: var(--spacing-sm);
-    font-size: var(--font-size-large);
-}
-
-.modal-content.modal-confirm-exit p {
-    margin-bottom: var(--spacing-md);
-    color: var(--text-color-light);
-}
-
-.modal-content.modal-confirm-exit .modal-actions {
-    justify-content: center;
-    margin-top: var(--spacing-sm);
-    padding-top: var(--spacing-sm);
+.modal-header h2 {
+    margin: 0;
+    color: var(--text-color);
+    font-size: var(--font-size-md);
 }
 
 .modal-close {
-    position: absolute;
-    top: var(--spacing-md);
-    right: var(--spacing-md);
+    position: static;
     background: none;
     border: none;
     color: var(--text-color);
-    font-size: 20px;
+    font-size: 16px;
     cursor: pointer;
     padding: var(--spacing-xs);
     border-radius: 50%;
@@ -211,10 +206,9 @@
 }
 
 .modal-body {
-    flex: 1;
+    padding: var(--spacing-sm);
     overflow-y: auto;
-    margin-top: var(--spacing-md);
-    padding-right: var(--spacing-md);
+    flex: 1;
 }
 
 .modal-body::-webkit-scrollbar {
@@ -244,12 +238,15 @@
 }
 
 .modal-actions {
-    display: flex;
-    gap: var(--spacing-sm);
-    justify-content: flex-end;
-    margin-top: var(--spacing-lg);
-    padding-top: var(--spacing-md);
+    position: sticky;
+    bottom: 0;
+    background: var(--background-color);
+    padding: var(--spacing-sm);
     border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+    border-radius: 0 0 24px 24px;
 }
 
 /* Toast Message */

@@ -37,11 +37,15 @@ function Login() {
             localStorage.setItem('usuario', JSON.stringify(response.usuario));
             navigate('/home');
         } catch (error) {
+            console.error('Erro ao fazer login com Google', error);
             setErro('Erro ao fazer login com Google');
+        } finally {
+            setIsLoading(false);
         }
     };
 
-    const handleGoogleError = () => {
+    const handleGoogleError = (error) => {
+        console.error('Erro no login com Google (biblioteca):', error);
         setErro('Erro ao fazer login com Google');
     };
 
