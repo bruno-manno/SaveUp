@@ -5,15 +5,15 @@ import logo from '../assets/logo.png';
 
 function Navigation() {
     const navigate = useNavigate();
-    const location = useLocation(); // Get current location
+    const location = useLocation(); // Obtém a localização atual
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
     const handleLogout = () => {
-        // Remove both tokens and user info
+        // Remove ambos os tokens e informações do usuário
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('usuario');
-        navigate('/'); // Redirect to login page
+        navigate('/'); // Redireciona para a página de login
     };
 
     const openConfirmDialog = () => {
@@ -24,7 +24,7 @@ function Navigation() {
         setShowConfirmDialog(false);
     };
 
-    // Helper function to determine if a link is active
+    // Função auxiliar para determinar se um link está ativo
     const isLinkActive = (path) => {
         return location.pathname === path;
     };
