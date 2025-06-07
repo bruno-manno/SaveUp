@@ -26,12 +26,25 @@ const Relatorio = {
   gerarTotalPorTipo: (id_usuario, callback) => {
     const sql = `
       SELECT 
-        tipo,
+        a.tipo,
         COUNT(*) as quantidade,
-        SUM(valor) as total
-      FROM assinatura 
-      WHERE id_usuario = ?
-      GROUP BY tipo
+        SUM(a.valor) as total
+      FROM assinatura a
+      LEFT JOIN log_assinatura l ON a.id_assinatura = l.id_assinatura
+      WHERE a.id_usuario = ?
+        AND (
+          -- Subscriptions due this month
+          (MONTH(a.vencimento) = MONTH(CURDATE()) AND YEAR(a.vencimento) = YEAR(CURDATE()))
+          OR
+          -- Subscriptions marked as paid this month
+          (
+            l.acao = 'ATUALIZAR' 
+            AND l.detalhes LIKE '%Pagamento Registrado%'
+            AND MONTH(l.data_log) = MONTH(CURDATE())
+            AND YEAR(l.data_log) = YEAR(CURDATE())
+          )
+        )
+      GROUP BY a.tipo
     `;
     db.query(sql, [id_usuario], callback);
   },

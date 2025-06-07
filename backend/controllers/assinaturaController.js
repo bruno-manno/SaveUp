@@ -158,17 +158,21 @@ exports.update = (req, res) => {
       }
 
       // Log the update
-      let detalhes = `Atualizada assinatura "${currentAssinatura.nome_assinatura}"`;
+      let detalhes = '';
 
       const oldVencimento = new Date(currentAssinatura.vencimento).toISOString().split('T')[0];
       const newVencimento = new Date(updateData.vencimento).toISOString().split('T')[0];
 
       if (updateData.vencimento && oldVencimento !== newVencimento) {
-        detalhes += ` (Vencimento: de ${oldVencimento} para ${newVencimento})`;
+        detalhes += `Vencimento: de ${oldVencimento} --> ${newVencimento}`;
       }
       
       if (isPaymentUpdate) {
-        detalhes += ` (Pagamento Registrado)`;
+        if (detalhes) {
+          detalhes = `Pagamento Registrado | ${detalhes}`;
+        } else {
+          detalhes = 'Pagamento Registrado';
+        }
       }
 
       LogAssinatura.registrar(id_assinatura, 'ATUALIZAR', detalhes, (logErr) => {
