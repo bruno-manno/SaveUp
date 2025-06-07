@@ -39,8 +39,6 @@ const gerarRelatorio = (req, res) => {
   .then(([totalAnoResult, porTipo, tendenciaMensal, comparativoAnual]) => {
     const total = totalAnoResult || 0; // Use the total from gastos_anuais
 
-    console.log('Dados comparativoAnual:', comparativoAnual);
-
     res.json({
       total: total,
       porTipo,

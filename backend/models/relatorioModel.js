@@ -124,12 +124,11 @@ const Relatorio = {
       LEFT JOIN gastos_esperado_renovacoes ger ON a.ano = ger.ano
       ORDER BY a.ano ASC;
     `;
-    db.query(sql, [currentYear, currentYear + 2, id_usuario, id_usuario], (err, results) => {
+    db.query(sql, [currentYear - 1, currentYear + 2, id_usuario, id_usuario], (err, results) => {
       if (err) {
         console.error("Erro ao gerar comparativo anual (modelo):", err);
         return callback(err);
       }
-      console.log("Resultados da query comparativoAnual:", results);
       callback(null, results);
     });
   },
