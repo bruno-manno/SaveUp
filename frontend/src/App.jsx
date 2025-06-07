@@ -11,7 +11,7 @@ import Configuracoes from "./pages/Configuracoes";
 import ProtectedRoute from './components/ProtectedRoute';
 import './styles/global.css';
 
-// Your Google OAuth Client ID
+// ID do Cliente Google OAuth
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
 function App() {

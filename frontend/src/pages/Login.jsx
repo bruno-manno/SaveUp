@@ -123,13 +123,15 @@ function Login() {
                     />
                 </div>
 
-                <button 
-                    className="btn btn-secondary"
-                    onClick={handleTestLogin}
-                    style={{ width: '100%', marginTop: '1rem' }}
-                >
-                    Entrar como Usuário Teste
-                </button>
+                {process.env.REACT_APP_ENABLE_TEST_USER === 'true' && (
+                    <button 
+                        className="btn btn-secondary"
+                        onClick={handleTestLogin}
+                        style={{ width: '100%', marginTop: '1rem' }}
+                    >
+                        Entrar como Usuário Teste
+                    </button>
+                )}
 
                 <div className="login-footer">
                     <p>

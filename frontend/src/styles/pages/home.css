@@ -71,7 +71,7 @@
 }
 
 .dashboard-header {
-    margin-bottom: var(--spacing-lg);
+    margin-bottom: var(--spacing-sm);
 }
 
 .dashboard-header h1 {
@@ -108,13 +108,14 @@
 
 .assinaturas-container {
     background: white;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
     padding: var(--spacing-md);
     min-height: 400px;
+    border: 1px solid var(--border-color);
 }
 
-/* Floating Action Button */
+/* Botão de Ação Flutuante */
 .fab {
     position: fixed;
     bottom: var(--spacing-lg);
@@ -140,7 +141,7 @@
     background: var(--primary-color-dark);
 }
 
-/* Modal Styles */
+/* Estilos do Modal */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -165,6 +166,22 @@
     padding: 0;
     display: flex;
     flex-direction: column;
+}
+
+/* Estilos específicos do modal de confirmação */
+.modal-content.modal-confirm {
+    max-width: 400px;
+    width: 90%;
+}
+
+.modal-content.modal-confirm .modal-body {
+    text-align: center;
+    padding: var(--spacing-md);
+}
+
+.modal-content.modal-confirm .modal-body p {
+    margin: 0;
+    line-height: 1.5;
 }
 
 .modal-header {
@@ -249,7 +266,7 @@
     border-radius: 0 0 24px 24px;
 }
 
-/* Toast Message */
+/* Mensagem Toast */
 .toast-message {
     position: fixed;
     bottom: var(--spacing-lg);
@@ -278,7 +295,7 @@
     }
 }
 
-/* Responsive Adjustments */
+/* Ajustes Responsivos */
 @media (max-width: 768px) {
     .home-container {
         padding: var(--spacing-md);
@@ -315,4 +332,68 @@
     0%, 100% { transform: translateX(0); }
     10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
     20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.banner-notification {
+    background-color: var(--error-background);
+    color: var(--error-color-dark);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-md);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--font-size-small);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.banner-notification::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    background-color: var(--error-color);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.3);
+}
+
+/* Título removido, então este bloco agora é redundante. Mas manter se for necessário para outros h2 no futuro */
+.banner-notification h2 {
+    /* Título removido, então este bloco agora é redundante. Mas manter se for necessário para outros h2 no futuro */
+}
+
+.banner-notification ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.banner-notification li {
+    margin-bottom: 0;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.banner-close-button {
+    background: none;
+    border: none;
+    color: var(--error-color-dark);
+    font-size: var(--font-size-normal);
+    cursor: pointer;
+    padding: var(--spacing-xxs);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.banner-close-button:hover {
+    background-color: rgba(0, 0, 0, 0.1);
 } 

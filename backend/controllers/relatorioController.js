@@ -7,11 +7,12 @@ const gerarRelatorio = (req, res) => {
     return res.status(401).send('Usuário não autenticado');
   }
 
-  // Get all report data in parallel
+  // Obter todos os dados do relatório em paralelo
   Promise.all([
-    // Fetch total for current month (for dashboard) and other reports
-     new Promise((resolve, reject) => {
-      Relatorio.gerarTotalMesAtual(id_usuario, (err, results) => {
+    // Obter total do ano atual de gastos_anuais
+    new Promise((resolve, reject) => {
+      const currentYear = new Date().getFullYear();
+      Relatorio.gerarTotalAno(id_usuario, currentYear, (err, results) => {
         if (err) reject(err);
         else resolve(results);
       });
@@ -35,11 +36,11 @@ const gerarRelatorio = (req, res) => {
       });
     })
   ])
-  .then(([totalMesAtualResult, porTipo, tendenciaMensal, comparativoAnual]) => {
-    const total = totalMesAtualResult[0]?.total || 0; // Use the total from gerarTotalMesAtual
+  .then(([totalAnoResult, porTipo, tendenciaMensal, comparativoAnual]) => {
+    const total = totalAnoResult || 0; // Usar o total de gastos_anuais
 
     res.json({
-      total: total, // This is the current calendar month total for the dashboard
+      total: total,
       porTipo,
       tendenciaMensal,
       comparativoAnual

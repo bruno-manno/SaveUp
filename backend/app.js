@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const config = require('./config');
 require('./jobs/atualizarVencimentos');
+require('./jobs/sendMonthlySummaryEmail');
 
 // Importação das rotas
 const usuarioRoutes = require('./routes/usuarioRoutes');
@@ -31,7 +32,7 @@ app.use('/log-assinatura', logAssinaturaRoutes);
 app.use('/sugestoes-ia', sugestaoIaRoutes);
 
 app.use((req, res, next) => {
-  console.log('Request received:', req.method, req.originalUrl);
+  console.log('Requisição recebida:', req.method, req.originalUrl);
   next();
 });
 

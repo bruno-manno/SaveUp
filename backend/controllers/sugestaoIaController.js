@@ -6,7 +6,7 @@ const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
 });
 
-// Feature flag para sugestões de IA
+// Flag de recurso para sugestões de IA
 const ENABLE_AI_SUGGESTIONS = process.env.ENABLE_AI_SUGGESTIONS === 'true';
 
 exports.criarSugestao = (req, res) => {
@@ -15,7 +15,7 @@ exports.criarSugestao = (req, res) => {
         id_usuario: req.user.id // Usa o ID do usuário do token
     };
     
-    // Assuming the frontend sends only the description for simple creation
+    // Assumindo que o frontend envia apenas a descrição para criação simples
     SugestaoIa.criar(sugestao.id_usuario, sugestao.descricao, (err) => {
         if (err) res.status(500).json(err);
         else res.status(201).send('Sugestão registrada');
@@ -30,7 +30,7 @@ exports.listarSugestoes = (req, res) => {
     });
 };
 
-// Função auxiliar para salvar sugestões no banco de dados (only saves description now)
+// Função auxiliar para salvar sugestões no banco de dados (salva apenas a descrição agora)
 const salvarSugestoes = async (sugestoes, id_usuario) => {
     const resultados = [];
     const erros = [];
@@ -38,10 +38,10 @@ const salvarSugestoes = async (sugestoes, id_usuario) => {
     for (const sugestao of sugestoes) {
         try {
             await new Promise((resolve, reject) => {
-                // Extract only the necessary data for the database
+                // Extrai apenas os dados necessários para o banco de dados
                 const dataToSave = {
                     id_usuario: id_usuario,
-                    descricao: sugestao.descricao // Assuming the DB only stores the description string
+                    descricao: sugestao.descricao // Assumindo que o banco armazena apenas a string de descrição
                 };
 
                 SugestaoIa.criar(dataToSave.id_usuario, dataToSave.descricao, (err) => {
@@ -50,7 +50,7 @@ const salvarSugestoes = async (sugestoes, id_usuario) => {
                         erros.push({ sugestao, erro: err.message });
                         reject(err);
                     } else {
-                        // If saving is successful, add the original suggestion (with all details) to results
+                        // Se o salvamento for bem-sucedido, adiciona a sugestão original (com todos os detalhes) aos resultados
                         resultados.push(sugestao);
                         resolve();
                     }
@@ -89,7 +89,7 @@ exports.gerarSugestoesDinamicas = async (req, res) => {
                     acao_recomendada: "Antes de assinar um novo serviço, verifique se há período de teste disponível."
                 }
             ];
-            // Directly return static suggestions without saving
+            // Retorna diretamente sugestões estáticas sem salvar
             return res.json(sugestoesEstaticas);
         }
 

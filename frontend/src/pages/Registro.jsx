@@ -46,7 +46,7 @@ function Registro() {
     };
 
     const isEmailValid = (email) => {
-        // Basic regex for email validation
+        // Regex básica para validação de email
         const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i;
         return emailRegex.test(email);
     };
@@ -161,14 +161,16 @@ function Registro() {
                         <label className="form-label">Email</label>
                         <input
                             type="email"
-                            className={`form-input ${emailTouched && !isEmailValid(email) ? 'input-error' : ''}`}
+                            className="form-input"
                             value={email}
                             onChange={handleEmailChange}
                             onBlur={handleEmailBlur}
                             required
                         />
                         {emailTouched && !isEmailValid(email) && (
-                            <div className="error-message-inline">Formato de email inválido.</div>
+                            <div className="error-message-inline">
+                                Por favor, insira um email válido.
+                            </div>
                         )}
                     </div>
 
@@ -199,7 +201,7 @@ function Registro() {
                                         Um número
                                     </li>
                                     <li className={passwordRequirements.special ? 'met' : ''}>
-                                        Um caractere especial (!@#$%^&*(),.?":{'{'}|&lt;&gt;)
+                                        Um caractere especial
                                     </li>
                                 </ul>
                             </div>
@@ -215,14 +217,18 @@ function Registro() {
                             onChange={(e) => setConfirmarSenha(e.target.value)}
                             required
                         />
+                        {confirmarSenha && senha !== confirmarSenha && (
+                            <div className="error-message-inline">
+                                As senhas não coincidem.
+                            </div>
+                        )}
                     </div>
 
                     <button
                         type="submit"
-                        className={`btn btn-primary ${isFormValid() ? 'success' : ''}`}
-                        disabled={isLoading || !isFormValid()}
+                        className="btn btn-primary"
+                        disabled={isLoading || !isPasswordValid() || senha !== confirmarSenha}
                         style={{ width: '100%', marginTop: '1rem' }}
-                        data-tooltip={getMissingRequirements()}
                     >
                         {isLoading ? 'Registrando...' : 'Registrar'}
                     </button>

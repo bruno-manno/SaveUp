@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { 
     getRelatorioCompleto
-    // Removed getSugestoesIA import as it's no longer used
+    // Removida importação de getSugestoesIA pois não é mais utilizada
     // getSugestoesIA 
 } from "../api";
 import {
@@ -42,12 +42,12 @@ function Relatorios() {
         tendenciaMensal: [],
         comparativoAnual: []
     });
-    // Removed the suggestions state as they are no longer displayed here
+    // Removido o estado de sugestões pois não são mais exibidas aqui
     // const [sugestoes, setSugestoes] = useState([]);
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    // Helper function to get all months of current year
+    // Função auxiliar para obter todos os meses do ano atual
     const getMonthsOfCurrentYear = () => {
         const currentYear = new Date().getFullYear();
         const months = [];
@@ -65,13 +65,13 @@ function Relatorios() {
         setErro('');
         setIsLoading(true);
         try {
-            // Load report data first
+            // Carrega primeiro os dados do relatório
             const relatorioData = await getRelatorioCompleto();
             
-            // Get all months of current year with zero values
+            // Obtém todos os meses do ano atual com valores zero
             const allMonths = getMonthsOfCurrentYear();
             
-            // Merge actual data with all months
+            // Mescla os dados reais com todos os meses
             const processedTendenciaMensal = allMonths.map(month => {
                 const existingData = relatorioData.tendenciaMensal.find(item => item.mes === month.mes);
                 return {
@@ -80,7 +80,7 @@ function Relatorios() {
                 };
             });
             
-            // Convert string numbers to actual numbers for charting
+            // Converte números em string para números reais para o gráfico
             const processedRelatorioData = {
                 total: parseFloat(relatorioData.total) || 0,
                 porTipo: relatorioData.porTipo.map(item => ({
@@ -117,7 +117,7 @@ function Relatorios() {
         carregarDados();
     }, []);
 
-    // Calculate current month's total from tendenciaMensal
+    // Calcula o total do mês atual a partir da tendência mensal
     const currentMonthTotal = useMemo(() => {
         const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
         const monthData = dados.tendenciaMensal.find(item => item.mes === currentMonth);
@@ -140,8 +140,8 @@ function Relatorios() {
             {erro && <div className="error-message">{erro}</div>}
 
             <div className="card">
-                <h2 className="card-header">Total de Gastos (Mês Atual)</h2>
-                <h3 className="card-subheader">R$ {parseFloat(currentMonthTotal).toFixed(2)}</h3>
+                <h2 className="card-header">Total de Gastos {new Date().getFullYear()}</h2>
+                <h3 className="card-subheader">R$ {parseFloat(dados.total).toFixed(2)}</h3>
             </div>
 
             <div className="card">
@@ -232,14 +232,20 @@ function Relatorios() {
                     <Bar
                         data={{
                             labels: dados.comparativoAnual.map(item => item.ano),
-                            datasets: [{
-                                label: 'Gastos Anuais',
-                                data: dados.comparativoAnual.map(item => item.total),
-                                backgroundColor: dados.comparativoAnual.map(item => {
-                                    const currentYear = new Date().getFullYear();
-                                    return item.ano <= currentYear ? '#4BC0C0' : 'rgba(75, 192, 192, 0.5)';
-                                }),
-                            }]
+                            datasets: [
+                                {
+                                    label: 'Gastos Pagos',
+                                    data: dados.comparativoAnual.map(item => parseFloat(item.total_pago) || 0),
+                                    backgroundColor: '#4BC0C0',
+                                    stack: 'comparativo'
+                                },
+                                {
+                                    label: 'Gastos Esperados (Renovações)',
+                                    data: dados.comparativoAnual.map(item => parseFloat(item.total_esperado_renovacoes) || 0),
+                                    backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                                    stack: 'comparativo'
+                                }
+                            ]
                         }}
                         options={{
                             responsive: true,
@@ -257,6 +263,26 @@ function Relatorios() {
                                             }
                                             return label;
                                         }
+                                    }
+                                },
+                                legend: {
+                                    position: 'top',
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Ano'
+                                    }
+                                },
+                                y: {
+                                    stacked: true,
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Valor Total (R$)'
                                     }
                                 }
                             }

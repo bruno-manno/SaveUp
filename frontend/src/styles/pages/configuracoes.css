@@ -59,6 +59,14 @@
     transition: background-color 0.2s ease;
 }
 
+.settings-option:first-child {
+    margin-top: var(--spacing-md);
+}
+
+.settings-option:last-child {
+    margin-bottom: 0;
+}
+
 .settings-option:hover {
     background-color: var(--background-color-light);
 }
@@ -81,7 +89,7 @@
 
 .settings-option input[type="number"],
 .settings-option select {
-    width: 180px;
+    width: 55px;
     padding: var(--spacing-xs);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-sm);
@@ -97,11 +105,11 @@
 
 .settings-actions {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: row;
+    align-items: center;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-sm);
     padding-top: var(--spacing-sm);
-    border-top: 1px solid var(--border-color);
 }
 
 .settings-actions button {
@@ -110,6 +118,11 @@
     font-size: var(--font-size-normal);
     font-weight: 500;
     transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
 }
 
 .settings-actions button:hover {
@@ -117,12 +130,14 @@
 }
 
 .settings-message {
-    padding: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: var(--border-radius-md);
-    margin-bottom: var(--spacing-sm);
     font-weight: 500;
     animation: fadeIn 0.3s ease;
     font-size: var(--font-size-small);
+    height: 36px;
+    display: flex;
+    align-items: center;
 }
 
 .settings-message.success {
@@ -154,10 +169,17 @@
 
     .settings-actions {
         flex-direction: column;
+        align-items: stretch;
     }
 
     .settings-actions button {
         width: 100%;
+        margin-left: 0;
+    }
+
+    .settings-message {
+        margin-top: var(--spacing-xs);
+        text-align: center;
     }
 
     .settings-option {
@@ -170,4 +192,58 @@
     .settings-option select {
         width: 100%;
     }
+}
+
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+    margin-left: var(--spacing-xs);
+}
+
+.tooltip-icon {
+    color: var(--secondary-color);
+    font-size: 14px;
+    cursor: help;
+    transition: color 0.2s ease;
+}
+
+.tooltip-icon:hover {
+    color: var(--primary-color);
+}
+
+.tooltip {
+    visibility: hidden;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--background-color);
+    color: var(--text-color);
+    text-align: center;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    width: max-content;
+    max-width: 250px;
+    font-size: var(--font-size-small);
+    opacity: 0;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--border-color) transparent transparent transparent;
+}
+
+.tooltip-container:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
 } 

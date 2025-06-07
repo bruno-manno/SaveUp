@@ -7,15 +7,14 @@ const { calcularProximoVencimento, validarPeriodo } = require('../utils/dateUtil
  */
 async function atualizarVencimentos() {
   try {
-    // Busca todas as assinaturas vencidas
-    assinaturaModel.getAssinaturasVencidas((err, assinaturas) => {
+    // === Lógica para atualizar vencimentos de assinaturas expiradas ===
+    assinaturaModel.getAssinaturasVencidas((err, assinaturasVencidas) => {
       if (err) {
         console.error('Erro ao buscar assinaturas vencidas:', err);
         return;
       }
 
-      // Para cada assinatura vencida
-      assinaturas.forEach(assinatura => {
+      assinaturasVencidas.forEach(assinatura => {
         const opcoes = assinatura.frequencia === 'PERSONALIZADO' 
           ? { 
               dataInicial: assinatura.data_inicial,
@@ -23,14 +22,12 @@ async function atualizarVencimentos() {
             }
           : {};
 
-        // Calcula a nova data de vencimento
         const novaData = calcularProximoVencimento(
           new Date(assinatura.vencimento),
           assinatura.frequencia,
           opcoes
         );
 
-        // Valida o período apenas para frequência personalizada
         if (assinatura.frequencia === 'PERSONALIZADO') {
           const validacao = validarPeriodo(assinatura.data_inicial, assinatura.data_final);
           if (!validacao.valido) {
@@ -39,7 +36,6 @@ async function atualizarVencimentos() {
           }
         }
 
-        // Atualiza a data no banco
         assinaturaModel.atualizarVencimento(
           assinatura.id_assinatura,
           novaData.toISOString().split('T')[0],
@@ -49,7 +45,6 @@ async function atualizarVencimentos() {
               return;
             }
 
-            // Registra o log da atualização
             const detalhes = `Vencimento atualizado automaticamente: ${assinatura.vencimento} -> ${novaData.toISOString().split('T')[0]}`;
             LogAssinatura.registrar(
               assinatura.id_assinatura,
@@ -65,6 +60,7 @@ async function atualizarVencimentos() {
         );
       });
     });
+
   } catch (error) {
     console.error('Erro ao executar atualização de vencimentos:', error);
   }

@@ -26,7 +26,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     // Efeito para carregar os dados da assinatura ao entrar no modo de edição
     useEffect(() => {
         if (assinatura) {
-            // Mapping from potential old values/text to database ENUM values
+            // Mapeamento de valores/textos antigos para valores ENUM do banco de dados
             const paymentMethodMap = {
                 'CARTAO': 'CARTAO',
                 'CRT': 'CARTAO',
@@ -34,10 +34,10 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 'BOLETO': 'BOLETO',
                 'BOL': 'BOLETO',
                 'TRANSFERENCIA': 'TRANSFERENCIA',
-                'DEBITO': 'TRANSFERENCIA', // Map frontend text "Débito Automático" to DB value
+                'DEBITO': 'TRANSFERENCIA', // Mapeia o texto do frontend "Débito Automático" para o valor do banco
                 'DBT': 'TRANSFERENCIA',
             };
-            // Mapping from potential old values/text to database ENUM values
+            // Mapeamento de valores/textos antigos para valores ENUM do banco de dados
             const frequencyMap = {
                 'MENSAL': 'MENSAL',
                 'ANUAL': 'ANUAL',

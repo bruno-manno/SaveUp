@@ -1,10 +1,10 @@
-/* App Layout */
+/* Layout do Aplicativo */
 .app-layout {
     display: flex;
     min-height: 100vh;
 }
 
-/* Sidebar styles */
+/* Estilos da barra lateral */
 .sidebar {
     position: fixed;
     left: 0;
@@ -63,6 +63,16 @@
     color: var(--secondary-color);
 }
 
+.sidebar-link.active-link {
+    background-color: rgba(85, 85, 85, 0.1); /* Subtle light gray */
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.sidebar-link.active-link .sidebar-icon {
+    color: var(--primary-color);
+}
+
 .sidebar-icon {
     font-size: var(--font-size-large);
     margin-right: var(--spacing-sm);
@@ -88,7 +98,7 @@
     color: var(--secondary-color);
 }
 
-/* Content area */
+/* Área de conteúdo */
 .content-wrapper {
     flex: 1;
     margin-left: 250px;
@@ -124,7 +134,7 @@
     margin-top: var(--spacing-xs);
 }
 
-/* Modal styles */
+/* Estilos do modal */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -164,7 +174,7 @@
     gap: var(--spacing-sm);
 }
 
-/* Responsive design */
+/* Design responsivo */
 @media (max-width: 768px) {
     .sidebar {
         width: 60px;

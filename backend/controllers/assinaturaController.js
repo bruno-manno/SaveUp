@@ -1,5 +1,6 @@
 const assinaturaModel = require('../models/assinaturaModel');
 const LogAssinatura = require('../models/logAssinaturaModel');
+const GastosAnuais = require('../models/gastosAnuaisModel');
 const { calcularProximoVencimento, validarPeriodo } = require('../utils/dateUtils');
 
 exports.getAll = (req, res) => {
@@ -112,10 +113,11 @@ exports.update = (req, res) => {
     }
   }
 
-  // Remove fields that shouldn't be updated
-  const { id_assinatura: _, id_usuario: __, criado_em: ___, ...updateData } = req.body;
+  // Armazena a flag isPaymentUpdate e remove do updateData
+  const isPaymentUpdate = req.body.isPaymentUpdate;
+  const { id_assinatura: _, id_usuario: __, criado_em: ___, isPaymentUpdate: ____, ...updateData } = req.body;
 
-  // First, get the current assinatura to compare changes
+  // Primeiro obtém a assinatura atual para verificar se é uma atualização de pagamento
   assinaturaModel.getById(id_assinatura, (err, results) => {
     if (err) {
       console.error('Erro ao buscar assinatura:', err);
@@ -130,18 +132,24 @@ exports.update = (req, res) => {
       });
     }
 
-    const assinaturaAtual = results[0];
-    const mudancas = [];
+    const currentAssinatura = results[0];
 
-    // Compare the changed fields
-    Object.keys(updateData).forEach(campo => {
-      if (updateData[campo] !== assinaturaAtual[campo]) {
-        mudancas.push(`${campo}: ${assinaturaAtual[campo]} -> ${updateData[campo]}`);
-      }
-    });
+    // Verifica se é uma atualização de pagamento (vencimento está sendo atualizado)
+    // Atualiza despesas anuais apenas se for uma atualização de pagamento (marcado como pago)
+    if (updateData.vencimento && 
+        updateData.vencimento !== currentAssinatura.vencimento && 
+        isPaymentUpdate) {
+      // Atualiza despesas anuais
+      GastosAnuais.atualizarTotalAnual(currentAssinatura.id_usuario, currentAssinatura.valor, (err) => {
+        if (err) {
+          console.error('Erro ao atualizar gastos anuais:', err);
+          // Continua com a atualização mesmo se a atualização das despesas anuais falhar
+        }
+      });
+    }
 
-    // Update the assinatura
-    assinaturaModel.update(id_assinatura, updateData, (err) => {
+    // Prossegue com a atualização da assinatura
+    assinaturaModel.update(id_assinatura, updateData, (err, result) => {
       if (err) {
         console.error('Erro ao atualizar assinatura:', err);
         return res.status(500).json({ 
@@ -149,14 +157,28 @@ exports.update = (req, res) => {
         });
       }
 
-      // Register the update log
-      const detalhes = mudancas.length > 0 
-        ? `Alterações: ${mudancas.join(', ')}`
-        : 'Atualização realizada';
+      // Registra a atualização
+      let detalhes = '';
+
+      const oldVencimento = new Date(currentAssinatura.vencimento).toISOString().split('T')[0];
+      const newVencimento = new Date(updateData.vencimento).toISOString().split('T')[0];
+
+      if (updateData.vencimento && oldVencimento !== newVencimento) {
+        detalhes += `Vencimento: de ${oldVencimento} --> ${newVencimento}`;
+      }
+      
+      if (isPaymentUpdate) {
+        if (detalhes) {
+          detalhes = `Pagamento Registrado | ${detalhes}`;
+        } else {
+          detalhes = 'Pagamento Registrado';
+        }
+      }
+
       LogAssinatura.registrar(id_assinatura, 'ATUALIZAR', detalhes, (logErr) => {
         if (logErr) {
           console.error('Erro ao registrar log de atualização:', logErr);
-          // Don't fail the operation if the log fails
+          // Não falha a operação se o registro falhar
         }
       });
 
@@ -209,5 +231,19 @@ exports.remove = (req, res) => {
         message: 'Assinatura removida com sucesso.' 
       });
     });
+  });
+};
+
+exports.getAssinaturasParaBanner = (req, res) => {
+  const id_usuario = req.user.id;
+
+  assinaturaModel.getAssinaturasParaBannerNotificacao(id_usuario, (err, results) => {
+    if (err) {
+      console.error('Erro ao buscar assinaturas para banner de notificação:', err);
+      return res.status(500).json({ 
+        message: 'Erro ao buscar assinaturas para banner de notificação.' 
+      });
+    }
+    res.json(results);
   });
 };

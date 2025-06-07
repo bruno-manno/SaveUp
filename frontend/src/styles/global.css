@@ -1,6 +1,6 @@
-/* Global variables */
+/* Variáveis globais */
 :root {
-    /* Colors */
+    /* Cores */
     --primary-color: #555;
     --secondary-color: #666;
     --background-color: #f2f2f2;
@@ -12,7 +12,7 @@
     --warning-color: #e65100;
     --info-color: #1565c0;
 
-    /* Typography */
+    /* Tipografia */
     --font-family: 'Helvetica Neue', Arial, sans-serif;
     --font-size-small: 0.85rem;
     --font-size-normal: 1rem;
@@ -20,23 +20,23 @@
     --font-size-xlarge: 1.5rem;
     --font-size-xxlarge: 2rem;
 
-    /* Spacing */
+    /* Espaçamento */
     --spacing-xs: 0.5rem;
     --spacing-sm: 1rem;
     --spacing-md: 1.5rem;
     --spacing-lg: 2rem;
     --spacing-xl: 3rem;
 
-    /* Border radius */
+    /* Raio da borda */
     --border-radius-sm: 4px;
     --border-radius-md: 8px;
 
-    /* Shadows */
+    /* Sombras */
     --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
     --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
     --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
 
-    /* Additional colors for components */
+    /* Cores adicionais para componentes */
     --text-color: #333;
     --text-color-light: #555;
     --background-color-light: #fff;
@@ -45,7 +45,7 @@
     --box-shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
 }
 
-/* Reset and base styles */
+/* Reset e estilos base */
 * {
     margin: 0;
     padding: 0;
@@ -60,14 +60,14 @@ body {
     color: var(--primary-color);
 }
 
-/* Global container styles */
+/* Estilos globais do container */
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: var(--spacing-sm);
 }
 
-/* Global button styles */
+/* Estilos globais de botões */
 .btn {
     padding: var(--spacing-xs) var(--spacing-sm);
     border: none;
@@ -108,7 +108,7 @@ body {
 }
 
 .btn:disabled:hover {
-    opacity: 0.7; /* Explicitly keep opacity on hover when disabled */
+    opacity: 0.7; /* Manter explicitamente a opacidade ao passar o mouse quando desabilitado */
 }
 
 .btn-secondary {
@@ -130,7 +130,7 @@ body {
     background-color: var(--error-color-dark);
 }
 
-/* Tooltip styles */
+/* Estilos de tooltip */
 .btn[data-tooltip]:not([data-tooltip=""]) {
     position: relative;
 }
@@ -176,7 +176,7 @@ body {
     visibility: visible;
 }
 
-/* Global form styles */
+/* Estilos globais de formulário */
 .form-group {
     margin-bottom: var(--spacing-sm);
 }
@@ -203,7 +203,7 @@ body {
     box-shadow: 0 0 0 1px var(--primary-color);
 }
 
-/* Global card styles */
+/* Estilos globais de cards */
 .card {
     background: white;
     border-radius: var(--border-radius-md);
@@ -213,7 +213,7 @@ body {
     border: 1px solid var(--border-color);
 }
 
-/* Global error and success messages */
+/* Mensagens globais de erro e sucesso */
 .error-message {
     color: var(--error-color);
     background-color: var(--error-background);
@@ -238,7 +238,7 @@ body {
     margin-top: var(--spacing-xs);
 }
 
-/* Global table styles */
+/* Estilos globais de tabela */
 .table-container {
     overflow-x: auto;
     background: white;
@@ -269,14 +269,14 @@ body {
     background-color: var(--background-color);
 }
 
-/* Responsive design */
+/* Design responsivo */
 @media (max-width: 768px) {
     .container {
         padding: var(--spacing-xs);
     }
 }
 
-/* Login and Registro page specific styles */
+/* Estilos específicos para páginas de Login e Registro */
 .login-container {
     display: flex;
     justify-content: center;
@@ -340,7 +340,7 @@ body {
     text-decoration: underline;
 }
 
-/* Password requirements styling */
+/* Estilização dos requisitos de senha */
 .password-requirements {
     margin-top: var(--spacing-xs);
     font-size: var(--font-size-small);
@@ -374,7 +374,7 @@ body {
     color: var(--success-color);
 }
 
-/* Google Sign-In styles */
+/* Estilos de Login com Google */
 .google-login-container {
     display: flex;
     justify-content: center;

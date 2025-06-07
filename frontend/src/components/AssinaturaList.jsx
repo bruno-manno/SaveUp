@@ -3,7 +3,7 @@ import { listarAssinaturas, deletarAssinatura, atualizarAssinatura } from '../ap
 import { FaEdit, FaTimes, FaRegTrashAlt, FaCheck } from 'react-icons/fa';
 import AssinaturaForm from './AssinaturaForm';
 
-// Helper function to format text capitalization
+// Função auxiliar para formatar capitalização do texto
 const formatText = (text, isSubscriptionName = false) => {
   if (!text) return '';
   if (isSubscriptionName) return text; // Keep subscription names as is
@@ -11,7 +11,9 @@ const formatText = (text, isSubscriptionName = false) => {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 };
 
-// Helper function to format date as dd/mm/yy
+// Manter nomes de assinaturas como estão
+
+// Função auxiliar para formatar data como dd/mm/yy
 const formatDate = (dateString) => {
   if (!dateString) return '';
   const date = new Date(dateString);
@@ -21,10 +23,12 @@ const formatDate = (dateString) => {
   return `${day}/${month}/${year}`;
 };
 
-// Helper function to calculate next due date
+// Mês é indexado em 0
+
+// Função auxiliar para calcular próxima data de vencimento
 const calculateNextDueDate = (currentDueDate, frequency, dataInicial, dataFinal) => {
   const date = new Date(currentDueDate);
-  // Ensure date is treated in local time to avoid timezone issues
+  // Garantir que a data seja tratada em horário local para evitar problemas de fuso horário
   date.setMinutes(date.getMinutes() + date.getTimezoneOffset());
 
   switch (frequency) {
@@ -41,22 +45,22 @@ const calculateNextDueDate = (currentDueDate, frequency, dataInicial, dataFinal)
       if (dataInicial && dataFinal) {
         const startDate = new Date(dataInicial);
         const endDate = new Date(dataFinal);
-        // Ensure dates are treated in local time for duration calculation
+        // Garantir que as datas sejam tratadas em horário local para cálculo de duração
         startDate.setMinutes(startDate.getMinutes() + startDate.getTimezoneOffset());
         endDate.setMinutes(endDate.getMinutes() + endDate.getTimezoneOffset());
 
         const durationInDays = Math.ceil(Math.abs(endDate - startDate) / (1000 * 60 * 60 * 24));
         date.setDate(date.getDate() + durationInDays);
       } else {
-        // Cannot calculate next date without initial and final dates for personalized
+        // Não é possível calcular próxima data sem datas inicial e final para personalizado
         console.error('Missing initial or final date for personalized frequency');
         return null;
       }
       break;
     default:
-      return null; // Should not happen with valid frequencies
+      return null; // Não deveria acontecer com frequências válidas
   }
-  // Return date in YYYY-MM-DD format
+  // Retorna data no formato YYYY-MM-DD
   return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
 };
 
@@ -67,7 +71,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
-  const [updatingId, setUpdatingId] = useState(null); // State to track which item is being marked as paid
+  const [updatingId, setUpdatingId] = useState(null); // Estado para rastrear qual item está sendo marcado como pago
 
   // Carrega a lista de assinaturas
   const refreshList = async () => {
@@ -136,17 +140,17 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
         return;
       }
 
-      // Create an updated subscription object with the new vencimento
+      // Cria um objeto de assinatura atualizado com o novo vencimento
       const updatedAssinatura = {
         ...assinatura,
-        vencimento: nextDueDate,
+        vencimento: nextDueDate
       };
 
-      // Call the update API (excluding id and user_id and created_at)
+      // Chama a API de atualização (excluindo id, user_id e created_at)
       const { id_assinatura, id_usuario, criado_em, ...dataToSend } = updatedAssinatura;
-      await atualizarAssinatura(id_assinatura, dataToSend);
+      await atualizarAssinatura(id_assinatura, dataToSend, true); // Pass isPaymentUpdate como um parâmetro separado
 
-      // Refresh the list to show the updated due date
+      // Atualiza a lista para mostrar a nova data de vencimento
       await refreshList();
 
     } catch (error) {
@@ -188,13 +192,13 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
             </thead>
             <tbody>
               {assinaturas
-                .slice() // Create a shallow copy to avoid modifying the original state directly
-                .sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento)) // Sort by due date
+                .slice() // Cria uma cópia superficial para evitar modificar o estado original diretamente
+                .sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento)) // Ordena por data de vencimento
                 .map((assinatura) => {
                   const now = new Date();
-                  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()); // Get today's date at midnight
+                  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()); // Obtém a data de hoje à meia-noite
                   const vencimentoDate = new Date(assinatura.vencimento);
-                  // Normalize vencimentoDate to midnight for comparison
+                  // Normaliza vencimentoDate para meia-noite para comparação
                   const vencimentoDateMidnight = new Date(vencimentoDate.getFullYear(), vencimentoDate.getMonth(), vencimentoDate.getDate());
 
                   const isPastDue = vencimentoDateMidnight < today;
@@ -202,7 +206,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                   const isDueThisMonth = 
                     vencimentoDate.getFullYear() === now.getFullYear() &&
                     vencimentoDate.getMonth() === now.getMonth() &&
-                    vencimentoDateMidnight >= today; // Ensure it's in the current month and not already passed today
+                    vencimentoDateMidnight >= today; // Garante que está no mês atual e não já passou hoje
 
                   let rowClassName = '';
                   if (isPastDue) {
@@ -211,7 +215,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                     rowClassName = 'assinatura-mes-atual';
                   }
 
-                  // Check if the subscription is currently being updated
+                  // Verifica se a assinatura está sendo atualizada atualmente
                   const isUpdating = updatingId === assinatura.id_assinatura;
 
                   return (
