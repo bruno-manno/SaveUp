@@ -9,8 +9,19 @@ const mg = mailgun.client({
 });
 
 const sendDueDateNotification = async (recipientEmail, userName, subscriptionName, dueDate) => {
+    if (!config.ENABLE_EMAILS) {
+        const dueDateObj = new Date(dueDate);
+        const today = new Date();
+        const daysUntilDue = Math.ceil((dueDateObj - today) / (1000 * 60 * 60 * 24));
+        
+        if (daysUntilDue > 7) {
+            console.log(`Notificação de vencimento para ${subscriptionName} agendada para daqui ${daysUntilDue} dias.`);
+            return;
+        }
+    }
+
     if (!config.MAILGUN_API_KEY || !config.MAILGUN_DOMAIN) {
-        console.warn('Mailgun API Key or Domain not configured. Skipping email notification.');
+        console.warn('Mailgun API Key ou Domain não configurados. Pulando notificação de email.');
         return;
     }
 
@@ -38,8 +49,19 @@ Equipe SaveUp`;
 };
 
 const sendMonthlySummaryEmail = async (recipientEmail, userName, subscriptions) => {
+    if (!config.ENABLE_EMAILS) {
+        const today = new Date();
+        const lastDayOfThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        const dayToSend = lastDayOfThisMonth - 7;
+
+        if (today.getDate() !== dayToSend) {
+            console.log(`Resumo mensal agendado para o dia ${dayToSend}. Hoje é dia ${today.getDate()}.`);
+            return;
+        }
+    }
+
     if (!config.MAILGUN_API_KEY || !config.MAILGUN_DOMAIN) {
-        console.warn('Mailgun API Key or Domain not configured. Skipping monthly summary email.');
+        console.warn('Mailgun API Key ou Domain não configurados. Pulando resumo mensal.');
         return;
     }
 
