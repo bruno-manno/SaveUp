@@ -158,7 +158,19 @@ exports.update = (req, res) => {
       }
 
       // Log the update
-      const detalhes = `Atualizada assinatura "${currentAssinatura.nome_assinatura}"`;
+      let detalhes = `Atualizada assinatura "${currentAssinatura.nome_assinatura}"`;
+
+      const oldVencimento = new Date(currentAssinatura.vencimento).toISOString().split('T')[0];
+      const newVencimento = new Date(updateData.vencimento).toISOString().split('T')[0];
+
+      if (updateData.vencimento && oldVencimento !== newVencimento) {
+        detalhes += ` (Vencimento: de ${oldVencimento} para ${newVencimento})`;
+      }
+      
+      if (isPaymentUpdate) {
+        detalhes += ` (Pagamento Registrado)`;
+      }
+
       LogAssinatura.registrar(id_assinatura, 'ATUALIZAR', detalhes, (logErr) => {
         if (logErr) {
           console.error('Erro ao registrar log de atualização:', logErr);
