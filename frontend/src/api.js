@@ -466,3 +466,17 @@ export const updateConfiguracao = async (chave, valor) => {
     return res.json();
 };
 
+/**
+ * Busca assinaturas próximas ao vencimento para exibição no banner de notificação.
+ * @returns {Promise<Array>} Lista de assinaturas próximas ao vencimento.
+ */
+export const getAssinaturasParaBannerNotificacao = async () => {
+    const res = await fetchWithRetry(`${API_URL}/assinaturas/notifications/banner`);
+
+    if (!res.ok) {
+        throw new Error('Erro ao buscar assinaturas para banner de notificação');
+    }
+
+    return res.json();
+};
+

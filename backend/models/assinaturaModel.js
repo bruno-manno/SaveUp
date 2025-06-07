@@ -58,6 +58,48 @@ exports.getAssinaturasVencidas = (callback) => {
   );
 };
 
+exports.getAssinaturasProximoMesParaEmail = (callback) => {
+  const sql = `
+    SELECT 
+        a.id_assinatura,
+        a.nome_assinatura,
+        a.valor,
+        a.vencimento,
+        u.id_usuario,
+        u.nome AS user_nome,
+        u.email AS user_email,
+        u.receber_notificacoes
+    FROM assinatura a
+    JOIN usuario u ON a.id_usuario = u.id_usuario
+    WHERE u.receber_notificacoes = TRUE
+      AND MONTH(a.vencimento) = MONTH(DATE_ADD(CURDATE(), INTERVAL 1 MONTH))
+      AND YEAR(a.vencimento) = YEAR(DATE_ADD(CURDATE(), INTERVAL 1 MONTH))
+    ORDER BY u.id_usuario, a.vencimento;
+  `;
+  db.query(sql, callback);
+};
+
+exports.getAssinaturasParaBannerNotificacao = (id_usuario, callback) => {
+  const sql = `
+    SELECT 
+        a.id_assinatura,
+        a.nome_assinatura,
+        a.vencimento,
+        a.valor,
+        u.id_usuario,
+        u.receber_notificacoes,
+        u.dias_antecedencia_notificacao
+    FROM assinatura a
+    JOIN usuario u ON a.id_usuario = u.id_usuario
+    WHERE u.id_usuario = ?
+      AND u.receber_notificacoes = TRUE
+      AND a.vencimento > CURDATE()
+      AND a.vencimento <= DATE_ADD(CURDATE(), INTERVAL u.dias_antecedencia_notificacao DAY)
+    ORDER BY a.vencimento;
+  `;
+  db.query(sql, [id_usuario], callback);
+};
+
 exports.verificarPropriedade = (id_assinatura, id_usuario, callback) => {
   db.query(
     'SELECT 1 FROM assinatura WHERE id_assinatura = ? AND id_usuario = ?',
