@@ -81,16 +81,57 @@ const Relatorio = {
   },
 
   gerarComparativoAnual: (id_usuario, callback) => {
-    // Get all yearly totals from gastos_anuais
+    const currentYear = new Date().getFullYear();
     const sql = `
+      WITH RECURSIVE anos AS (
+        SELECT ? as ano
+        UNION ALL
+        SELECT ano + 1
+        FROM anos
+        WHERE ano <= ?
+      ),
+      -- Get actual expenses from gastos_anuais
+      gastos_pago AS (
+        SELECT 
+          ano,
+          valor_total as total_pago
+        FROM gastos_anuais
+        WHERE id_usuario = ?
+      ),
+      -- Calculate expected expenses from subscriptions for future renewals
+      gastos_esperado_renovacoes AS (
+        SELECT 
+          YEAR(vencimento) as ano,
+          SUM(CASE 
+            WHEN frequencia = 'MENSAL' THEN valor * 12
+            WHEN frequencia = 'ANUAL' THEN valor
+            WHEN frequencia = 'SEMANAL' THEN valor * 52
+            WHEN frequencia = 'PERSONALIZADO' THEN valor
+            ELSE 0
+          END) as total_esperado_renovacoes
+        FROM assinatura
+        WHERE id_usuario = ?
+          AND vencimento >= CURDATE()
+          AND vencimento <= DATE_ADD(CURDATE(), INTERVAL 2 YEAR)
+        GROUP BY YEAR(vencimento)
+      )
       SELECT 
-        ano,
-        valor_total as total
-      FROM gastos_anuais
-      WHERE id_usuario = ?
-      ORDER BY ano DESC
+        a.ano,
+        COALESCE(gp.total_pago, 0) as total_pago,
+        COALESCE(ger.total_esperado_renovacoes, 0) as total_esperado_renovacoes
+      FROM anos a
+      LEFT JOIN gastos_pago gp ON a.ano = gp.ano
+      LEFT JOIN gastos_esperado_renovacoes ger ON a.ano = ger.ano
+      ORDER BY a.ano ASC;
     `;
-    db.query(sql, [id_usuario], callback);
+    db.query(sql, [currentYear, currentYear + 2, id_usuario, id_usuario], (err, results) => {
+      if (err) {
+        console.error("Erro ao gerar comparativo anual (modelo):", err);
+        return callback(err);
+      }
+      console.log("Resultados da query comparativoAnual:", results);
+      callback(null, results);
+    });
   },
 
   // New method to get total for a specific year

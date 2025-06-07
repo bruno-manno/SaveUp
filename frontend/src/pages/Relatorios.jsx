@@ -232,14 +232,20 @@ function Relatorios() {
                     <Bar
                         data={{
                             labels: dados.comparativoAnual.map(item => item.ano),
-                            datasets: [{
-                                label: 'Gastos Anuais',
-                                data: dados.comparativoAnual.map(item => item.total),
-                                backgroundColor: dados.comparativoAnual.map(item => {
-                                    const currentYear = new Date().getFullYear();
-                                    return item.ano <= currentYear ? '#4BC0C0' : 'rgba(75, 192, 192, 0.5)';
-                                }),
-                            }]
+                            datasets: [
+                                {
+                                    label: 'Gastos Pagos',
+                                    data: dados.comparativoAnual.map(item => parseFloat(item.total_pago) || 0),
+                                    backgroundColor: '#4BC0C0',
+                                    stack: 'comparativo'
+                                },
+                                {
+                                    label: 'Gastos Esperados (Renovações)',
+                                    data: dados.comparativoAnual.map(item => parseFloat(item.total_esperado_renovacoes) || 0),
+                                    backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                                    stack: 'comparativo'
+                                }
+                            ]
                         }}
                         options={{
                             responsive: true,
@@ -257,6 +263,26 @@ function Relatorios() {
                                             }
                                             return label;
                                         }
+                                    }
+                                },
+                                legend: {
+                                    position: 'top',
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Ano'
+                                    }
+                                },
+                                y: {
+                                    stacked: true,
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Valor Total (R$)'
                                     }
                                 }
                             }
