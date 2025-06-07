@@ -1,90 +1,206 @@
-# **server_saveup**  
+# SaveUp - Gerenciador de Assinaturas
 
-### 🔗 Fluxo geral (como tudo se conecta)  
-Usuário acessa o frontend (React).  
-Faz login ou cria conta (Registro).  
-Cadastra novas assinaturas pelo AssinaturaForm.  
-Assinaturas são enviadas ao backend via POST /assinaturas.  
-Backend salva no MySQL usando assinaturaModel.  
-Na tela Home, o frontend busca lista de assinaturas e o total gasto.  
-Chamadas GET para /assinaturas e /relatorios.  
-Dados são exibidos no Dashboard.  
+SaveUp é uma aplicação web profissional para gerenciar suas assinaturas e gastos recorrentes, ajudando você a manter o controle das suas finanças.
 
-## Descrição detalhada  
-### 📂 Pasta raiz: gestor-assinaturas  
-Pasta principal que contém backend e frontend, separando as responsabilidades do projeto.  
-  
-## 📂 backend (Servidor - Node.js com Express)  
-### 📂 controllers  
-Armazena a lógica das operações (criar, listar, etc.), ou seja, o que cada endpoint faz. É aqui que chamamos os models e tratamos a resposta HTTP.
-  
-usuarioController.js: Cria e lista usuários.  
-assinaturaController.js: Cria e lista assinaturas.  
-notificacaoController.js: Cria e lista notificações.  
-relatorioController.js: Calcula o total gasto de um usuário.  
-  
-### 📂 models  
-Define a camada de acesso ao banco de dados. Cada arquivo representa uma tabela, com funções de INSERT, SELECT, etc. 
-  
-usuarioModel.js: Interage com a tabela usuario.  
-assinaturaModel.js: Interage com a tabela assinatura.  
-notificacaoModel.js: Interage com a tabela notificacao.  
-relatorioModel.js: Consulta agregada de gastos com assinaturas.  
-  
-### 📂 routes  
-Define os endpoints da API. Cada arquivo agrupa as rotas relacionadas a uma funcionalidade (usuários, assinaturas, notificações e relatórios).  
-  
-usuarioRoutes.js: Define /usuarios com rotas POST e GET.  
-assinaturaRoutes.js: Define /assinaturas com rotas POST e GET.  
-notificacaoRoutes.js: Define /notificacoes com rotas POST e GET.  
-relatorioRoutes.js: Define /relatorios com rota GET.  
-  
-### 📄 app.js (orquestrador principal)  
-Inicializa o Express.  
-  
+## 🚀 Funcionalidades Atuais
+
+### Autenticação
+- Login com email e senha
+- Login com Google (OAuth2)
+- Registro de novos usuários
+- Recuperação de senha
+- Proteção de rotas autenticadas
+
+### Gerenciamento de Assinaturas
+- Cadastro de novas assinaturas
+- Edição de assinaturas existentes
+- Exclusão de assinaturas
+- Visualização detalhada de cada assinatura
+- Categorização de assinaturas
+- Notificações de vencimento
+
+### Dashboard
+- Visão geral dos gastos mensais
+- Gráficos de gastos por categoria
+- Histórico de pagamentos
+- Previsão de gastos futuros
+- Resumo financeiro
+
+### Relatórios
+- Relatórios detalhados de gastos
+- Exportação de dados
+- Análise de tendências
+- Comparativo mensal
+
+### Configurações
+- Perfil do usuário
+- Preferências de notificação
+- Configurações de conta
+- Gerenciamento de sessões
+
+## 🎯 Funcionalidades Opcionais
+
+### Teste
+- Login de teste disponível para demonstração
+- Dados fictícios para visualização
+- Ambiente de demonstração
+
+### Notificações
+- Notificações por email
+- Alertas de vencimento
+- Lembretes personalizados
+- Notificações push (em desenvolvimento)
+
+## 🔮 Próximas Funcionalidades
+
+### Inteligência Artificial
+- Sugestões personalizadas de economia
+- Análise de padrões de gastos
+- Recomendações de cancelamento
+- Previsão de gastos futuros
+
+### Internacionalização
+- Suporte a múltiplos idiomas
+- Localização de moedas
+- Formatos de data regionais
+- Tradução automática
+
+### Tema Escuro
+- Modo escuro
+- Temas personalizáveis
+- Cores adaptativas
+- Preferências de contraste
+
+### Mobile
+- Aplicativo mobile nativo
+- Notificações push
+- Sincronização offline
+- Biometria
+
+### Integrações
+- Importação de extratos bancários
+- Sincronização com apps de finanças
+- Exportação para planilhas
+- API pública
+
+## 🛠️ Tecnologias Utilizadas
+
+### Backend
+- Node.js
+- Express.js
+- MySQL
+- JWT para autenticação
+- CORS para segurança
+
+### Frontend
+- React.js
+- React Router
+- CSS Modules
+- Google OAuth
+- Axios para requisições
+
+## 📦 Estrutura do Projeto
+
+### 📂 backend (Servidor - Node.js)
+#### 📄 server.js
 Aplica CORS para permitir requisições do frontend.  
 Configura as rotas importando os arquivos de routes.  
 Sobe o servidor na porta 3001.  
-  
-### 📄 db.js (conexão com o banco)  
-Cria a conexão com o MySQL (host, user, senha e database).  
-  
+
+#### 📄 db.js (conexão com o banco)
+Cria a conexão com o MySQL (host, usuário, senha e banco de dados).  
 Exporta essa conexão para ser usada nos models.  
-### 📄 config.js (futuro)  
+
+#### 📄 config.js (futuro)
 Pode armazenar informações como porta, URL do banco, etc.  
-Útil para separar configurações em dev, homologação e produção.  
-  
-## 📂 frontend (Cliente - React)  
-### 📂 components  
+Útil para separar configurações em desenvolvimento, homologação e produção.  
+
+### 📂 frontend (Cliente - React)
+#### 📂 components
 Componentes reutilizáveis e pequenos blocos de interface.  
-  
-AssinaturaForm.jsx: Formulário para cadastrar nova assinatura.  
-AssinaturasList.jsx (pode ser criado depois): Lista simples de assinaturas.  
-Dashboard.jsx (pode crescer): Painel principal com gráficos e resumos.  
-Notificacoes.jsx (opcional): Lista de notificações futuras.  
-  
-### 📂 pages  
+
+- AssinaturaForm.jsx: Formulário para cadastrar nova assinatura
+- AssinaturasList.jsx: Lista de assinaturas com filtros e ordenação
+- Dashboard.jsx: Painel principal com gráficos e resumos
+- Notificacoes.jsx: Lista de notificações e alertas
+- Navigation.jsx: Menu de navegação principal
+- Layout.jsx: Estrutura base da aplicação
+
+#### 📂 pages
 Telas principais do sistema, cada uma é uma página completa.  
-  
-Login.jsx: Tela inicial com formulário de login.  
-Registro.jsx: Tela de criação de conta.  
-Home.jsx: Tela principal após login, mostrando Dashboard, assinaturas e gastos.  
-Relatorios.jsx (opcional): Tela focada apenas nos gráficos e relatórios.  
-  
-### 📂 assets  
+
+- Login.jsx: Tela inicial com formulário de login
+- Registro.jsx: Tela de criação de conta
+- Home.jsx: Tela principal após login, mostrando Dashboard, assinaturas e gastos
+- Relatorios.jsx: Tela focada nos gráficos e relatórios
+- Notificacoes.jsx: Gerenciamento de notificações
+- Configuracoes.jsx: Configurações do usuário e sistema
+
+#### 📂 assets
 Armazena imagens, ícones e arquivos CSS.  
-  
-logo.png: Logomarca do sistema (pode adicionar depois).  
-styles.css: Estilo geral do frontend.  
-  
-### 📄 App.jsx  
+
+- logo.png: Logomarca do sistema
+- styles/: Diretório com arquivos CSS organizados
+  - global.css: Estilos globais
+  - layout.css: Estilos de layout
+  - components/: Estilos específicos de componentes
+  - pages/: Estilos específicos de páginas
+
+#### 📄 App.jsx
 Configura o React Router.  
-  
 Define as rotas e quais páginas serão renderizadas em cada URL.  
-  
-## 📄 index.jsx  
+
+#### 📄 index.jsx
 Ponto de entrada do React.  
 Renderiza o App.jsx dentro da div#root.  
-  
-## 📄 api.js (opcional)  
-Pode centralizar todas as chamadas de API (fetch) para facilitar manutenção.  
+
+#### 📄 api.js
+Centraliza todas as chamadas de API (fetch) para facilitar manutenção.
+
+## 🚀 Como Executar
+
+1. Clone o repositório
+2. Instale as dependências:
+   ```bash
+   # Backend
+   cd backend
+   npm install
+
+   # Frontend
+   cd frontend
+   npm install
+   ```
+3. Configure as variáveis de ambiente:
+   - Crie um arquivo `.env` no backend
+   - Crie um arquivo `.env` no frontend
+4. Inicie os servidores:
+   ```bash
+   # Backend
+   cd backend
+   npm start
+
+   # Frontend
+   cd frontend
+   npm start
+   ```
+
+## 📝 Licença
+
+Este software é proprietário e confidencial. Todos os direitos reservados. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+## 🔒 Segurança e Privacidade
+
+- Dados criptografados em trânsito e em repouso
+- Conformidade com LGPD
+- Política de privacidade detalhada
+- Termos de uso claros
+
+## 🤝 Parcerias e Integrações
+
+Estamos abertos a parcerias com:
+- Provedores de serviços financeiros
+- Empresas de software
+- Consultores financeiros
+- Revendedores
+
+Para discutir oportunidades de parceria, entre em contato através de [brunommanno@gmail.com].
