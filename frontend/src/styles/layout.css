@@ -63,6 +63,16 @@
     color: var(--secondary-color);
 }
 
+.sidebar-link.active-link {
+    background-color: rgba(85, 85, 85, 0.1); /* Subtle light gray */
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.sidebar-link.active-link .sidebar-icon {
+    color: var(--primary-color);
+}
+
 .sidebar-icon {
     font-size: var(--font-size-large);
     margin-right: var(--spacing-sm);

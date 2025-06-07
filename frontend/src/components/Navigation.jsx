@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { FaHome, FaChartBar, FaRocketchat, FaHistory, FaCog, FaSignOutAlt } from 'react-icons/fa';
 import logo from '../assets/logo.png';
 
 function Navigation() {
     const navigate = useNavigate();
+    const location = useLocation(); // Get current location
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
     const handleLogout = () => {
@@ -23,6 +24,11 @@ function Navigation() {
         setShowConfirmDialog(false);
     };
 
+    // Helper function to determine if a link is active
+    const isLinkActive = (path) => {
+        return location.pathname === path;
+    };
+
     return (
         <>
             <nav className="sidebar">
@@ -32,31 +38,31 @@ function Navigation() {
                 </div>
                 <ul className="sidebar-links">
                     <li>
-                        <Link to="/home" className="sidebar-link">
+                        <Link to="/home" className={`sidebar-link ${isLinkActive('/home') ? 'active-link' : ''}`}>
                             <FaHome className="sidebar-icon" />
                             <span>Dashboard</span>
                         </Link>
                     </li>
                     <li>
-                        <Link to="/relatorios" className="sidebar-link">
+                        <Link to="/relatorios" className={`sidebar-link ${isLinkActive('/relatorios') ? 'active-link' : ''}`}>
                             <FaChartBar className="sidebar-icon" />
                             <span>Relatórios</span>
                         </Link>
                     </li>
                     <li>
-                        <Link to="/notificacoes" className="sidebar-link">
+                        <Link to="/notificacoes" className={`sidebar-link ${isLinkActive('/notificacoes') ? 'active-link' : ''}`}>
                             <FaRocketchat className="sidebar-icon" />
                             <span>Sugestões IA</span>
                         </Link>
                     </li>
                     <li>
-                        <Link to="/logs" className="sidebar-link">
+                        <Link to="/logs" className={`sidebar-link ${isLinkActive('/logs') ? 'active-link' : ''}`}>
                             <FaHistory className="sidebar-icon" />
                             <span>Histórico</span>
                         </Link>
                     </li>
                     <li>
-                        <Link to="/configuracoes" className="sidebar-link">
+                        <Link to="/configuracoes" className={`sidebar-link ${isLinkActive('/configuracoes') ? 'active-link' : ''}`}>
                             <FaCog className="sidebar-icon" />
                             <span>Configurações</span>
                         </Link>
