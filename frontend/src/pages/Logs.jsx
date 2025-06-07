@@ -109,7 +109,6 @@ function LogAssinatura() {
             {erro && <div className="error-message">{erro}</div>}
 
             <div className="card">
-                <h2 className="card-header">Histórico de Alterações</h2>
                 {logs.length === 0 ? (
                     <p className="card-subheader">Nenhum registro encontrado.</p>
                 ) : (

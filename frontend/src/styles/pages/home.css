@@ -108,10 +108,11 @@
 
 .assinaturas-container {
     background: white;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
     padding: var(--spacing-md);
     min-height: 400px;
+    border: 1px solid var(--border-color);
 }
 
 /* Floating Action Button */

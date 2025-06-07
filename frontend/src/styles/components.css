@@ -264,6 +264,10 @@
     text-align: center; /* Center all text */
 }
 
+.assinaturas-table td:first-child {
+    text-align: left; /* Keep the name column content left-aligned */
+}
+
 .btn-sm {
     padding: var(--spacing-extra-small);
     font-size: var(--font-size-small);

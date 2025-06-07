@@ -68,7 +68,6 @@ function Notificacoes() {
             {erro && <div className="error-message">{erro}</div>}
 
             <div className="card">
-                <h2 className="card-header">Sugestões para Economia</h2>
                 {sugestoes.length === 0 ? (
                     <p className="card-subheader">Nenhuma sugestão disponível no momento.</p>
                 ) : (
