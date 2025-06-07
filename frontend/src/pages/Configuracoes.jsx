@@ -83,7 +83,6 @@ function Configuracoes() {
             <h1 className="page-title">Configurações</h1>
             
             {erro && <div className="settings-message error">{erro}</div>}
-            {sucesso && <div className="settings-message success">{sucesso}</div>}
 
             <form onSubmit={salvarConfiguracoes}>
                 <div className="settings-section">
@@ -171,6 +170,7 @@ function Configuracoes() {
                 </div>
 
                 <div className="settings-actions">
+                    {sucesso && <div className="settings-message success">{sucesso}</div>}
                     <button
                         type="submit"
                         className="btn btn-primary"

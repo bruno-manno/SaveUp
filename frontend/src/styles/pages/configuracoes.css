@@ -97,7 +97,8 @@
 
 .settings-actions {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: row;
+    align-items: center;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-sm);
     padding-top: var(--spacing-sm);
@@ -110,6 +111,11 @@
     font-size: var(--font-size-normal);
     font-weight: 500;
     transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
 }
 
 .settings-actions button:hover {
@@ -117,12 +123,14 @@
 }
 
 .settings-message {
-    padding: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: var(--border-radius-md);
-    margin-bottom: var(--spacing-sm);
     font-weight: 500;
     animation: fadeIn 0.3s ease;
     font-size: var(--font-size-small);
+    height: 36px;
+    display: flex;
+    align-items: center;
 }
 
 .settings-message.success {
@@ -154,10 +162,17 @@
 
     .settings-actions {
         flex-direction: column;
+        align-items: stretch;
     }
 
     .settings-actions button {
         width: 100%;
+        margin-left: 0;
+    }
+
+    .settings-message {
+        margin-top: var(--spacing-xs);
+        text-align: center;
     }
 
     .settings-option {
