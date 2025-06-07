@@ -168,6 +168,22 @@
     flex-direction: column;
 }
 
+/* Confirmation modal specific styles */
+.modal-content.modal-confirm {
+    max-width: 400px;
+    width: 90%;
+}
+
+.modal-content.modal-confirm .modal-body {
+    text-align: center;
+    padding: var(--spacing-md);
+}
+
+.modal-content.modal-confirm .modal-body p {
+    margin: 0;
+    line-height: 1.5;
+}
+
 .modal-header {
     position: sticky;
     top: 0;

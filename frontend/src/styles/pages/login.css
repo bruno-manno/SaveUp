@@ -4,51 +4,76 @@
     align-items: center;
     justify-content: center;
     background-color: var(--background-color);
+    padding: var(--spacing-md);
 }
 
 .login-card {
     width: 100%;
-    max-width: 400px;
-    padding: var(--spacing-lg);
+    max-width: 360px;
+    padding: var(--spacing-md);
 }
 
 .login-header {
     text-align: center;
-    margin-bottom: var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
 }
 
 .login-logo {
-    width: 150px;
-    margin-bottom: var(--spacing-md);
+    width: 120px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .login-title {
     color: var(--primary-color);
-    font-size: var(--font-size-xxlarge);
+    font-size: var(--font-size-xlarge);
     margin-bottom: var(--spacing-xs);
 }
 
 .login-subtitle {
     color: var(--secondary-color);
-    font-size: var(--font-size-normal);
+    font-size: var(--font-size-small);
 }
 
 .login-form {
-    margin-top: var(--spacing-lg);
+    margin-top: var(--spacing-md);
 }
 
 .login-footer {
     text-align: center;
-    margin-top: var(--spacing-lg);
+    margin-top: var(--spacing-md);
     color: var(--secondary-color);
+    font-size: var(--font-size-small);
 }
 
 .login-footer a {
-    color: var(--primary-color);
+    color: #0066cc;
     text-decoration: none;
-    font-weight: 500;
+    font-weight: normal;
+    transition: color 0.2s ease;
 }
 
 .login-footer a:hover {
+    color: #004c99;
     text-decoration: underline;
+}
+
+/* Adjust form spacing */
+.login-form .form-group {
+    margin-bottom: var(--spacing-xs);
+}
+
+.login-form .form-label {
+    margin-bottom: 4px;
+}
+
+/* Adjust button spacing */
+.login-form button,
+.google-login-container,
+.login-footer {
+    margin-top: var(--spacing-sm);
+}
+
+/* Adjust divider spacing */
+.divider {
+    margin: var(--spacing-sm) 0;
 } 

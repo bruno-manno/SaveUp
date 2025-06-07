@@ -160,13 +160,21 @@ export default function Home() {
             {/* Modal de Confirmação de Saída */}
             {showExitConfirm && (
                 <div className="modal-overlay">
-                    <div className="modal-content modal-confirm-exit">
+                    <div className="modal-content modal-confirm">
                         <div className="modal-header">
                             <h2>Confirmar Saída</h2>
+                            <button 
+                                className="modal-close"
+                                onClick={handleCancelClose}
+                                title="Fechar"
+                            >
+                                <FaTimes />
+                            </button>
                         </div>
                         <div className="modal-body">
                             <p>
-                                Tem certeza que deseja sair?<br />As alterações não salvas serão perdidas.
+                                Tem certeza que deseja sair?<br />
+                                As alterações não salvas serão perdidas.
                             </p>
                         </div>
                         <div className="modal-actions">

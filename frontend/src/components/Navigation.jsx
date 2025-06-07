@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { FaHome, FaChartBar, FaRocketchat, FaHistory, FaCog, FaSignOutAlt } from 'react-icons/fa';
+import { FaHome, FaChartBar, FaRocketchat, FaHistory, FaCog, FaSignOutAlt, FaTimes } from 'react-icons/fa';
 import logo from '../assets/logo.png';
 
 function Navigation() {
@@ -77,14 +77,33 @@ function Navigation() {
             {/* Confirmation Dialog */}
             {showConfirmDialog && (
                 <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h2>Confirmar Saída</h2>
-                        <p>Tem certeza que deseja sair da aplicação?</p>
+                    <div className="modal-content modal-confirm">
+                        <div className="modal-header">
+                            <h2>Confirmar Saída</h2>
+                            <button 
+                                className="modal-close"
+                                onClick={closeConfirmDialog}
+                                title="Fechar"
+                            >
+                                <FaTimes />
+                            </button>
+                        </div>
+                        <div className="modal-body">
+                            <p>
+                                Tem certeza que deseja sair da aplicação?
+                            </p>
+                        </div>
                         <div className="modal-actions">
-                            <button className="btn btn-secondary" onClick={closeConfirmDialog}>
+                            <button 
+                                className="btn btn-secondary"
+                                onClick={closeConfirmDialog}
+                            >
                                 Cancelar
                             </button>
-                            <button className="btn btn-danger" onClick={handleLogout}>
+                            <button 
+                                className="btn btn-danger"
+                                onClick={handleLogout}
+                            >
                                 Sair
                             </button>
                         </div>
