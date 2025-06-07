@@ -233,31 +233,26 @@ export const criarAssinatura = async (assinatura) => {
 /**
  * Atualiza uma assinatura existente
  * @param {number} id - ID da assinatura
- * @param {Object} dados - Novos dados da assinatura
+ * @param {Object} data - Novos dados da assinatura
+ * @param {boolean} isPaymentUpdate - Indica se é uma atualização de pagamento
  * @returns {Promise<Object>} Assinatura atualizada
  */
-export const atualizarAssinatura = async (id, dados) => {
-    try {
-        const response = await fetch(`${API_URL}/assinaturas/${id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
-            },
-            body: JSON.stringify(dados)
-        });
+export const atualizarAssinatura = async (id, data, isPaymentUpdate = false) => {
+    const response = await fetch(`${API_URL}/assinaturas/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ ...data, isPaymentUpdate })
+    });
 
-        if (!response.ok) {
-            // Read the error details from the response body
-            const errorDetails = await response.json().catch(() => ({ message: response.statusText }));
-            throw new Error(`Erro ao atualizar assinatura: ${response.status} - ${errorDetails.message || JSON.stringify(errorDetails)}`);
-        }
-
-        return await response.json();
-    } catch (error) {
-        console.error('Erro ao atualizar assinatura:', error);
-        throw error;
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Erro ao atualizar assinatura');
     }
+
+    return response.json();
 };
 
 /**

@@ -139,12 +139,12 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
       // Create an updated subscription object with the new vencimento
       const updatedAssinatura = {
         ...assinatura,
-        vencimento: nextDueDate,
+        vencimento: nextDueDate
       };
 
       // Call the update API (excluding id and user_id and created_at)
       const { id_assinatura, id_usuario, criado_em, ...dataToSend } = updatedAssinatura;
-      await atualizarAssinatura(id_assinatura, dataToSend);
+      await atualizarAssinatura(id_assinatura, dataToSend, true); // Pass isPaymentUpdate as a separate parameter
 
       // Refresh the list to show the updated due date
       await refreshList();

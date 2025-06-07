@@ -1,5 +1,6 @@
 const assinaturaModel = require('../models/assinaturaModel');
 const LogAssinatura = require('../models/logAssinaturaModel');
+const GastosAnuais = require('../models/gastosAnuaisModel');
 const { calcularProximoVencimento, validarPeriodo } = require('../utils/dateUtils');
 
 exports.getAll = (req, res) => {
@@ -112,10 +113,11 @@ exports.update = (req, res) => {
     }
   }
 
-  // Remove fields that shouldn't be updated
-  const { id_assinatura: _, id_usuario: __, criado_em: ___, ...updateData } = req.body;
+  // Store isPaymentUpdate flag and remove it from updateData
+  const isPaymentUpdate = req.body.isPaymentUpdate;
+  const { id_assinatura: _, id_usuario: __, criado_em: ___, isPaymentUpdate: ____, ...updateData } = req.body;
 
-  // First, get the current assinatura to compare changes
+  // First get the current subscription to check if it's a payment update
   assinaturaModel.getById(id_assinatura, (err, results) => {
     if (err) {
       console.error('Erro ao buscar assinatura:', err);
@@ -130,18 +132,24 @@ exports.update = (req, res) => {
       });
     }
 
-    const assinaturaAtual = results[0];
-    const mudancas = [];
+    const currentAssinatura = results[0];
 
-    // Compare the changed fields
-    Object.keys(updateData).forEach(campo => {
-      if (updateData[campo] !== assinaturaAtual[campo]) {
-        mudancas.push(`${campo}: ${assinaturaAtual[campo]} -> ${updateData[campo]}`);
-      }
-    });
+    // Check if this is a payment update (vencimento is being updated)
+    // Only update yearly expenses if this is a payment update (marked as paid)
+    if (updateData.vencimento && 
+        updateData.vencimento !== currentAssinatura.vencimento && 
+        isPaymentUpdate) {
+      // Update yearly expenses
+      GastosAnuais.atualizarTotalAnual(currentAssinatura.id_usuario, currentAssinatura.valor, (err) => {
+        if (err) {
+          console.error('Erro ao atualizar gastos anuais:', err);
+          // Continue with the update even if yearly expenses update fails
+        }
+      });
+    }
 
-    // Update the assinatura
-    assinaturaModel.update(id_assinatura, updateData, (err) => {
+    // Proceed with the subscription update
+    assinaturaModel.update(id_assinatura, updateData, (err, result) => {
       if (err) {
         console.error('Erro ao atualizar assinatura:', err);
         return res.status(500).json({ 
@@ -149,14 +157,12 @@ exports.update = (req, res) => {
         });
       }
 
-      // Register the update log
-      const detalhes = mudancas.length > 0 
-        ? `Alterações: ${mudancas.join(', ')}`
-        : 'Atualização realizada';
+      // Log the update
+      const detalhes = `Atualizada assinatura "${currentAssinatura.nome_assinatura}"`;
       LogAssinatura.registrar(id_assinatura, 'ATUALIZAR', detalhes, (logErr) => {
         if (logErr) {
           console.error('Erro ao registrar log de atualização:', logErr);
-          // Don't fail the operation if the log fails
+          // Don't fail the operation if logging fails
         }
       });
 

@@ -165,3 +165,21 @@ CREATE TABLE `api_conector` (
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;
+
+
+-- 11) Create `gastos_anuais`
+CREATE TABLE `gastos_anuais` (
+  `id_gasto` INT AUTO_INCREMENT PRIMARY KEY,
+  `id_usuario` INT,
+  `ano` INT,
+  `valor_total` DECIMAL(10,2) DEFAULT 0,
+  `ultima_atualizacao` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX (`id_usuario`),
+  UNIQUE KEY `unique_usuario_ano` (`id_usuario`, `ano`),
+  CONSTRAINT `fk_gastosanuais_usuario`
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuario`(`id_usuario`)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
