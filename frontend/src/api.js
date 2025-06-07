@@ -26,31 +26,6 @@ const updateTokens = (tokens) => {
 };
 
 /**
- * Função para fazer refresh do token
- * @returns {Promise<Object>} Novos tokens
- */
-const refreshToken = async () => {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-        throw new Error('Sem token de atualização');
-    }
-
-    const res = await fetch(`${API_URL}/auth/refresh-token`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
-    });
-
-    if (!res.ok) {
-        throw new Error('Failed to refresh token');
-    }
-
-    const tokens = await res.json();
-    updateTokens(tokens);
-    return tokens;
-};
-
-/**
  * Função auxiliar para fazer requisições com retry em caso de token expirado
  * @param {string} url - URL da requisição
  * @param {Object} options - Opções da requisição
@@ -106,7 +81,6 @@ const fetchWithRetry = async (url, options = {}) => {
                 }
                 return retryResponse;
             } catch (refreshError) {
-                // console.error('Erro ao atualizar token:', refreshError);
                 // Limpa os tokens inválidos
                 localStorage.removeItem('accessToken');
                 localStorage.removeItem('refreshToken');
@@ -116,7 +90,6 @@ const fetchWithRetry = async (url, options = {}) => {
         
         return response;
     } catch (error) {
-        // console.error('Erro na requisição:', error);
         throw error;
     }
 };

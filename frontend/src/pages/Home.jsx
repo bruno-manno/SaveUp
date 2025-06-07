@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getRelatorioTotal, getAssinaturasParaBannerNotificacao } from '../api';
 import AssinaturaList from '../components/AssinaturaList';
 import AssinaturaForm from '../components/AssinaturaForm';
@@ -21,17 +21,17 @@ export default function Home() {
     const assinaturaListRef = React.useRef(null);
 
     // Carrega o total de gastos ao montar o componente
-    const carregarTotal = async () => {
+    const carregarTotal = useCallback(async () => {
         try {
             const total = await getRelatorioTotal();
             setTotalGasto(total);
         } catch (error) {
             console.error('Erro ao carregar total:', error);
         }
-    };
+    }, []);
 
     // Carrega as notificações para o banner
-    const carregarBannerNotifications = async () => {
+    const carregarBannerNotifications = useCallback(async () => {
         try {
             const notifications = await getAssinaturasParaBannerNotificacao();
             setBannerNotifications(notifications);
@@ -41,10 +41,10 @@ export default function Home() {
             setBannerNotifications([]);
             setShowBannerNotification(false);
         }
-    };
+    }, []);
 
     // Lida com o sucesso ao adicionar/atualizar uma nova assinatura
-    const handleNewSuccess = () => {
+    const handleNewSuccess = useCallback(() => {
         setShowNewForm(false);
         setShowSuccessMessage(true);
         carregarTotal();
@@ -53,7 +53,7 @@ export default function Home() {
             assinaturaListRef.current.refreshList();
         }
         setTimeout(() => setShowSuccessMessage(false), 3000);
-    };
+    }, [carregarTotal, carregarBannerNotifications]);
 
     // Lida com a tentativa de fechar o formulário de nova assinatura
     const handleCloseForm = () => {
@@ -75,10 +75,10 @@ export default function Home() {
     useEffect(() => {
         carregarTotal();
         carregarBannerNotifications();
-    }, []);
+    }, [carregarTotal, carregarBannerNotifications]);
 
     return (
-        <div className="home-container">
+        <div className="container">
             <div className="dashboard-header">
                 <h1>Dashboard</h1>
                 <div className="total-gasto">
@@ -109,7 +109,10 @@ export default function Home() {
             )}
 
             <div className="assinaturas-container">
-                <AssinaturaList ref={assinaturaListRef} onUpdate={carregarTotal} />
+                <AssinaturaList 
+                    ref={assinaturaListRef} 
+                    onUpdate={carregarTotal} 
+                />
             </div>
 
             {/* Botão de Ação Flutuante */}
