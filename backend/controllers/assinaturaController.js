@@ -211,3 +211,17 @@ exports.remove = (req, res) => {
     });
   });
 };
+
+exports.getAssinaturasParaBanner = (req, res) => {
+  const id_usuario = req.user.id;
+
+  assinaturaModel.getAssinaturasParaBannerNotificacao(id_usuario, (err, results) => {
+    if (err) {
+      console.error('Erro ao buscar assinaturas para banner de notificação:', err);
+      return res.status(500).json({ 
+        message: 'Erro ao buscar assinaturas para banner de notificação.' 
+      });
+    }
+    res.json(results);
+  });
+};

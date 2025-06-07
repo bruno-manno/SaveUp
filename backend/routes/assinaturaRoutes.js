@@ -5,6 +5,7 @@ const auth = require('../middleware/authMiddleware');
 
 router.use(auth);
 router.get('/', controller.getAll);
+router.get('/notifications/banner', controller.getAssinaturasParaBanner);
 router.post('/', controller.create);
 router.put('/:id', controller.update);
 router.delete('/:id', controller.remove);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getRelatorioTotal } from '../api';
+import { getRelatorioTotal, getAssinaturasParaBannerNotificacao } from '../api';
 import AssinaturaList from '../components/AssinaturaList';
 import AssinaturaForm from '../components/AssinaturaForm';
 import { FaPlus, FaTimes } from 'react-icons/fa';
@@ -14,6 +14,8 @@ export default function Home() {
     const [showNewForm, setShowNewForm] = useState(false);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const [bannerNotifications, setBannerNotifications] = useState([]);
+    const [showBannerNotification, setShowBannerNotification] = useState(true);
 
     // Ref to the AssinaturaList component
     const assinaturaListRef = React.useRef(null);
@@ -28,21 +30,34 @@ export default function Home() {
         }
     };
 
+    // Carrega as notificações para o banner
+    const carregarBannerNotifications = async () => {
+        try {
+            const notifications = await getAssinaturasParaBannerNotificacao();
+            setBannerNotifications(notifications);
+            setShowBannerNotification(true);
+        } catch (error) {
+            console.error('Erro ao carregar notificações do banner:', error);
+            setBannerNotifications([]);
+            setShowBannerNotification(false);
+        }
+    };
+
     // Lida com o sucesso ao adicionar/atualizar uma nova assinatura
     const handleNewSuccess = () => {
         setShowNewForm(false);
         setShowSuccessMessage(true);
-        carregarTotal(); // Recarrega o total após salvar
-        // Refresh the subscription list
+        carregarTotal();
+        carregarBannerNotifications();
         if (assinaturaListRef.current) {
             assinaturaListRef.current.refreshList();
         }
-        setTimeout(() => setShowSuccessMessage(false), 3000); // Esconde a mensagem após 3 segundos
+        setTimeout(() => setShowSuccessMessage(false), 3000);
     };
 
     // Lida com a tentativa de fechar o formulário de nova assinatura
     const handleCloseForm = () => {
-        setShowExitConfirm(true); // Mostra o modal de confirmação de saída
+        setShowExitConfirm(true);
     };
 
     // Lida com a confirmação de saída sem salvar
@@ -56,9 +71,10 @@ export default function Home() {
         setShowExitConfirm(false);
     };
 
-    // Efeito para carregar o total de gastos na montagem do componente
+    // Efeito para carregar o total de gastos e as notificações na montagem do componente
     useEffect(() => {
         carregarTotal();
+        carregarBannerNotifications();
     }, []);
 
     return (
@@ -70,6 +86,27 @@ export default function Home() {
                     <strong>R$ {parseFloat(totalGasto || 0).toFixed(2)}</strong>
                 </div>
             </div>
+
+            {showBannerNotification && bannerNotifications.length > 0 && (
+                <div className="banner-notification">
+                    <ul>
+                        {bannerNotifications.map((sub, index) => (
+                            <li key={index}>
+                                <strong>{sub.nome_assinatura}</strong> vence em 
+                                {new Date(sub.vencimento).toLocaleDateString('pt-BR')}
+                                &nbsp;(R$ {parseFloat(sub.valor).toFixed(2).replace('.', ',')})
+                            </li>
+                        ))}
+                    </ul>
+                    <button 
+                        className="banner-close-button"
+                        onClick={() => setShowBannerNotification(false)}
+                        title="Fechar Notificação"
+                    >
+                        <FaTimes />
+                    </button>
+                </div>
+            )}
 
             <div className="assinaturas-container">
                 <AssinaturaList ref={assinaturaListRef} onUpdate={carregarTotal} />

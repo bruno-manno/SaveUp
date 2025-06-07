@@ -71,7 +71,7 @@
 }
 
 .dashboard-header {
-    margin-bottom: var(--spacing-lg);
+    margin-bottom: var(--spacing-sm);
 }
 
 .dashboard-header h1 {
@@ -315,4 +315,67 @@
     0%, 100% { transform: translateX(0); }
     10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
     20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.banner-notification {
+    background-color: var(--error-color-light);
+    color: var(--error-color-dark);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-md);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--font-size-small);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.banner-notification::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    background-color: var(--error-color);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.3);
+}
+
+.banner-notification h2 {
+    /* Removed title, so this block is now redundant. But keep if it was needed for other h2 */
+}
+
+.banner-notification ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.banner-notification li {
+    margin-bottom: 0;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.banner-close-button {
+    background: none;
+    border: none;
+    color: var(--error-color-dark);
+    font-size: var(--font-size-normal);
+    cursor: pointer;
+    padding: var(--spacing-xxs);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.banner-close-button:hover {
+    background-color: rgba(0, 0, 0, 0.1);
 } 
