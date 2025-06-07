@@ -47,13 +47,15 @@ function Configuracoes() {
             receber_notificacoes_email: configuracoes.receber_notificacoes_email
         };
 
-        // console.log('Sending settings to backend:', settingsToSave);
+        // console.log('Enviando configurações para o backend:', settingsToSave);
 
         try {
             await updateNotificationSettings(settingsToSave);
             setSucesso('Configurações atualizadas com sucesso!');
             // Auto-hide success message after 3 seconds
-            setTimeout(() => setSucesso(''), 3000);
+            setTimeout(() => {
+                setSucesso('');
+            }, 3000);
         } catch (error) {
             // console.error('Erro ao salvar configurações:', error);
             // Attempt to parse error message from backend if available

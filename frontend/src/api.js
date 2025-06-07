@@ -32,7 +32,7 @@ const updateTokens = (tokens) => {
 const refreshToken = async () => {
     const refreshToken = getRefreshToken();
     if (!refreshToken) {
-        throw new Error('No refresh token available');
+        throw new Error('Sem token de atualização');
     }
 
     const res = await fetch(`${API_URL}/auth/refresh-token`, {
@@ -106,7 +106,7 @@ const fetchWithRetry = async (url, options = {}) => {
                 }
                 return retryResponse;
             } catch (refreshError) {
-                // console.error('Error refreshing token:', refreshError);
+                // console.error('Erro ao atualizar token:', refreshError);
                 // Limpa os tokens inválidos
                 localStorage.removeItem('accessToken');
                 localStorage.removeItem('refreshToken');
@@ -116,7 +116,7 @@ const fetchWithRetry = async (url, options = {}) => {
         
         return response;
     } catch (error) {
-        // console.error('Request error:', error);
+        // console.error('Erro na requisição:', error);
         throw error;
     }
 };
