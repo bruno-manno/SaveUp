@@ -15,6 +15,7 @@ CREATE TABLE `usuario` (
   `criado_em` TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
   `receber_notificacoes` TINYINT(1),
   `dias_antecedencia_notificacao` INT,
+  `receber_notificacoes_email` TINYINT DEFAULT 1,
   `tema` VARCHAR(50) DEFAULT 'claro'
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4

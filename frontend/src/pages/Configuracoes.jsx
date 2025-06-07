@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getNotificationSettings, updateNotificationSettings } from '../api';
-import { FaBell, FaPalette, FaLanguage } from 'react-icons/fa';
+import { FaBell, FaQuestionCircle } from 'react-icons/fa';
 
 /**
  * Componente de Configurações
@@ -10,8 +10,7 @@ function Configuracoes() {
     const [configuracoes, setConfiguracoes] = useState({
         receber_notificacoes: true,
         dias_antecedencia_notificacao: 7,
-        tema: 'claro',
-        idioma: 'pt-BR'
+        receber_notificacoes_email: true
     });
     const [erro, setErro] = useState('');
     const [sucesso, setSucesso] = useState('');
@@ -24,9 +23,9 @@ function Configuracoes() {
             const data = await getNotificationSettings();
             setConfiguracoes(prevConfig => ({
                 ...prevConfig,
-                // Ensure boolean for receber_notificacoes from backend
                 receber_notificacoes: data.receber_notificacoes === 1 || data.receber_notificacoes === true,
-                dias_antecedencia_notificacao: parseInt(data.dias_antecedencia_notificacao) || 0
+                dias_antecedencia_notificacao: parseInt(data.dias_antecedencia_notificacao) || 0,
+                receber_notificacoes_email: data.receber_notificacoes_email === 1 || data.receber_notificacoes_email === true
             }));
         } catch (error) {
             // console.error('Erro ao carregar configurações:', error);
@@ -44,7 +43,8 @@ function Configuracoes() {
 
         const settingsToSave = {
             receber_notificacoes: configuracoes.receber_notificacoes,
-            dias_antecedencia_notificacao: parseInt(configuracoes.dias_antecedencia_notificacao) // Ensure integer before sending
+            dias_antecedencia_notificacao: parseInt(configuracoes.dias_antecedencia_notificacao),
+            receber_notificacoes_email: configuracoes.receber_notificacoes_email
         };
 
         // console.log('Sending settings to backend:', settingsToSave);
@@ -94,18 +94,37 @@ function Configuracoes() {
                             <label>
                                 <input
                                     type="checkbox"
+                                    checked={configuracoes.receber_notificacoes_email}
+                                    onChange={(e) => setConfiguracoes({
+                                        ...configuracoes,
+                                        receber_notificacoes_email: e.target.checked
+                                    })}
+                                />
+                                Receber notificações por email
+                                <div className="tooltip-container">
+                                    <FaQuestionCircle className="tooltip-icon" />
+                                    <div className="tooltip">
+                                        Você receberá um email no final do mês com um resumo das assinaturas que vencerão no próximo mês.
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div className="settings-option">
+                            <label>
+                                <input
+                                    type="checkbox"
                                     checked={configuracoes.receber_notificacoes}
                                     onChange={(e) => setConfiguracoes({
                                         ...configuracoes,
                                         receber_notificacoes: e.target.checked
                                     })}
                                 />
-                                Receber notificações
+                                Receber notificações no sistema
                             </label>
                         </div>
                         <div className="settings-option">
                             <label>
-                                Dias de antecedência para notificação
+                                Dias de antecedência para notificação no sistema
                                 <input
                                     type="number"
                                     min="0"
@@ -115,55 +134,8 @@ function Configuracoes() {
                                         ...configuracoes,
                                         dias_antecedencia_notificacao: parseInt(e.target.value) || 0
                                     })}
-                                    disabled={!configuracoes.receber_notificacoes}
+                                    disabled={!configuracoes.receber_notificacoes && !configuracoes.receber_notificacoes_email}
                                 />
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="settings-section">
-                    <h2 className="settings-section-title">
-                        <FaPalette className="settings-icon" /> Aparência
-                    </h2>
-                    <div className="settings-group">
-                        <div className="settings-option">
-                            <label>
-                                Tema
-                                <select
-                                    value={configuracoes.tema}
-                                    onChange={(e) => setConfiguracoes({
-                                        ...configuracoes,
-                                        tema: e.target.value
-                                    })}
-                                >
-                                    <option value="claro">Claro</option>
-                                    <option value="escuro">Escuro</option>
-                                </select>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="settings-section">
-                    <h2 className="settings-section-title">
-                        <FaLanguage className="settings-icon" /> Idioma
-                    </h2>
-                    <div className="settings-group">
-                        <div className="settings-option">
-                            <label>
-                                Idioma do sistema
-                                <select
-                                    value={configuracoes.idioma}
-                                    onChange={(e) => setConfiguracoes({
-                                        ...configuracoes,
-                                        idioma: e.target.value
-                                    })}
-                                >
-                                    <option value="pt-BR">Português (Brasil)</option>
-                                    <option value="en-US">English (US)</option>
-                                    <option value="es">Español</option>
-                                </select>
                             </label>
                         </div>
                     </div>

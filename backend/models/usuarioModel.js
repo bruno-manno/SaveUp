@@ -28,7 +28,7 @@ const Usuario = {
     },
 
     atualizar: (id, usuario, callback) => {
-        const { nome, email, senha, receber_notificacoes, dias_antecedencia_notificacao } = usuario;
+        const { nome, email, senha, receber_notificacoes, dias_antecedencia_notificacao, receber_notificacoes_email } = usuario;
         
         let query = 'UPDATE usuario SET';
         const params = [];
@@ -39,6 +39,7 @@ const Usuario = {
         if (senha !== undefined) { fieldsToUpdate.push('senha_hash = ?'); params.push(bcrypt.hashSync(senha, 10)); }
         if (receber_notificacoes !== undefined) { fieldsToUpdate.push('receber_notificacoes = ?'); params.push(receber_notificacoes); }
         if (dias_antecedencia_notificacao !== undefined) { fieldsToUpdate.push('dias_antecedencia_notificacao = ?'); params.push(dias_antecedencia_notificacao); }
+        if (receber_notificacoes_email !== undefined) { fieldsToUpdate.push('receber_notificacoes_email = ?'); params.push(receber_notificacoes_email); }
 
         if (fieldsToUpdate.length === 0) {
             return callback(null);

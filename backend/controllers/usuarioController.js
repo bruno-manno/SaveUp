@@ -82,7 +82,7 @@ exports.getNotificationSettings = (req, res) => {
     const id_usuario = req.user.id;
 
     db.query(
-        'SELECT receber_notificacoes, dias_antecedencia_notificacao FROM usuario WHERE id_usuario = ?',
+        'SELECT receber_notificacoes, dias_antecedencia_notificacao, receber_notificacoes_email FROM usuario WHERE id_usuario = ?',
         [id_usuario],
         (err, results) => {
             if (err) {
@@ -96,14 +96,16 @@ exports.getNotificationSettings = (req, res) => {
                 console.warn(`No notification settings found for user id ${id_usuario}. Returning defaults.`);
                 return res.json({
                     receber_notificacoes: true,
-                    dias_antecedencia_notificacao: 7
+                    dias_antecedencia_notificacao: 7,
+                    receber_notificacoes_email: true
                 });
             }
 
             // Return the settings from the user table
             res.json({
                 receber_notificacoes: results[0].receber_notificacoes,
-                dias_antecedencia_notificacao: results[0].dias_antecedencia_notificacao
+                dias_antecedencia_notificacao: results[0].dias_antecedencia_notificacao,
+                receber_notificacoes_email: results[0].receber_notificacoes_email
             });
         }
     );
@@ -111,18 +113,18 @@ exports.getNotificationSettings = (req, res) => {
 
 exports.updateNotificationSettings = (req, res) => {
     const id_usuario = req.user.id;
-    const { receber_notificacoes, dias_antecedencia_notificacao } = req.body;
+    const { receber_notificacoes, dias_antecedencia_notificacao, receber_notificacoes_email } = req.body;
 
     // Basic validation
-    if (receber_notificacoes === undefined || dias_antecedencia_notificacao === undefined) {
+    if (receber_notificacoes === undefined || dias_antecedencia_notificacao === undefined || receber_notificacoes_email === undefined) {
         return res.status(400).json({ message: 'Dados de configuração inválidos.' });
     }
     
-    if (typeof receber_notificacoes !== 'boolean' || !Number.isInteger(dias_antecedencia_notificacao) || dias_antecedencia_notificacao < 0) {
+    if (typeof receber_notificacoes !== 'boolean' || !Number.isInteger(dias_antecedencia_notificacao) || dias_antecedencia_notificacao < 0 || typeof receber_notificacoes_email !== 'boolean') {
          return res.status(400).json({ message: 'Tipos de dados de configuração inválidos.' });
     }
 
-    Usuario.atualizar(id_usuario, { receber_notificacoes, dias_antecedencia_notificacao }, (err) => {
+    Usuario.atualizar(id_usuario, { receber_notificacoes, dias_antecedencia_notificacao, receber_notificacoes_email }, (err) => {
         if (err) {
             console.error('Erro ao atualizar configurações de notificação:', err);
             return res.status(500).json({ message: 'Erro ao atualizar configurações de notificação.' });
