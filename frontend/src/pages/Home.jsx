@@ -82,7 +82,7 @@ export default function Home() {
             <div className="dashboard-header">
                 <h1>Dashboard</h1>
                 <div className="total-gasto">
-                    <span>Total Gasto: </span>
+                    <span>Total de Gastos ({new Date().toLocaleString('pt-BR', { month: 'long' })}): </span>
                     <strong>R$ {parseFloat(totalGasto || 0).toFixed(2)}</strong>
                 </div>
             </div>

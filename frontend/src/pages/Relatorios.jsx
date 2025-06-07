@@ -140,8 +140,8 @@ function Relatorios() {
             {erro && <div className="error-message">{erro}</div>}
 
             <div className="card">
-                <h2 className="card-header">Total de Gastos (Mês Atual)</h2>
-                <h3 className="card-subheader">R$ {parseFloat(currentMonthTotal).toFixed(2)}</h3>
+                <h2 className="card-header">Total de Gastos {new Date().getFullYear()}</h2>
+                <h3 className="card-subheader">R$ {parseFloat(dados.total).toFixed(2)}</h3>
             </div>
 
             <div className="card">
