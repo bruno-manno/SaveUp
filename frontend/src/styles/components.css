@@ -1,4 +1,4 @@
-/* Status badges */
+/* Badges de status */
 .status-badge {
     padding: 4px 8px;
     border-radius: var(--border-radius-sm);
@@ -26,7 +26,7 @@
     color: var(--info-color);
 }
 
-/* Notifications styles */
+/* Estilos de notificações */
 .notificacoes-list {
     list-style: none;
     padding: 0;
@@ -79,7 +79,7 @@
     color: var(--warning-color);
 }
 
-/* Reports styles */
+/* Estilos de relatórios */
 .sugestoes-list {
     list-style: none;
     padding: 0;
@@ -102,7 +102,7 @@
     background-color: var(--background-color);
 }
 
-/* Chart container styles */
+/* Estilos do container de gráficos */
 .chart-container {
     position: relative;
     height: 300px;
@@ -110,7 +110,7 @@
     margin: var(--spacing-md) 0;
 }
 
-/* Responsive grid for charts */
+/* Grid responsivo para gráficos */
 @media (min-width: 768px) {
     .charts-grid {
         display: grid;
@@ -123,7 +123,7 @@
     }
 }
 
-/* Subscription form styles */
+/* Estilos do formulário de assinatura */
 .assinatura-form {
     background: var(--background-color);
     padding: var(--spacing-sm);
@@ -246,11 +246,11 @@
 }
 
 .assinaturas-table tbody tr:nth-child(even) {
-    background-color: #f9f9f9; /* Light gray background for even rows */
+    background-color: #f9f9f9; /* Fundo cinza claro para linhas pares */
 }
 
 .assinaturas-table tbody tr {
-    border-bottom: 1px solid #eeeeee; /* Lighter border for a smoother look */
+    border-bottom: 1px solid #eeeeee; /* Borda mais clara para uma aparência mais suave */
 }
 
 .assinaturas-table td {
@@ -260,12 +260,12 @@
 }
 
 .assinaturas-table td, .assinaturas-table th {
-    padding: var(--spacing-xs); /* Reduced padding to make columns shorter */
-    text-align: center; /* Center all text */
+    padding: var(--spacing-xs); /* Padding reduzido para tornar as colunas mais curtas */
+    text-align: center; /* Centralizar todo o texto */
 }
 
 .assinaturas-table td:first-child {
-    text-align: left; /* Keep the name column content left-aligned */
+    text-align: left; /* Manter o conteúdo da coluna de nome alinhado à esquerda */
 }
 
 .btn-sm {
@@ -275,7 +275,7 @@
     border: none;
     border-radius: var(--border-radius-sm);
     transition: background-color 0.2s;
-    margin: 0 4px;  /* Add spacing between buttons */
+    margin: 0 4px;  /* Adicionar espaçamento entre botões */
 }
 
 .btn-sm svg {
@@ -306,16 +306,16 @@
     background-color: rgba(220, 53, 69, 0.1);
 }
 
-/* Responsive table container */
+/* Container de tabela responsivo */
 .table-responsive-container {
     overflow-x: auto;
 }
 
-/* Highlight subscriptions */
+/* Destacar assinaturas */
 .assinaturas-table tbody tr.assinatura-vencida {
-  background-color: rgba(255, 0, 0, 0.1); /* Subtle red background for past due */
+  background-color: rgba(255, 0, 0, 0.1); /* Fundo vermelho sutil para vencidos */
 }
 
 .assinaturas-table tbody tr.assinatura-mes-atual {
-  background-color: rgba(255, 255, 0, 0.1); /* Subtle yellow background for this month */
+  background-color: rgba(255, 255, 0, 0.1); /* Fundo amarelo sutil para este mês */
 }

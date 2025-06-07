@@ -146,7 +146,7 @@ const Relatorio = {
     });
   },
 
-  // New method to get total for a specific year
+  // Método para obter o total de um ano específico
   gerarTotalAno: (id_usuario, ano, callback) => {
     GastosAnuais.getTotalAnual(id_usuario, ano, (err, results) => {
       if (err) {

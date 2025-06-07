@@ -18,7 +18,7 @@ exports.listarLogs = (req, res) => {
 };
 
 exports.getAllAssinaturaLogs = (req, res) => {
-    // Join with assinatura table to get the subscription name
+    // Join com a tabela assinatura para obter o nome da assinatura
     db.query(`
         SELECT l.*, a.nome_assinatura 
         FROM log_assinatura l

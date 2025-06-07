@@ -108,7 +108,7 @@ body {
 }
 
 .btn:disabled:hover {
-    opacity: 0.7; /* Explicitly keep opacity on hover when disabled */
+    opacity: 0.7; /* Manter explicitamente a opacidade ao passar o mouse quando desabilitado */
 }
 
 .btn-secondary {

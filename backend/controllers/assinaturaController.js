@@ -113,11 +113,11 @@ exports.update = (req, res) => {
     }
   }
 
-  // Store isPaymentUpdate flag and remove it from updateData
+  // Armazena a flag isPaymentUpdate e remove do updateData
   const isPaymentUpdate = req.body.isPaymentUpdate;
   const { id_assinatura: _, id_usuario: __, criado_em: ___, isPaymentUpdate: ____, ...updateData } = req.body;
 
-  // First get the current subscription to check if it's a payment update
+  // Primeiro obtém a assinatura atual para verificar se é uma atualização de pagamento
   assinaturaModel.getById(id_assinatura, (err, results) => {
     if (err) {
       console.error('Erro ao buscar assinatura:', err);
@@ -134,21 +134,21 @@ exports.update = (req, res) => {
 
     const currentAssinatura = results[0];
 
-    // Check if this is a payment update (vencimento is being updated)
-    // Only update yearly expenses if this is a payment update (marked as paid)
+    // Verifica se é uma atualização de pagamento (vencimento está sendo atualizado)
+    // Atualiza despesas anuais apenas se for uma atualização de pagamento (marcado como pago)
     if (updateData.vencimento && 
         updateData.vencimento !== currentAssinatura.vencimento && 
         isPaymentUpdate) {
-      // Update yearly expenses
+      // Atualiza despesas anuais
       GastosAnuais.atualizarTotalAnual(currentAssinatura.id_usuario, currentAssinatura.valor, (err) => {
         if (err) {
           console.error('Erro ao atualizar gastos anuais:', err);
-          // Continue with the update even if yearly expenses update fails
+          // Continua com a atualização mesmo se a atualização das despesas anuais falhar
         }
       });
     }
 
-    // Proceed with the subscription update
+    // Prossegue com a atualização da assinatura
     assinaturaModel.update(id_assinatura, updateData, (err, result) => {
       if (err) {
         console.error('Erro ao atualizar assinatura:', err);
@@ -157,7 +157,7 @@ exports.update = (req, res) => {
         });
       }
 
-      // Log the update
+      // Registra a atualização
       let detalhes = '';
 
       const oldVencimento = new Date(currentAssinatura.vencimento).toISOString().split('T')[0];
@@ -178,7 +178,7 @@ exports.update = (req, res) => {
       LogAssinatura.registrar(id_assinatura, 'ATUALIZAR', detalhes, (logErr) => {
         if (logErr) {
           console.error('Erro ao registrar log de atualização:', logErr);
-          // Don't fail the operation if logging fails
+          // Não falha a operação se o registro falhar
         }
       });
 

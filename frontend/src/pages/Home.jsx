@@ -17,7 +17,7 @@ export default function Home() {
     const [bannerNotifications, setBannerNotifications] = useState([]);
     const [showBannerNotification, setShowBannerNotification] = useState(true);
 
-    // Ref to the AssinaturaList component
+    // Referência ao componente AssinaturaList
     const assinaturaListRef = React.useRef(null);
 
     // Carrega o total de gastos ao montar o componente

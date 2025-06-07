@@ -65,13 +65,13 @@ function Relatorios() {
         setErro('');
         setIsLoading(true);
         try {
-            // Load report data first
+            // Carrega primeiro os dados do relatório
             const relatorioData = await getRelatorioCompleto();
             
-            // Get all months of current year with zero values
+            // Obtém todos os meses do ano atual com valores zero
             const allMonths = getMonthsOfCurrentYear();
             
-            // Merge actual data with all months
+            // Mescla os dados reais com todos os meses
             const processedTendenciaMensal = allMonths.map(month => {
                 const existingData = relatorioData.tendenciaMensal.find(item => item.mes === month.mes);
                 return {
@@ -80,7 +80,7 @@ function Relatorios() {
                 };
             });
             
-            // Convert string numbers to actual numbers for charting
+            // Converte números em string para números reais para o gráfico
             const processedRelatorioData = {
                 total: parseFloat(relatorioData.total) || 0,
                 porTipo: relatorioData.porTipo.map(item => ({
@@ -117,7 +117,7 @@ function Relatorios() {
         carregarDados();
     }, []);
 
-    // Calculate current month's total from tendenciaMensal
+    // Calcula o total do mês atual a partir da tendência mensal
     const currentMonthTotal = useMemo(() => {
         const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
         const monthData = dados.tendenciaMensal.find(item => item.mes === currentMonth);

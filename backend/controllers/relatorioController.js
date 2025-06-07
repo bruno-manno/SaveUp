@@ -7,9 +7,9 @@ const gerarRelatorio = (req, res) => {
     return res.status(401).send('Usuário não autenticado');
   }
 
-  // Get all report data in parallel
+  // Obter todos os dados do relatório em paralelo
   Promise.all([
-    // Get total for current year from gastos_anuais
+    // Obter total do ano atual de gastos_anuais
     new Promise((resolve, reject) => {
       const currentYear = new Date().getFullYear();
       Relatorio.gerarTotalAno(id_usuario, currentYear, (err, results) => {
@@ -37,7 +37,7 @@ const gerarRelatorio = (req, res) => {
     })
   ])
   .then(([totalAnoResult, porTipo, tendenciaMensal, comparativoAnual]) => {
-    const total = totalAnoResult || 0; // Use the total from gastos_anuais
+    const total = totalAnoResult || 0; // Usar o total de gastos_anuais
 
     res.json({
       total: total,

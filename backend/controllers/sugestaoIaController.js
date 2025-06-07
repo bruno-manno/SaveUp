@@ -89,7 +89,7 @@ exports.gerarSugestoesDinamicas = async (req, res) => {
                     acao_recomendada: "Antes de assinar um novo serviço, verifique se há período de teste disponível."
                 }
             ];
-            // Directly return static suggestions without saving
+            // Retorna diretamente sugestões estáticas sem salvar
             return res.json(sugestoesEstaticas);
         }
 

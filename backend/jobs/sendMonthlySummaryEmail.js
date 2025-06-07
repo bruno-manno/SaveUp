@@ -6,8 +6,8 @@ const sendMonthlyEmails = async () => {
     const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
     const lastDayOfThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
 
-    // Send email one week before the month ends (e.g., if month has 30 days, send on 23rd)
-    // This logic ensures it runs only once per month, a week before it ends.
+    // Enviar email uma semana antes do fim do mês (ex: se o mês tem 30 dias, enviar no dia 23)
+    // Esta lógica garante que seja executado apenas uma vez por mês, uma semana antes do fim.
     const dayToSend = lastDayOfThisMonth - 7;
 
     if (today.getDate() === dayToSend) {

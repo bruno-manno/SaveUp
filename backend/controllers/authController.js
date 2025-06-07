@@ -30,13 +30,13 @@ const generateTokens = (userId) => {
     const accessToken = jwt.sign(
         { id: userId },
         process.env.JWT_SECRET,
-        { expiresIn: '15m' } // Access token expires in 15 minutes
+        { expiresIn: '15m' } // Token de acesso expira em 15 minutos
     );
 
     const refreshToken = jwt.sign(
         { id: userId },
         process.env.JWT_REFRESH_SECRET,
-        { expiresIn: '7d' } // Refresh token expires in 7 days
+        { expiresIn: '7d' } // Token de atualização expira em 7 dias
     );
 
     return { accessToken, refreshToken };
@@ -167,7 +167,7 @@ exports.googleAuth = async (req, res) => {
         const payload = ticket.getPayload();
         const { email, name, picture } = payload;
 
-        // Check if user exists
+        // Verificar se o usuário existe
         Usuario.buscarPorEmail(email, (err, results) => {
             if (err) {
                 console.error('Erro ao buscar usuário:', err);
@@ -178,7 +178,7 @@ exports.googleAuth = async (req, res) => {
             let usuario;
 
             if (results.length === 0) {
-                // Create new user if doesn't exist
+                // Criar novo usuário se não existir
                 const randomPassword = Math.random().toString(36).slice(-8);
                 const senhaHash = bcrypt.hashSync(randomPassword, 10);
 
@@ -192,10 +192,10 @@ exports.googleAuth = async (req, res) => {
                         console.error('Erro ao criar usuário:', err);
                         return res.status(500).json({ message: 'Erro ao criar usuário.' });
                     }
-                    // Assuming insertResult has insertId for MySQL
+                    // Assumindo que insertResult tem insertId para MySQL
                     userId = insertResult.insertId;
 
-                    // After creating, fetch the complete user object including senha_hash
+                    // Após criar, buscar o objeto usuário completo incluindo senha_hash
                     setTimeout(() => {
                         Usuario.buscarPorId(userId, (err, userResults) => {
                             if (err) {
@@ -226,8 +226,8 @@ exports.googleAuth = async (req, res) => {
                 usuario = results[0];
                 userId = usuario.id_usuario;
 
-                // Fetch user again by ID to ensure we have the correct object structure
-                // (This might be redundant if buscarPorEmail returns the full object, but safer)
+                // Buscar usuário novamente por ID para garantir que temos a estrutura correta do objeto
+                // (Isso pode ser redundante se buscarPorEmail retornar o objeto completo, mas é mais seguro)
                  Usuario.buscarPorId(userId, (err, userResults) => {
                     if (err) {
                         console.error('Erro ao buscar usuário existente por ID:', err);

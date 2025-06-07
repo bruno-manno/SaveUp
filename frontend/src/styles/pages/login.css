@@ -57,7 +57,7 @@
     text-decoration: underline;
 }
 
-/* Adjust form spacing */
+/* Ajustar espaçamento do formulário */
 .login-form .form-group {
     margin-bottom: var(--spacing-xs);
 }
@@ -66,14 +66,14 @@
     margin-bottom: 4px;
 }
 
-/* Adjust button spacing */
+/* Ajustar espaçamento dos botões */
 .login-form button,
 .google-login-container,
 .login-footer {
     margin-top: var(--spacing-sm);
 }
 
-/* Adjust divider spacing */
+/* Ajustar espaçamento do divisor */
 .divider {
     margin: var(--spacing-sm) 0;
 } 

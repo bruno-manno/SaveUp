@@ -32,7 +32,7 @@ function LogAssinatura() {
         carregarHistorico();
     }, []);
 
-    // Helper function to format date
+    // Função auxiliar para formatar data
     const formatDate = (dateString) => {
         if (!dateString) return 'Data inválida';
         

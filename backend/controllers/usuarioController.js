@@ -90,9 +90,9 @@ exports.getNotificationSettings = (req, res) => {
                 return res.status(500).json({ message: 'Erro ao buscar configurações de notificação.' });
             }
 
-            // If no settings exist (shouldn't happen if user exists, but as a fallback)
+            // Se não existirem configurações (não deveria acontecer se o usuário existir, mas como fallback)
             if (!results || results.length === 0) {
-                 // This case should ideally not be reached if user exists, but providing default.
+                // Este caso idealmente não deveria ser alcançado se o usuário existir, mas fornecendo um padrão.
                 console.warn(`No notification settings found for user id ${id_usuario}. Returning defaults.`);
                 return res.json({
                     receber_notificacoes: true,
@@ -101,7 +101,7 @@ exports.getNotificationSettings = (req, res) => {
                 });
             }
 
-            // Return the settings from the user table
+            // Retorna as configurações da tabela de usuário
             res.json({
                 receber_notificacoes: results[0].receber_notificacoes,
                 dias_antecedencia_notificacao: results[0].dias_antecedencia_notificacao,
@@ -115,7 +115,7 @@ exports.updateNotificationSettings = (req, res) => {
     const id_usuario = req.user.id;
     const { receber_notificacoes, dias_antecedencia_notificacao, receber_notificacoes_email } = req.body;
 
-    // Basic validation
+    // Validação básica
     if (receber_notificacoes === undefined || dias_antecedencia_notificacao === undefined || receber_notificacoes_email === undefined) {
         return res.status(400).json({ message: 'Dados de configuração inválidos.' });
     }
@@ -129,7 +129,7 @@ exports.updateNotificationSettings = (req, res) => {
             console.error('Erro ao atualizar configurações de notificação:', err);
             return res.status(500).json({ message: 'Erro ao atualizar configurações de notificação.' });
         }
-        // Send a JSON response on success
+        // Envia uma resposta JSON em caso de sucesso
         res.json({ message: 'Configurações de notificação atualizadas com sucesso.' });
     });
 };
