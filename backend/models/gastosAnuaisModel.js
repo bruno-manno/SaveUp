@@ -1,7 +1,7 @@
 const db = require('../db');
 
 const GastosAnuais = {
-    // Get yearly total for a user
+    // Obtém o total anual para um usuário
     getTotalAnual: (id_usuario, ano, callback) => {
         const sql = `
             SELECT valor_total 
@@ -11,7 +11,7 @@ const GastosAnuais = {
         db.query(sql, [id_usuario, ano], callback);
     },
 
-    // Initialize or update yearly total
+    // Inicializa ou atualiza o total anual
     atualizarTotalAnual: (id_usuario, valor, callback) => {
         const ano = new Date().getFullYear();
         const sql = `
@@ -23,7 +23,7 @@ const GastosAnuais = {
         db.query(sql, [id_usuario, ano, valor, valor], callback);
     },
 
-    // Get all yearly totals for a user
+    // Obtém todos os totais anuais para um usuário
     getTodosTotaisAnuais: (id_usuario, callback) => {
         const sql = `
             SELECT ano, valor_total

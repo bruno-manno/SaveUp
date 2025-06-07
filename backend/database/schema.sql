@@ -1,10 +1,10 @@
--- 1) Create the database (if it does not already exist) and switch to it
+-- 1) Criar o banco de dados (se ainda não existir) e selecioná-lo
 CREATE DATABASE IF NOT EXISTS `database_saveup` 
   DEFAULT CHARACTER SET = utf8mb4 
   DEFAULT COLLATE = utf8mb4_unicode_ci;
 USE `database_saveup`;
 
--- 2) Create `usuario` first, since many other tables reference it
+-- 2) Criar `usuario` primeiro, já que muitas outras tabelas o referenciam
 CREATE TABLE `usuario` (
   `id_usuario` INT AUTO_INCREMENT PRIMARY KEY,
   `nome` VARCHAR(255),
@@ -22,7 +22,7 @@ CREATE TABLE `usuario` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 3) Create `assinatura`
+-- 3) Criar `assinatura`
 CREATE TABLE `assinatura` (
   `id_assinatura` INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario`      INT,
@@ -49,7 +49,7 @@ CREATE TABLE `assinatura` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 4) Create `configuracao`
+-- 4) Criar `configuracao`
 CREATE TABLE `configuracao` (
   `chave` VARCHAR(50) PRIMARY KEY,
   `valor` VARCHAR(255)
@@ -58,7 +58,7 @@ CREATE TABLE `configuracao` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 5) Create `log_assinatura`
+-- 5) Criar `log_assinatura`
 CREATE TABLE `log_assinatura` (
   `id_log`       INT AUTO_INCREMENT PRIMARY KEY,
   `id_assinatura` INT,
@@ -75,7 +75,7 @@ CREATE TABLE `log_assinatura` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 6) Create `notificacao`
+-- 6) Criar `notificacao`
 CREATE TABLE `notificacao` (
   `id_notificacao`    INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario`        INT,
@@ -93,7 +93,7 @@ CREATE TABLE `notificacao` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 7) Create `periodo_prova`
+-- 7) Criar `periodo_prova`
 CREATE TABLE `periodo_prova` (
   `id_periodo_prova`  INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario`        INT,
@@ -111,7 +111,7 @@ CREATE TABLE `periodo_prova` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 8) Create `relatorio_financeiro`
+-- 8) Criar `relatorio_financeiro`
 CREATE TABLE `relatorio_financeiro` (
   `id_relatorio`   INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario`     INT,
@@ -131,7 +131,7 @@ CREATE TABLE `relatorio_financeiro` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 9) Create `sugestao_ia`
+-- 9) Criar `sugestao_ia`
 CREATE TABLE `sugestao_ia` (
   `id_sugestao`  INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario`   INT,
@@ -147,7 +147,7 @@ CREATE TABLE `sugestao_ia` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 10) Finally, create `api_conector`
+-- 10) Por fim, criar `api_conector`
 CREATE TABLE `api_conector` (
   `id_api`               INT AUTO_INCREMENT PRIMARY KEY,
   `api_base_url`         VARCHAR(255),
@@ -167,7 +167,7 @@ CREATE TABLE `api_conector` (
   COLLATE = utf8mb4_unicode_ci;
 
 
--- 11) Create `gastos_anuais`
+-- 11) Criar `gastos_anuais`
 CREATE TABLE `gastos_anuais` (
   `id_gasto` INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario` INT,

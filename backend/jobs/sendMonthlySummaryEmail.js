@@ -47,12 +47,12 @@ const sendMonthlyEmails = async () => {
     }
 };
 
-// The job will run immediately on server start due to this line.
-// The setInterval will continue to check daily, but for this test,
-// the 'if (true)' condition ensures it runs on startup.
+// O job será executado imediatamente na inicialização do servidor devido a esta linha.
+// O setInterval continuará verificando diariamente, mas para este teste,
+// a condição 'if (true)' garante que ele execute na inicialização.
 sendMonthlyEmails();
 
-// You can comment out or remove the setInterval during testing if you only want it to run once per server start.
+// Você pode comentar ou remover o setInterval durante os testes se quiser que ele execute apenas uma vez por inicialização do servidor.
 // setInterval(sendMonthlyEmails, 24 * 60 * 60 * 1000);
 
 module.exports = sendMonthlyEmails; 

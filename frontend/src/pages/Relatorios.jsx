@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { 
     getRelatorioCompleto
-    // Removed getSugestoesIA import as it's no longer used
+    // Removida importação de getSugestoesIA pois não é mais utilizada
     // getSugestoesIA 
 } from "../api";
 import {
@@ -42,12 +42,12 @@ function Relatorios() {
         tendenciaMensal: [],
         comparativoAnual: []
     });
-    // Removed the suggestions state as they are no longer displayed here
+    // Removido o estado de sugestões pois não são mais exibidas aqui
     // const [sugestoes, setSugestoes] = useState([]);
     const [erro, setErro] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    // Helper function to get all months of current year
+    // Função auxiliar para obter todos os meses do ano atual
     const getMonthsOfCurrentYear = () => {
         const currentYear = new Date().getFullYear();
         const months = [];
