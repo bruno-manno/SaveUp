@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { 
     getRelatorioCompleto
     // Removida importação de getSugestoesIA pois não é mais utilizada
@@ -48,20 +48,16 @@ function Relatorios() {
     const [isLoading, setIsLoading] = useState(false);
 
     // Função auxiliar para obter todos os meses do ano atual
-    const getMonthsOfCurrentYear = () => {
-        const currentYear = new Date().getFullYear();
+    const getMonthsOfCurrentYear = useMemo(() => {
         const months = [];
-        for (let month = 0; month < 12; month++) {
-            const date = new Date(currentYear, month);
-            months.push({
-                mes: `${currentYear}-${String(month + 1).padStart(2, '0')}`,
-                total: 0
-            });
+        const currentYear = new Date().getFullYear();
+        for (let i = 0; i < 12; i++) {
+            months.push(`${currentYear}-${String(i + 1).padStart(2, '0')}`);
         }
         return months;
-    };
+    }, []);
 
-    const carregarDados = async () => {
+    const carregarDados = useCallback(async () => {
         setErro('');
         setIsLoading(true);
         try {
@@ -69,13 +65,13 @@ function Relatorios() {
             const relatorioData = await getRelatorioCompleto();
             
             // Obtém todos os meses do ano atual com valores zero
-            const allMonths = getMonthsOfCurrentYear();
+            const allMonths = getMonthsOfCurrentYear;
             
             // Mescla os dados reais com todos os meses
             const processedTendenciaMensal = allMonths.map(month => {
-                const existingData = relatorioData.tendenciaMensal.find(item => item.mes === month.mes);
+                const existingData = relatorioData.tendenciaMensal.find(item => item.mes === month);
                 return {
-                    ...month,
+                    mes: month,
                     total: existingData ? parseFloat(existingData.total) || 0 : 0
                 };
             });
@@ -111,18 +107,14 @@ function Relatorios() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [getMonthsOfCurrentYear]);
 
     useEffect(() => {
         carregarDados();
-    }, []);
+    }, [carregarDados]);
 
-    // Calcula o total do mês atual a partir da tendência mensal
-    const currentMonthTotal = useMemo(() => {
-        const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
-        const monthData = dados.tendenciaMensal.find(item => item.mes === currentMonth);
-        return monthData?.total || 0;
-    }, [dados.tendenciaMensal]);
+    // Remove unused currentMonthTotal calculation
+    const currentMonth = new Date().toISOString().slice(0, 7); // Formato YYYY-MM
 
     if (isLoading) {
         return (

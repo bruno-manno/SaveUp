@@ -1,6 +1,6 @@
-import React, { useEffect, useState, forwardRef, useImperativeHandle } from 'react';
+import React, { useEffect, useState, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { listarAssinaturas, deletarAssinatura, atualizarAssinatura } from '../api';
-import { FaEdit, FaTimes, FaRegTrashAlt, FaCheck } from 'react-icons/fa';
+import { FaEdit, FaTimes, FaRegTrashAlt } from 'react-icons/fa';
 import AssinaturaForm from './AssinaturaForm';
 
 // Função auxiliar para formatar capitalização do texto
@@ -74,7 +74,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
   const [updatingId, setUpdatingId] = useState(null); // Estado para rastrear qual item está sendo marcado como pago
 
   // Carrega a lista de assinaturas
-  const refreshList = async () => {
+  const refreshList = useCallback(async () => {
     setErro('');
     setIsLoading(true);
     try {
@@ -86,7 +86,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [onUpdate]);
 
   // Expose refreshList via the ref
   useImperativeHandle(ref, () => ({
@@ -164,7 +164,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
   // Efeito para carregar as assinaturas ao montar o componente
   useEffect(() => {
     refreshList();
-  }, []);
+  }, [refreshList]);
 
   if (isLoading) {
     return <div className="loading-message">Carregando assinaturas...</div>;
@@ -229,12 +229,12 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                       <td>{assinatura.dependentes}</td>
                       <td className="text-center">
                         <button
-                          className="btn btn-sm btn-success"
+                          className={`btn btn-sm ${isUpdating ? 'btn-secondary' : 'btn-success'}`}
                           onClick={() => handleMarkAsPaid(assinatura)}
-                          disabled={updatingId === assinatura.id_assinatura}
+                          disabled={isUpdating}
                           title="Marcar como Pago"
                         >
-                          <FaCheck />
+                          {isUpdating ? 'Atualizando...' : 'Marcar como Pago'}
                         </button>
                         <button
                           className="btn btn-sm btn-primary"
