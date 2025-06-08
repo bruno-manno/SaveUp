@@ -16,7 +16,8 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         tipo: 'PESSOAL',
         dependentes: 0,
         data_inicial: null,
-        data_final: null
+        data_final: null,
+        is_trial: false
     });
     const [erro, setErro] = useState('');
     const [dateRangeError, setDateRangeError] = useState('');
@@ -52,7 +53,8 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 tipo: assinatura.tipo || 'PESSOAL',
                 vencimento: assinatura.vencimento ? new Date(assinatura.vencimento) : null,
                 data_inicial: assinatura.data_inicial ? new Date(assinatura.data_inicial) : null,
-                data_final: assinatura.data_final ? new Date(assinatura.data_final) : null
+                data_final: assinatura.data_final ? new Date(assinatura.data_final) : null,
+                is_trial: assinatura.is_trial || false
             });
         } else {
             // Reinicia o formulário para novas entradas se não estiver editando
@@ -65,7 +67,8 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 tipo: 'PESSOAL',
                 dependentes: 0,
                 data_inicial: null,
-                data_final: null
+                data_final: null,
+                is_trial: false
             });
         }
         // Limpa qualquer erro de intervalo de datas ao alternar entre editar/novo ou carregar dados iniciais
@@ -172,7 +175,8 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                     tipo: 'PESSOAL',
                     dependentes: 0,
                     data_inicial: null,
-                    data_final: null
+                    data_final: null,
+                    is_trial: false
                 });
             }
             if (onSuccess) onSuccess();
@@ -224,19 +228,34 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
 
             <div className="form-group">
                 <label className="form-label">Data de Vencimento</label>
-                <DatePicker
-                    selected={formData.vencimento}
-                    onChange={(date) => handleDateChange(date, 'vencimento')}
-                    dateFormat="dd/MM/yyyy"
-                    locale="pt-BR"
-                    className="form-input"
-                    required
-                    peekNextMonth
-                    showMonthDropdown
-                    showYearDropdown
-                    dropdownMode="select"
-                    placeholderText="dd/mm/aaaa"
-                />
+                <div className="form-row">
+                    <DatePicker
+                        selected={formData.vencimento}
+                        onChange={(date) => handleDateChange(date, 'vencimento')}
+                        dateFormat="dd/MM/yyyy"
+                        locale="pt-BR"
+                        className="form-input"
+                        required
+                        peekNextMonth
+                        showMonthDropdown
+                        showYearDropdown
+                        dropdownMode="select"
+                        placeholderText="dd/mm/aaaa"
+                    />
+                    <label className="form-label checkbox-label">
+                        <input
+                            type="checkbox"
+                            name="is_trial"
+                            checked={formData.is_trial}
+                            onChange={(e) => setFormData({
+                                ...formData,
+                                is_trial: e.target.checked
+                            })}
+                            className="form-checkbox"
+                        />
+                        <span>Período de Teste</span>
+                    </label>
+                </div>
             </div>
 
             <div className="form-group">

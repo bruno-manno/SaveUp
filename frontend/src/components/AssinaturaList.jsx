@@ -223,7 +223,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                       <td>{formatText(assinatura.nome_assinatura, true)}</td>
                       <td>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
                       <td>{formatDate(assinatura.vencimento)}</td>
-                      <td>{formatText(assinatura.metodo_pagamento)}</td>
+                      <td>{assinatura.is_trial ? "Trial" : formatText(assinatura.metodo_pagamento)}</td>
                       <td>{formatText(assinatura.frequencia)}</td>
                       <td>{formatText(assinatura.tipo)}</td>
                       <td>{assinatura.dependentes}</td>

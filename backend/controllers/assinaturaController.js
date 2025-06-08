@@ -26,7 +26,8 @@ exports.create = (req, res) => {
     frequencia, 
     tipo,
     data_inicial,
-    data_final 
+    data_final,
+    is_trial
   } = req.body;
 
   if (!nome_assinatura || !valor || !vencimento || !metodo_pagamento || !frequencia || !tipo) {
@@ -61,7 +62,8 @@ exports.create = (req, res) => {
   const nova = { 
     ...req.body, 
     id_usuario: req.user.id,
-    valor: parseFloat(valor)
+    valor: parseFloat(valor),
+    is_trial: is_trial || false
   };
 
   assinaturaModel.create(nova, (err, result) => {
