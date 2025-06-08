@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getSugestoesIA, generateDynamicSuggestions, getRelatorioCompleto } from '../api';
+import { getSugestoesIA, generateDynamicSuggestions, getRelatorioCompleto, listarAssinaturas } from '../api';
 
 /**
  * Componente de Sugestões de IA
@@ -18,14 +18,19 @@ function Notificacoes() {
             // Primeiro, obtém os dados do relatório para análise
             const relatorioData = await getRelatorioCompleto();
             
+            // Obtém a lista completa de assinaturas do usuário
+            const assinaturasDoUsuario = await listarAssinaturas();
+
             // Gera sugestões dinâmicas baseadas nos dados
             setIsGenerating(true);
-            const novasSugestoes = await generateDynamicSuggestions({
+            const dataToSend = {
                 totalGasto: relatorioData.total,
-                assinaturas: relatorioData.porTipo,
+                assinaturasPorTipo: relatorioData.porTipo,
                 tendenciaMensal: relatorioData.tendenciaMensal,
-                comparativoAnual: relatorioData.comparativoAnual
-            });
+                comparativoAnual: relatorioData.comparativoAnual,
+                detalhesAssinaturas: assinaturasDoUsuario
+            };
+            const novasSugestoes = await generateDynamicSuggestions(dataToSend);
             
             setSugestoes(novasSugestoes);
         } catch (error) {

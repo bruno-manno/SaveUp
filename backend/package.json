@@ -8,6 +8,7 @@
         "start": "node app.js"
     },
     "dependencies": {
+        "@anthropic-ai/sdk": "^0.53.0",
         "bcrypt": "^6.0.0",
         "chart.js": "^4.4.1",
         "cors": "^2.8.5",
