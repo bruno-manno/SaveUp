@@ -22,6 +22,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     const [erro, setErro] = useState('');
     const [dateRangeError, setDateRangeError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [trialWarning, setTrialWarning] = useState('');
     const formRef = useRef(null);
 
     // Efeito para carregar os dados da assinatura ao entrar no modo de edição
@@ -35,7 +36,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
                 'BOLETO': 'BOLETO',
                 'BOL': 'BOLETO',
                 'TRANSFERENCIA': 'TRANSFERENCIA',
-                'DEBITO': 'TRANSFERENCIA', // Mapeia o texto do frontend "Débito Automático" para o valor do banco
+                'DEBITO': 'TRANSFERENCIA', // Mapeia o valor do banco para "Débito Automático" no frontend
                 'DBT': 'TRANSFERENCIA',
             };
             // Mapeamento de valores/textos antigos para valores ENUM do banco de dados
@@ -74,7 +75,17 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         // Limpa qualquer erro de intervalo de datas ao alternar entre editar/novo ou carregar dados iniciais
         setDateRangeError('');
         setErro('');
+        setTrialWarning('');
     }, [assinatura]);
+
+    // Efeito para mostrar aviso quando trial é selecionado
+    useEffect(() => {
+        if (formData.is_trial) {
+            setTrialWarning('Lembre-se de preencher o valor que será cobrado após o período de teste.');
+        } else {
+            setTrialWarning('');
+        }
+    }, [formData.is_trial]);
 
     // Valida o intervalo de datas sempre que data_inicial ou data_final mudar
     useEffect(() => {
@@ -98,10 +109,24 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
+        if (name === 'valor') {
+            // Remove qualquer caractere que não seja número, vírgula ou ponto
+            const cleanValue = value.replace(/[^\d,.]/g, '');
+            // Garante que só há uma vírgula ou ponto
+            const parts = cleanValue.split(/[,.]/);
+            if (parts.length > 2) {
+                return; // Ignora se houver mais de um separador decimal
+            }
+            setFormData({
+                ...formData,
+                [name]: cleanValue
+            });
+        } else {
+            setFormData({
+                ...formData,
+                [name]: value
+            });
+        }
     };
 
     const handleDateChange = (date, name) => {
@@ -123,6 +148,16 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         // Verificação de campos obrigatórios (básica)
         if (!formData.nome_assinatura || !formData.valor || !formData.vencimento) {
             generalErrorMessage = 'Por favor, preencha todos os campos obrigatórios.';
+            isValid = false;
+        }
+
+        // Validação do valor
+        const valorNumerico = parseFloat(formData.valor.replace(',', '.'));
+        if (isNaN(valorNumerico)) {
+            generalErrorMessage = 'O valor informado é inválido.';
+            isValid = false;
+        } else if (valorNumerico === 0) {
+            generalErrorMessage = 'O valor não pode ser zero.';
             isValid = false;
         }
 
@@ -150,12 +185,20 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
         }
 
         // Prepara os dados para envio
+        function formatDateToLocalYYYYMMDD(date) {
+            if (!date) return null;
+            // Get local date parts
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
         const dataToSend = {
             ...formData,
             valor: parseFloat(formData.valor.replace(',', '.')),
-            vencimento: formData.vencimento.toISOString().split('T')[0],
-            data_inicial: formData.data_inicial ? formData.data_inicial.toISOString().split('T')[0] : null,
-            data_final: formData.data_final ? formData.data_final.toISOString().split('T')[0] : null
+            vencimento: formatDateToLocalYYYYMMDD(formData.vencimento),
+            data_inicial: formData.data_inicial ? formatDateToLocalYYYYMMDD(formData.data_inicial) : null,
+            data_final: formData.data_final ? formatDateToLocalYYYYMMDD(formData.data_final) : null
         };
 
         try {
@@ -197,6 +240,7 @@ export default function AssinaturaForm({ assinatura, onSuccess, onCancel }) {
     return (
         <form ref={formRef} id="assinatura-form" onSubmit={handleSubmit} className="assinatura-form">
             {erro && <div className="error-message">{erro}</div>}
+            {trialWarning && <div className="trial-warning">{trialWarning}</div>}
             
             <div className="form-group">
                 <label className="form-label">Nome da Assinatura</label>

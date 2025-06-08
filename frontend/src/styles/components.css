@@ -200,12 +200,39 @@
     margin-top: var(--spacing-md);
 }
 
-.assinatura-form .error-message {
+.error-message {
     color: var(--error-color);
-    margin-bottom: var(--spacing-sm);
+    background-color: var(--error-background);
     padding: var(--spacing-xs);
-    background: var(--error-background);
     border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-small);
+}
+
+.trial-warning {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-small);
+}
+
+.success-message {
+    color: var(--success-color);
+    background-color: #e8f8e8;
+    padding: var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-small);
+}
+
+.warning-message {
+    color: var(--warning-color);
+    background-color: var(--warning-background);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-sm);
     font-size: var(--font-size-small);
 }
 

@@ -211,26 +211,24 @@ exports.remove = (req, res) => {
 
     const assinatura = results[0];
 
-    // Remove a assinatura
-    assinaturaModel.remove(id_assinatura, (err) => {
-      if (err) {
-        console.error('Erro ao excluir assinatura:', err);
-        return res.status(500).json({ 
-          message: 'Erro ao excluir assinatura.' 
-        });
+    // Registra o log de remoção ANTES de remover a assinatura
+    const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
+    LogAssinatura.registrar(id_assinatura, 'REMOVER', detalhes, (logErr) => {
+      if (logErr) {
+        console.error('Erro ao registrar log de remoção:', logErr);
+        // Não falha a operação se o log falhar
       }
-
-      // Registra o log de remoção
-      const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
-      LogAssinatura.registrar(id_assinatura, 'REMOVER', detalhes, (logErr) => {
-        if (logErr) {
-          console.error('Erro ao registrar log de remoção:', logErr);
-          // Não falha a operação se o log falhar
+      // Remove a assinatura
+      assinaturaModel.remove(id_assinatura, (err) => {
+        if (err) {
+          console.error('Erro ao excluir assinatura:', err);
+          return res.status(500).json({ 
+            message: 'Erro ao excluir assinatura.' 
+          });
         }
-      });
-
-      res.json({ 
-        message: 'Assinatura removida com sucesso.' 
+        res.json({ 
+          message: 'Assinatura removida com sucesso.' 
+        });
       });
     });
   });
