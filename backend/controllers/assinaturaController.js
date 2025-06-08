@@ -26,7 +26,8 @@ exports.create = (req, res) => {
     frequencia, 
     tipo,
     data_inicial,
-    data_final 
+    data_final,
+    is_trial
   } = req.body;
 
   if (!nome_assinatura || !valor || !vencimento || !metodo_pagamento || !frequencia || !tipo) {
@@ -61,7 +62,8 @@ exports.create = (req, res) => {
   const nova = { 
     ...req.body, 
     id_usuario: req.user.id,
-    valor: parseFloat(valor)
+    valor: parseFloat(valor),
+    is_trial: is_trial || false
   };
 
   assinaturaModel.create(nova, (err, result) => {
@@ -209,26 +211,24 @@ exports.remove = (req, res) => {
 
     const assinatura = results[0];
 
-    // Remove a assinatura
-    assinaturaModel.remove(id_assinatura, (err) => {
-      if (err) {
-        console.error('Erro ao excluir assinatura:', err);
-        return res.status(500).json({ 
-          message: 'Erro ao excluir assinatura.' 
-        });
+    // Registra o log de remoção ANTES de remover a assinatura
+    const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
+    LogAssinatura.registrar(id_assinatura, 'REMOVER', detalhes, (logErr) => {
+      if (logErr) {
+        console.error('Erro ao registrar log de remoção:', logErr);
+        // Não falha a operação se o log falhar
       }
-
-      // Registra o log de remoção
-      const detalhes = `Removida assinatura "${assinatura.nome_assinatura}"`;
-      LogAssinatura.registrar(id_assinatura, 'REMOVER', detalhes, (logErr) => {
-        if (logErr) {
-          console.error('Erro ao registrar log de remoção:', logErr);
-          // Não falha a operação se o log falhar
+      // Remove a assinatura
+      assinaturaModel.remove(id_assinatura, (err) => {
+        if (err) {
+          console.error('Erro ao excluir assinatura:', err);
+          return res.status(500).json({ 
+            message: 'Erro ao excluir assinatura.' 
+          });
         }
-      });
-
-      res.json({ 
-        message: 'Assinatura removida com sucesso.' 
+        res.json({ 
+          message: 'Assinatura removida com sucesso.' 
+        });
       });
     });
   });

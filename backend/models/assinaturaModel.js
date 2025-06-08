@@ -19,16 +19,17 @@ exports.create = (assinatura, callback) => {
     tipo, 
     dependentes,
     data_inicial,
-    data_final
+    data_final,
+    is_trial
   } = assinatura;
   
   db.query(
     `INSERT INTO assinatura 
      (id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, 
-      frequencia, tipo, dependentes, data_inicial, data_final) 
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      frequencia, tipo, dependentes, data_inicial, data_final, is_trial) 
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id_usuario, nome_assinatura, valor, vencimento, metodo_pagamento, 
-     frequencia, tipo, dependentes, data_inicial, data_final],
+     frequencia, tipo, dependentes, data_inicial, data_final, is_trial],
     callback
   );
 };

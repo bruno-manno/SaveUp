@@ -1,12 +1,27 @@
 import React, { useEffect, useState, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { listarAssinaturas, deletarAssinatura, atualizarAssinatura } from '../api';
-import { FaEdit, FaTimes, FaRegTrashAlt } from 'react-icons/fa';
+import { FaEdit, FaTimes, FaRegTrashAlt, FaCheck } from 'react-icons/fa';
 import AssinaturaForm from './AssinaturaForm';
 
 // Função auxiliar para formatar capitalização do texto
 const formatText = (text, isSubscriptionName = false) => {
   if (!text) return '';
   if (isSubscriptionName) return text; // Keep subscription names as is
+
+  // Mapeamento específico para métodos de pagamento
+  const paymentMethodMap = {
+    'CARTAO': 'Cartão de Crédito',
+    'TRANSFERENCIA': 'Débito Automático',
+    'BOLETO': 'Boleto',
+    'PIX': 'PIX'
+  };
+
+  // Se for um método de pagamento, retorna o texto formatado
+  if (paymentMethodMap[text]) {
+    return paymentMethodMap[text];
+  }
+
+  // Para outros textos, aplica a capitalização padrão
   const lower = text.toLowerCase();
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 };
@@ -223,7 +238,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                       <td>{formatText(assinatura.nome_assinatura, true)}</td>
                       <td>R$ {parseFloat(assinatura.valor).toFixed(2)}</td>
                       <td>{formatDate(assinatura.vencimento)}</td>
-                      <td>{formatText(assinatura.metodo_pagamento)}</td>
+                      <td>{assinatura.is_trial ? "Trial" : formatText(assinatura.metodo_pagamento)}</td>
                       <td>{formatText(assinatura.frequencia)}</td>
                       <td>{formatText(assinatura.tipo)}</td>
                       <td>{assinatura.dependentes}</td>
@@ -234,7 +249,7 @@ export default forwardRef(function AssinaturaList({ onUpdate }, ref) {
                           disabled={isUpdating}
                           title="Marcar como Pago"
                         >
-                          {isUpdating ? 'Atualizando...' : 'Marcar como Pago'}
+                          {isUpdating ? '...' : <FaCheck />}
                         </button>
                         <button
                           className="btn btn-sm btn-primary"

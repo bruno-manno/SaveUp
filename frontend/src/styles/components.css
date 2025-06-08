@@ -158,10 +158,39 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.assinatura-form .form-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.assinatura-form .form-row .form-input {
+    flex: 1;
+}
+
+.assinatura-form .form-row .checkbox-label {
+    white-space: nowrap;
+    margin: 0;
+}
+
 .assinatura-form .form-input:focus {
     outline: none;
     border-bottom: 2px solid var(--primary-color);
     box-shadow: none;
+}
+
+.assinatura-form .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    cursor: pointer;
+}
+
+.assinatura-form .form-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
 }
 
 .assinatura-form .form-actions {
@@ -171,12 +200,39 @@
     margin-top: var(--spacing-md);
 }
 
-.assinatura-form .error-message {
+.error-message {
     color: var(--error-color);
-    margin-bottom: var(--spacing-sm);
+    background-color: var(--error-background);
     padding: var(--spacing-xs);
-    background: var(--error-background);
     border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-small);
+}
+
+.trial-warning {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-small);
+}
+
+.success-message {
+    color: var(--success-color);
+    background-color: #e8f8e8;
+    padding: var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-small);
+}
+
+.warning-message {
+    color: var(--warning-color);
+    background-color: var(--warning-background);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-sm);
     font-size: var(--font-size-small);
 }
 
@@ -318,4 +374,29 @@
 
 .assinaturas-table tbody tr.assinatura-mes-atual {
   background-color: rgba(255, 255, 0, 0.1); /* Fundo amarelo sutil para este mês */
+}
+
+.assinatura-nome {
+    margin: 0;
+    font-size: var(--font-size-md);
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.trial-badge {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: var(--font-size-small);
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.assinatura-valor {
+    margin: 0;
+    font-size: var(--font-size-md);
+    color: var(--text-color);
 }
