@@ -107,7 +107,13 @@ CREATE TABLE `gastos_anuais` (
 CREATE TABLE `sugestao_ia` (
   `id_sugestao` INT AUTO_INCREMENT PRIMARY KEY,
   `id_usuario` INT,
+  `titulo` VARCHAR(255),
   `descricao` TEXT,
+  `economia_potencial` DECIMAL(10,2),
+  `acao_recomendada` TEXT,
+  `fonte` VARCHAR(50),
+  `status` VARCHAR(50) DEFAULT 'PENDENTE',
+  `data_implementacao` DATE,
   `criada_em` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX (`id_usuario`),
   CONSTRAINT `fk_sugestaoia_usuario`
